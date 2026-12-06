@@ -1,0 +1,75 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `-x` negates. On signed integers `-i32::MIN` overflows: a panic in debug builds,
+// wrapping (back to i32::MIN) in release. On floats it just flips the sign bit.
+// On any other type it is sugar for `std::ops::Neg::neg(x)`.
+use std::hint::black_box;
+use std::ops::Neg;
+
+struct V(i32, i32);
+#[attr = AutomaticallyDerived]
+#[attr = Doc(DocAttribute {aliases: [], inline: [], cfg: [], auto_cfg: [],
+auto_cfg_change: [], test_attrs: []})]
+unsafe impl ::core::clone::TrivialClone for V { }
+#[attr = AutomaticallyDerived]
+impl ::core::clone::Clone for V {
+    #[attr = Inline(Hint)]
+    fn clone(&self)
+        ->
+            Self {
+        let _: ::core::clone::AssertParamIsClone<i32>; // a tiny 2D vector
+        *self
+    }
+}
+#[attr = AutomaticallyDerived]
+impl ::core::marker::Copy for V { }
+
+impl Neg for V {
+    type
+    Output
+    =
+    V;
+    fn neg(self)
+        ->
+            V {
+        V(-self.0, -self.1) // built-in unary `-` on the i32 fields
+    }
+}
+
+// Built-in unary `-` on primitives.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn neg_i32(a: i32) -> i32 { -a }
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn neg_f64(x: f64) -> f64 { -x }
+
+// Overloaded unary `-`: a call to `<V as Neg>::neg`.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn neg_v(p: V) -> V { -p }
+
+fn main() {
+    let r = neg_i32(black_box(5));
+    // `make run` is a release build: wraps (a debug build would panic here).
+    let w = neg_i32(black_box(i32::MIN));
+    let f = neg_f64(black_box(0.0)); // -0.0: only the sign bit changes
+    let v = neg_v(black_box(V(1, -2)));
+    {
+        ::std::io::_print({
+                super let args = (&v.0, &v.1, &r, &w, &f);
+                super let args =
+                    [format_argument::new_display(args.2),
+                            format_argument::new_display(args.3),
+                            format_argument::new_display(args.4),
+                            format_argument::new_display(args.0),
+                            format_argument::new_display(args.1)];
+                unsafe {
+                    format_arguments::new(b"\x04r = \xc0\x0e, -i32::MIN = \xc0\t, -0.0 = \xc0\x07, v = (\xc0\x02, \xc0\x02)\n\x00",
+                        &args)
+                }
+            });
+    };
+}
