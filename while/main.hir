@@ -1,0 +1,30 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `while cond { body }` checks `cond` before every iteration and stops
+// when it is false. A `while` loop always has type `()`.
+use std::hint::black_box;
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn gcd(mut a: u32, mut b: u32)
+    ->
+        u32 {
+    // Euclid's algorithm: the body may run zero times (if b == 0).
+    loop { if b != 0 { let t = a % b; a = b; b = t; } else { break; } }
+    a
+}
+
+fn main() {
+    let r = gcd(black_box(48), black_box(18));
+    {
+        ::std::io::_print({
+                super let args = (&r,);
+                super let args = [format_argument::new_display(args.0)];
+                unsafe {
+                    format_arguments::new(b"\x0egcd(48, 18) = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
