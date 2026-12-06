@@ -44,6 +44,27 @@ Common boilerplate (see [../README.md](../README.md#common-boilerplate)):
 - `std::hint::black_box(x)` - hides `100` from the optimizer.
 - `println!` - type-checked formatting macro.
 
+## In HIR
+
+HIR (High-level IR) is the program after name resolution and desugaring; type checking runs on it,
+but the inferred types live in side tables, so HIR still looks like untyped Rust. From `main.hir`:
+
+```
+fn next_pow2(n: u32)
+    ->
+        u32 {
+    let mut p = 1;
+    loop { if p >= n { break p; } p *= 2; }
+}
+```
+
+`loop` is the primitive loop of HIR, so it appears unchanged (only reformatted onto one line): `while`
+and `for` are themselves desugared *into* `loop` (see `../while` and `../for`). `break p;` is kept as a
+`break` carrying a value, which is what gives the `loop` expression the type `u32`; that type is computed
+by type checking and stored in a side table, not printed here. Note `let mut p = 1;` still has no type
+annotation in HIR. In MIR below, the `loop` becomes a back edge (`goto`) between basic blocks and `break p`
+becomes an assignment to `_0` followed by a jump out of the loop.
+
 ## In MIR
 
 MIR is rustc's control-flow-graph IR; borrowck runs on it, so this is after borrow checking:
