@@ -1,0 +1,27 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `type` declares a type ALIAS: a new name for an existing type.
+// It is NOT a new type: Meters and u32 are interchangeable.
+use std::hint::black_box;
+
+type Meters = u32;
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn double(m: Meters) -> Meters { m * 2 }
+
+fn main() {
+    let plain: u32 = black_box(21);
+    let d = double(plain); // a plain u32 is accepted: same type
+    {
+        ::std::io::_print({
+                super let args = (&d,);
+                super let args = [format_argument::new_display(args.0)];
+                unsafe {
+                    format_arguments::new(b"\rdouble(21) = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
