@@ -127,5 +127,5 @@ privacy. At O2 `cm_to_mm` was inlined into `main` and no longer exists as a func
 
 ## Build
 
-    make        # ./main, main.mir, main.O0.ll, main.O2.ll
+    make        # ./main, main.hir, main.mir, main.O0.ll, main.O2.ll
     make run

@@ -1,0 +1,35 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `mod` declares a module: a named namespace for items.
+// `mod geometry;` (with a `;`) tells the compiler to load the module body from src/geometry.rs.
+mod geometry {
+
+    // `mod name { ... }` defines a module inline, in this same file.
+    // Items are private to their module by default; `pub` exports them.
+
+    // Items in a module are reached through its path: module::item.
+    #[attr = NoMangle]
+    #[attr = Inline(Never)]
+    fn area(w: u32, h: u32) -> u32 { w * h }
+}
+mod units {
+    fn cm_to_mm(cm: u32) -> u32 { cm * 10 }
+}
+fn main() {
+    let w = std::hint::black_box(3);
+    let h = std::hint::black_box(4);
+    let a = geometry::area(w, h);
+    {
+        ::std::io::_print({
+                super let args = (&units::cm_to_mm(w), &a);
+                super let args =
+                    [format_argument::new_display(args.1),
+                            format_argument::new_display(args.0)];
+                unsafe {
+                    format_arguments::new(b"\x07area = \xc0\x08, 3cm = \xc0\x03mm\n\x00",
+                        &args)
+                }
+            });
+    };
+}
