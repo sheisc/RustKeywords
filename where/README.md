@@ -41,6 +41,26 @@ fn main() {
 Being generic, `sum3` cannot be `#[unsafe(no_mangle)]`; find its instances with `grep 4sum3` (v0
 mangling: `...4sum3mE...` = `sum3::<u32>`, `...4sum3dE...` = `sum3::<f64>`).
 
+## In HIR
+
+HIR (High-level IR, `main.hir`) is the program after name resolution and desugaring. Type checking
+runs on HIR, but its results are kept in side tables, so HIR still looks untyped. The `where` clause stays in HIR:
+
+```
+#[attr = Inline(Never)]
+fn sum3<T>(a: T, b: T, c: T) -> T where T: Add<Output = T> +
+    Copy { a + b + c }
+
+fn main() {
+    let x = sum3(black_box(1u32), 2, 3); // sum3::<u32>
+    let y = sum3(black_box(1.5f64), 2.0, 3.0); // sum3::<f64>
+```
+
+In HIR, inline bounds like `<T: Bound>` are also written as `where` clauses (for example, see `trait/`),
+so both spellings end up as the same predicates. `a + b + c` is still the `+` operator. The type checker
+resolves it to `Add::add` through the bound, and the turbofish `sum3::<u32>` is inferred and kept in
+side tables. In MIR (next section), `+` becomes an explicit `<T as Add>::add` call.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow graph of each function after type checking and
