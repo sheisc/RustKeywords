@@ -30,12 +30,12 @@ pub fn bitor_flags(a: Flags, b: Flags) -> Flags { a | b }  // = BitOr::bitor(a, 
 
 | Syntax | Meaning |
 |---|---|
-| `a | b` on `u32` | bitwise OR, exactly like C's `|`; both operands must have the *same* type (no implicit promotion as in C) |
-| `a | b` on `bool` | logical OR; both sides are evaluated (C has no `bool` `|` other than the integer one) |
+| `a \| b` on `u32` | bitwise OR, exactly like C's `\|`; both operands must have the *same* type (no implicit promotion as in C) |
+| `a \| b` on `bool` | logical OR; both sides are evaluated (C has no `bool` `\|` other than the integer one) |
 | `0b1100` | binary literal; `{r:#06b}` prints it back as `0b....` |
 | `struct Flags(u8)` | tuple struct; fields are accessed as `.0`, `.1`, ... |
 | `#[derive(Clone, Copy, Debug)]` | generate trait impls: `Copy` makes `Flags` copied (not moved) by value, `Debug` enables `{f:?}` |
-| `impl BitOr for Flags` | operator overloading, like C++ `Flags operator|(Flags, Flags)`; `Output` names the result type |
+| `impl BitOr for Flags` | operator overloading, like C++ `Flags operator\|(Flags, Flags)`; `Output` names the result type |
 | `#[unsafe(no_mangle)]`, `#[inline(never)]`, `black_box`, `println!`, `fn main` | see [common boilerplate](../../README.md#common-boilerplate) |
 
 In C, `a | b == c` parses as `a | (b == c)`; Rust fixed that precedence. `|` is also used, unrelated to this operator, for closure parameters (`|x| x + 1`) and or-patterns (`Some(1 | 2)`).
