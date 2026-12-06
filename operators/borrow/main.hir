@@ -1,0 +1,40 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `&expr` creates a shared borrow `&T`: a non-null, aligned pointer through which
+// the target can be read (but not written) while any number of other `&T` coexist.
+use std::hint::black_box;
+
+// Both references may point to the same i32: shared borrows may alias.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn sum_refs(a: &'_ i32, b: &'_ i32) -> i32 { *a + *b }
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn twice(x: i32)
+    ->
+        i32 {
+    let r =
+        &x; // borrowing a local forces it into memory (a stack slot) at O0
+    sum_refs(r, r) // two live shared borrows of the same place: fine
+}
+
+fn main() {
+    let x = black_box(21);
+    let y = black_box(1);
+    let s = sum_refs(&x, &y);
+    let t = twice(black_box(4));
+    {
+        ::std::io::_print({
+                super let args = (&s, &t);
+                super let args =
+                    [format_argument::new_display(args.0),
+                            format_argument::new_display(args.1)];
+                unsafe {
+                    format_arguments::new(b"\x0bsum_refs = \xc0\r, twice(4) = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
