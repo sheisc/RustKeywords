@@ -1,0 +1,34 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `Self` (capital S) is an alias for the implementing type inside an
+// `impl` or `trait` block. Here `Self` == `Point`.
+use std::hint::black_box;
+
+struct Point {
+    x: i32,
+    y: i32,
+}
+
+impl Point {
+    // `-> Self` and `Self { .. }` are just `-> Point` and `Point { .. }`.
+    #[attr = NoMangle]
+    #[attr = Inline(Never)]
+    fn swapped(x: i32, y: i32) -> Self { Self { x: y, y: x } }
+}
+
+fn main() {
+    let p = Point::swapped(black_box(1), black_box(2));
+    {
+        ::std::io::_print({
+                super let args = (&p.x, &p.y);
+                super let args =
+                    [format_argument::new_display(args.0),
+                            format_argument::new_display(args.1)];
+                unsafe {
+                    format_arguments::new(b"\x01(\xc0\x02, \xc0\x02)\n\x00",
+                        &args)
+                }
+            });
+    };
+}
