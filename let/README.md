@@ -7,17 +7,102 @@ with the same name *shadows* the earlier binding: it creates a new variable (it 
 even have a different type) rather than mutating the old one. `let PAT = EXPR else { .. };`
 (let-else) and `if let` / `while let` accept refutable patterns.
 
-## Example
+## Syntax and semantics of the example
 
-`hypot_sq(a, b)` binds `aa` and `bb`, destructures a tuple with `let (x, y) = ..`, and
-then shadows `aa` with a new binding holding `x + y`. `main` passes `black_box`ed
-inputs so the call isn't constant-folded, and prints `25`.
+```rust
+use std::hint::black_box;            // import a path into scope (like C++ `using`)
+
+#[unsafe(no_mangle)]                 // boilerplate: keep the symbol name `hypot_sq`
+#[inline(never)]                     // boilerplate: keep it a real function
+pub fn hypot_sq(a: i32, b: i32) -> i32 {
+    let aa = a * a;                  // immutable binding; type i32 inferred
+    let bb = b * b;
+    let (x, y) = (aa, bb);           // tuple pattern destructures a tuple expression
+    let aa = x + y;                  // shadowing: a NEW `aa`, the old one is hidden
+    aa                               // tail expression (no `;`) = return value
+}
+
+fn main() {
+    let r = hypot_sq(black_box(3), black_box(4));
+    println!("3^2 + 4^2 = {r}");     // `{r}` captures the variable `r`
+}
+```
+
+| Syntax | Meaning |
+|---|---|
+| `fn name(a: i32, b: i32) -> i32` | function item; parameters are `name: Type` (type after the name, unlike C); `-> T` is the return type |
+| `pub` | visible outside the module (needed with `no_mangle` to export the symbol) |
+| `i32` | 32-bit signed integer (`int32_t`) |
+| `let aa = a * a;` | a `let` *statement*; the type is inferred. `aa` cannot be assigned again (like `const int aa` in C++) |
+| `(aa, bb)` / `let (x, y) = ..` | tuple expression / tuple pattern (like C++17 structured bindings `auto [x, y] = ..`) |
+| `let aa = x + y;` | shadowing; legal in the same scope, unlike C++ redeclaration |
+| `aa` (last line, no `;`) | a block is an expression; its final expression is its value, so no `return` needed |
+| `a * a` | in debug builds integer overflow panics; in release it wraps |
+| `#[unsafe(no_mangle)]`, `#[inline(never)]` | attributes - see [common boilerplate](../README.md#common-boilerplate) |
+| `black_box(3)` | hides the value from the optimizer - see [common boilerplate](../README.md#common-boilerplate) |
+| `println!(..)` | macro (`!`), formats at compile-checked placeholders - see [common boilerplate](../README.md#common-boilerplate) |
+
+## In MIR
+
+MIR (Mid-level IR) is rustc's control-flow-graph form of a function, made of numbered
+locals and basic blocks; borrow checking runs on it, so this is already-checked code.
+Every `let` becomes a local `_N`; `_0` is the return place, `_1`/`_2` the arguments,
+and `debug name => _N` records which source name maps to which local, per `scope`:
+
+```
+fn hypot_sq(_1: i32, _2: i32) -> i32 {
+    debug a => _1;
+    debug b => _2;
+    let mut _0: i32;
+    let _3: i32;
+    ...
+    scope 1 {
+        debug aa => _3;
+        let _5: i32;
+        scope 2 {
+            debug bb => _5;
+            let _7: i32;
+            let _8: i32;
+            scope 3 {
+                debug x => _7;
+                debug y => _8;
+                scope 4 {
+                    debug aa => _0;
+                }
+            }
+        }
+    }
+```
+
+Each `let` opens a nested `scope`. The shadowing `aa` is a *different* local from the
+first one (`_3`): rustc even writes it straight into the return place `_0`, since it is
+returned. MIR locals without `mut` (`let _3`) are assigned once. The tuple pattern is
+explicit: the tuple `_9` is built, then its fields are copied into `x`/`y`:
+
+```
+    bb2: {
+        _5 = move (_6.0: i32);
+        _9 = (copy _3, copy _5);
+        _7 = copy (_9.0: i32);
+        _8 = copy (_9.1: i32);
+        _10 = AddWithOverflow(copy _7, copy _8);
+        assert(!move (_10.1: bool), "attempt to compute `{} + {}`, which would overflow", copy _7, copy _8) -> [success: bb3, unwind continue];
+    }
+
+    bb3: {
+        _0 = move (_10.0: i32);
+        return;
+    }
+```
+
+`a * a` is `MulWithOverflow` + an `assert` terminator that panics on overflow (debug
+build). `copy` reads a `Copy` value, `move` transfers it; `return` exits with `_0`.
 
 ## In LLVM IR
 
 A binding is just a name for a value; `let` itself emits no instruction. Even at
-O0, rustc's MIR passes turn these immutable, non-borrowed locals into plain SSA values
-(no `alloca`). What you do see at O0 is the dev profile's overflow checks:
+O0, the MIR locals that are never borrowed become plain SSA values (no `alloca`). The
+MIR `assert` turns into an overflow intrinsic plus a `br` to a panic block:
 
 ```llvm
 define dso_local i32 @hypot_sq(i32 %a, i32 %b) unnamed_addr #2 !guid !23 {
@@ -34,7 +119,7 @@ bb3:                                              ; preds = %bb2
   ret i32 %_10.0
 ```
 
-The tuple `(x, y)` never exists in memory: destructuring is resolved at compile time.
+The MIR tuple `_9` never exists in memory: it disappears during codegen.
 
 At O2 (no overflow checks in release) the binding names survive as SSA value names.
 Note the shadowed `aa` became `%aa1` - a distinct value, not an overwrite of `%aa`:
@@ -51,5 +136,5 @@ start:
 
 ## Build
 
-    make        # builds ./main, main.O0.ll (unoptimized), main.O2.ll (optimized)
+    make        # ./main, main.mir, main.O0.ll, main.O2.ll
     make run
