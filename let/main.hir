@@ -1,0 +1,31 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `let` introduces a new binding (immutable by default) from a pattern.
+use std::hint::black_box;
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn hypot_sq(a: i32, b: i32)
+    ->
+        i32 {
+    let aa = a * a; // binding: names a value; cannot be reassigned
+    let bb = b * b;
+    let (x, y) = (aa, bb); // `let` takes a pattern: destructure a tuple
+    let aa = x + y; // shadowing: a *new* binding that hides the old `aa`
+    aa
+}
+
+fn main() {
+    let r = hypot_sq(black_box(3), black_box(4));
+    {
+        ::std::io::_print({
+                super let args = (&r,);
+                super let args = [format_argument::new_display(args.0)];
+                unsafe {
+                    format_arguments::new(b"\x0c3^2 + 4^2 = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
