@@ -1,0 +1,260 @@
+// MIR for `GREETINGS` 0 renumber
+
+static GREETINGS: [&str; 2] = {
+    let mut _0: [&str; 2];
+
+    bb0: {
+        _0 = [const "hello", const "bye"];
+        return;
+    }
+}
+
+alloc2 (size: 3, align: 1) {
+    62 79 65                                        │ bye
+}
+
+alloc1 (size: 5, align: 1) {
+    68 65 6c 6c 6f                                  │ hello
+}
+// MIR for `main::{closure#0}` 0 renumber
+
+fn main::{closure#0}(_1: {closure@src/main.rs:18:32: 18:39}) -> usize {
+    debug s => (_1.0: &str);
+    let mut _0: usize;
+    let mut _2: &str;
+
+    bb0: {
+        StorageLive(_2);
+        _2 = &(*(_1.0: &str));
+        _0 = core::str::<impl str>::len(move _2) -> [return: bb1, unwind: bb2];
+    }
+
+    bb1: {
+        StorageDead(_2);
+        return;
+    }
+
+    bb2 (cleanup): {
+        resume;
+    }
+}
+// MIR for `main` 0 renumber
+
+| User Type Annotations
+| 0: user_ty: Canonical { value: Ty(&'static str), max_universe: U0, var_kinds: [] }, span: src/main.rs:16:12: 16:24, inferred_ty: &str
+| 1: user_ty: Canonical { value: Ty(&'static str), max_universe: U0, var_kinds: [] }, span: src/main.rs:16:12: 16:24, inferred_ty: &str
+| 2: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:19:15: 19:18, inferred_ty: for<'a> fn(&'a &str) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<&str>}
+| 3: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:19:19: 19:21, inferred_ty: for<'a> fn(&'a usize) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<usize>}
+| 4: user_ty: Canonical { value: TypeOf(Arguments<'_>::new<^c_BoundConst { var: 1, .. }, ^c_BoundConst { var: 2, .. }> at <impl core::fmt::<{impl#4}> for Arguments<'_>>), max_universe: U0, var_kinds: [Region(U0), Const(U0), Const(U0), Region(U0)] }, span: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61, inferred_ty: unsafe fn(&[u8; 7], &[core::fmt::rt::Argument<'_>; 2]) -> std::fmt::Arguments<'_> {std::fmt::Arguments::<'_>::new::<7, 2>}
+|
+fn main() -> () {
+    let mut _0: ();
+    let _1: &str as UserTypeProjection { base: UserType(0), projs: [] };
+    let mut _2: usize;
+    let mut _4: {closure@src/main.rs:18:32: 18:39};
+    let _5: ();
+    let _6: ();
+    let mut _7: std::fmt::Arguments<'_>;
+    let mut _9: &usize;
+    let _10: usize;
+    let mut _11: std::result::Result<usize, std::boxed::Box<dyn std::any::Any + std::marker::Send>>;
+    let mut _12: std::thread::JoinHandle<usize>;
+    let mut _13: &&str;
+    let mut _15: core::fmt::rt::Argument<'_>;
+    let mut _16: &&str;
+    let mut _17: core::fmt::rt::Argument<'_>;
+    let mut _18: &usize;
+    let mut _19: &[u8; 7];
+    let _20: &[u8; 7];
+    let mut _21: &[core::fmt::rt::Argument<'_>; 2];
+    let _22: &[core::fmt::rt::Argument<'_>; 2];
+    scope 1 {
+        debug s => _1;
+        let _3: std::thread::JoinHandle<usize>;
+        scope 2 {
+            debug h => _3;
+            let _8: (&usize, &&str);
+            scope 3 {
+                debug args => _8;
+                let _14: [core::fmt::rt::Argument<'_>; 2];
+                scope 4 {
+                    debug args => _14;
+                }
+            }
+        }
+    }
+
+    bb0: {
+        StorageLive(_1);
+        StorageLive(_2);
+        _2 = std::hint::black_box::<usize>(const 1_usize) -> [return: bb1, unwind: bb14];
+    }
+
+    bb1: {
+        _1 = pick_greeting(move _2) -> [return: bb2, unwind: bb14];
+    }
+
+    bb2: {
+        StorageDead(_2);
+        FakeRead(ForLet(None), _1);
+        AscribeUserType(_1, o, UserTypeProjection { base: UserType(1), projs: [] });
+        StorageLive(_3);
+        StorageLive(_4);
+        _4 = {closure@src/main.rs:18:32: 18:39} { s: copy _1 };
+        _3 = spawn::<{closure@src/main.rs:18:32: 18:39}, usize>(move _4) -> [return: bb3, unwind: bb14];
+    }
+
+    bb3: {
+        StorageDead(_4);
+        FakeRead(ForLet(None), _3);
+        StorageLive(_5);
+        StorageLive(_6);
+        StorageLive(_7);
+        StorageLive(_8);
+        StorageLive(_9);
+        StorageLive(_10);
+        StorageLive(_11);
+        StorageLive(_12);
+        _12 = move _3;
+        _11 = JoinHandle::<usize>::join(move _12) -> [return: bb4, unwind: bb12];
+    }
+
+    bb4: {
+        StorageDead(_12);
+        _10 = Result::<usize, Box<dyn Any + Send>>::unwrap(move _11) -> [return: bb5, unwind: bb11];
+    }
+
+    bb5: {
+        StorageDead(_11);
+        _9 = &_10;
+        StorageLive(_13);
+        _13 = &_1;
+        _8 = (move _9, move _13);
+        StorageDead(_13);
+        StorageDead(_9);
+        FakeRead(ForLet(None), _8);
+        StorageLive(_14);
+        StorageLive(_15);
+        StorageLive(_16);
+        _16 = &(*(_8.1: &&str));
+        _15 = core::fmt::rt::Argument::<'_>::new_display::<&str>(move _16) -> [return: bb6, unwind: bb13];
+    }
+
+    bb6: {
+        StorageDead(_16);
+        StorageLive(_17);
+        StorageLive(_18);
+        _18 = &(*(_8.0: &usize));
+        _17 = core::fmt::rt::Argument::<'_>::new_display::<usize>(move _18) -> [return: bb7, unwind: bb13];
+    }
+
+    bb7: {
+        StorageDead(_18);
+        _14 = [move _15, move _17];
+        StorageDead(_17);
+        StorageDead(_15);
+        FakeRead(ForLet(None), _14);
+        StorageLive(_19);
+        StorageLive(_20);
+        _20 = const b"\xc0\x01 \xc0\x01\n\x00";
+        _19 = &(*_20);
+        StorageLive(_21);
+        StorageLive(_22);
+        _22 = &_14;
+        _21 = &(*_22);
+        _7 = Arguments::<'_>::new::<7, 2>(move _19, move _21) -> [return: bb8, unwind: bb13];
+    }
+
+    bb8: {
+        StorageDead(_22);
+        StorageDead(_21);
+        StorageDead(_20);
+        StorageDead(_19);
+        _6 = std::io::_print(move _7) -> [return: bb9, unwind: bb13];
+    }
+
+    bb9: {
+        StorageDead(_7);
+        StorageDead(_14);
+        StorageDead(_10);
+        StorageDead(_8);
+        StorageDead(_6);
+        _5 = const ();
+        StorageDead(_5);
+        _0 = const ();
+        drop(_3) -> [return: bb10, unwind: bb14];
+    }
+
+    bb10: {
+        StorageDead(_3);
+        StorageDead(_1);
+        return;
+    }
+
+    bb11 (cleanup): {
+        drop(_11) -> [return: bb13, unwind terminate(cleanup)];
+    }
+
+    bb12 (cleanup): {
+        drop(_12) -> [return: bb13, unwind terminate(cleanup)];
+    }
+
+    bb13 (cleanup): {
+        drop(_3) -> [return: bb14, unwind terminate(cleanup)];
+    }
+
+    bb14 (cleanup): {
+        resume;
+    }
+}
+
+alloc5 (size: 7, align: 1) {
+    c0 01 20 c0 01 0a 00                            │ .. ....
+}
+// MIR for `pick_greeting` 0 renumber
+
+fn pick_greeting(_1: usize) -> &str {
+    debug i => _1;
+    let mut _0: &str;
+    let mut _2: &[&str; 2];
+    let _3: usize;
+    let mut _4: usize;
+    let mut _5: bool;
+
+    bb0: {
+        StorageLive(_2);
+        _2 = const {alloc3: &[&str; 2]};
+        StorageLive(_3);
+        StorageLive(_4);
+        _4 = copy _1;
+        _3 = BitAnd(move _4, const 1_usize);
+        StorageDead(_4);
+        FakeRead(ForIndex, (*_2));
+        _5 = Lt(copy _3, const 2_usize);
+        assert(move _5, "index out of bounds: the length is {} but the index is {}", const 2_usize, copy _3) -> [success: bb1, unwind: bb2];
+    }
+
+    bb1: {
+        _0 = copy (*_2)[_3];
+        StorageDead(_3);
+        StorageDead(_2);
+        return;
+    }
+
+    bb2 (cleanup): {
+        resume;
+    }
+}
+
+alloc3 (static: GREETINGS, size: 32, align: 8) {
+    0x00 │ ╾─────alloc1<imm>─────╼ 05 00 00 00 00 00 00 00 │ ╾──────╼........
+    0x10 │ ╾─────alloc2<imm>─────╼ 03 00 00 00 00 00 00 00 │ ╾──────╼........
+}
+
+alloc1 (size: 5, align: 1) {
+    68 65 6c 6c 6f                                  │ hello
+}
+
+alloc2 (size: 3, align: 1) {
+    62 79 65                                        │ bye
+}
