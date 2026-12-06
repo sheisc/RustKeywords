@@ -1,65 +1,119 @@
 # `in`
 
-`in` has exactly one job in Rust: it separates the pattern from the iterable in a `for` loop,
-`for PATTERN in EXPR`. The expression after `in` is converted with `IntoIterator::into_iter`, and each
-item produced by `next()` is matched against the irrefutable PATTERN. What gets iterated depends on the
-`IntoIterator` impl chosen: `for x in v` consumes a `Vec`, `for x in &v`/`for x in slice` yields `&T`,
-`for x in &mut v` yields `&mut T`. (`in` also appears in `pub(in path)` visibility, a compile-time-only
-use.) `in` itself generates no code; the code comes from the `into_iter`/`next` calls it implies.
+`in` has one job in expressions: it separates the pattern from the iterable in `for PATTERN in EXPR`.
+`EXPR` is passed to `IntoIterator::into_iter`, and each item produced by `next()` is matched against
+`PATTERN`. Which items you get depends on `EXPR`'s type: for a `Vec<T>` by value you get `T` (the vector
+is consumed), for `&[T]`/`&Vec<T>` you get `&T`, for `&mut Vec<T>` you get `&mut T`. (`in` also appears
+in the visibility form `pub(in path)`.)
 
-## Example
+## Syntax and semantics of the example
 
-`sum_slice(xs: &[i32])` uses `for &x in xs`. Because `xs` is `&[i32]`, the item type is `&i32`, and the
-pattern `&x` on the left of `in` destructures the reference so `x: i32`. Output: `sum_slice([1..=5]) = 15`.
+```rust
+use std::hint::black_box;
+
+#[unsafe(no_mangle)]
+#[inline(never)]
+pub fn sum_slice(xs: &[i32]) -> i32 {   // xs: shared borrow of a slice (pointer + length)
+    let mut s = 0;
+    for &x in xs {                      // items are &i32; pattern `&x` dereferences => x: i32
+        s += x;
+    }
+    s
+}
+
+fn main() {
+    let data = [1, 2, 3, 4, 5];               // array, type [i32; 5], on the stack
+    let r = sum_slice(black_box(&data));      // &[i32; 5] coerces to &[i32]
+    println!("sum_slice([1..=5]) = {r}");
+}
+```
+
+| Syntax | Meaning |
+|---|---|
+| `&[i32]` | shared reference to a slice: a "fat pointer" `(ptr, len)`, like `std::span<const int>`; read-only |
+| `[1, 2, 3, 4, 5]` | fixed-size array `[i32; 5]` (size is part of the type, like `int[5]`) |
+| `&data` | borrow the array; the borrow checker guarantees `data` outlives the borrow and isn't mutated meanwhile |
+| `&[i32; 5]` -> `&[i32]` | *unsized coercion*: the compiler adds the length 5 to the pointer |
+| `for &x in xs` | `xs` yields `&i32`; the reference pattern `&x` matches through it and copies the `i32` into `x` |
+| `s += x;` / `s` | mutate the accumulator / implicit tail-expression return |
+
+Common boilerplate (see [../README.md](../README.md#common-boilerplate)):
+- `#[unsafe(no_mangle)]` - keep the plain symbol name `sum_slice`.
+- `#[inline(never)]` - keep the function out-of-line.
+- `std::hint::black_box(x)` - hides the array contents from the optimizer.
+- `println!` - type-checked formatting macro.
+
+## In MIR
+
+MIR is rustc's control-flow-graph IR; borrowck runs on it, so this is after borrow checking:
+
+```
+fn sum_slice(_1: &[i32]) -> i32 {
+    debug xs => _1;
+    ...
+    bb0: {
+        _2 = const 0_i32;
+        _3 = <&[i32] as IntoIterator>::into_iter(copy _1) -> [return: bb1, unwind continue];
+    }
+    ...
+    bb2: {
+        _6 = &mut _4;
+        _5 = <std::slice::Iter<'_, i32> as Iterator>::next(copy _6) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _7 = discriminant(_5);
+        switchInt(move _7) -> [0: bb6, 1: bb5, otherwise: bb4];
+    }
+    ...
+    bb5: {
+        _10 = no_retag copy ((_5 as Some).0: &i32);
+        _8 = copy (*_10);
+        _9 = AddWithOverflow(copy _2, copy _8);
+```
+
+- The expression after `in` is the argument of `<&[i32] as IntoIterator>::into_iter`; the result is a
+  `std::slice::Iter<'_, i32>` (`'_` is an elided lifetime tied to `xs`). `copy _1`: shared references are
+  `Copy`.
+- `next()` returns `Option<&i32>`; `discriminant` + `switchInt` selects `None` (0, exit) or `Some` (1).
+- The pattern `&x` is `_8 = copy (*_10)`: take the `&i32` payload and dereference it.
 
 ## In LLVM IR
 
-**O0**: the thing after `in` goes through `<&[i32] as IntoIterator>::into_iter`, which returns the
-slice iterator as a pair of pointers (start, end). Each iteration calls `Iter<i32>::next`, which returns
-a pointer (`Option<&i32>` uses null for `None`). The `&x` pattern is the `load i32` through that pointer:
+**O0**: the slice argument is two IR parameters (`%xs.0` pointer, `%xs.1` length). `Option<&i32>` is a
+single pointer where null means `None` (niche optimization), so the discriminant is a null test:
 
 ```llvm
-; call <&[i32] as core::iter::traits::collect::IntoIterator>::into_iter
-  %0 = call { ptr, ptr } @_RNvXs_...IntoIterator9into_iter...(ptr align 4 %xs.0, i64 %xs.1)
-  ...
-bb2:
-; call <core::slice::iter::Iter<i32> as core::iter::traits::iterator::Iterator>::next
-  %2 = call align 4 ptr @_RNvXs2J_...Iterator4next...(ptr align 8 %iter)
-  ...
-  %5 = icmp eq i64 %4, 0                ; next() == None (null)?
-  ...
-bb5:
+  store ptr %2, ptr %_5, align 8
+  %3 = load ptr, ptr %_5, align 8
+  %4 = ptrtoint ptr %3 to i64
+  %5 = icmp eq i64 %4, 0
+  %_7 = select i1 %5, i64 0, i64 1
+  %6 = trunc nuw i64 %_7 to i1
+  br i1 %6, label %bb5, label %bb6
+
+bb5:                                              ; preds = %bb2
   %_10 = load ptr, ptr %_5, align 8
-  %x = load i32, ptr %_10, align 4      ; pattern `&x`: dereference the item
-  %7 = load i32, ptr %s, align 4
-  %8 = call { i32, i1 } @llvm.sadd.with.overflow.i32(i32 %7, i32 %x)
+  %x = load i32, ptr %_10, align 4
 ```
 
-**O2**: the iterator becomes a bare pointer walk (`%_10` is the end pointer, `xs.0 + len*4`), and LLVM
-vectorises it: 8 `i32`s per iteration in two `<4 x i32>` accumulators, then a scalar tail loop:
+**O2**: the iterator is two pointers (`%iter.sroa.0.03` walks to the end pointer `%_10`), and the loop is
+vectorized with `<4 x i32>` adds; the scalar remainder loop is:
 
 ```llvm
-  %_10.idx = shl nuw nsw i64 %xs.1, 2
-  %_10 = getelementptr inbounds nuw i8, ptr %xs.0, i64 %_10.idx
-...
-vector.body:
-  %wide.load = load <4 x i32>, ptr %next.gep, align 4
-  %wide.load6 = load <4 x i32>, ptr %6, align 4
-  %7 = add <4 x i32> %wide.load, %vec.phi
-  %8 = add <4 x i32> %wide.load6, %vec.phi5
-...
-bb3:
+bb3:                                              ; preds = %bb3.preheader7, %bb3
+  %s.sroa.0.04 = phi i32 [ %11, %bb3 ], [ %s.sroa.0.04.ph, %bb3.preheader7 ]
+  %iter.sroa.0.03 = phi ptr [ %_23, %bb3 ], [ %iter.sroa.0.03.ph, %bb3.preheader7 ]
   %_23 = getelementptr inbounds nuw i8, ptr %iter.sroa.0.03, i64 4
   %x = load i32, ptr %iter.sroa.0.03, align 4, !noundef !12
   %11 = add i32 %x, %s.sroa.0.04
-  %_17 = icmp eq ptr %_23, %_10          ; iterator reached end?
-  br i1 %_17, label %bb2, label %bb3
+  %_17 = icmp eq ptr %_23, %_10
+  br i1 %_17, label %bb2, label %bb3, !llvm.loop !23
 ```
 
-Because `xs` is a shared reference, the parameter is marked `noalias readonly` - the slice cannot change
-during the loop, which is part of what makes vectorisation legal.
+The `&[i32]` parameter gets `noalias ... readonly` at O2: a shared borrow guarantees nobody mutates it.
 
 ## Build
 
-    make        # builds ./main, main.O0.ll (unoptimized), main.O2.ll (optimized)
+    make        # ./main, main.mir, main.O0.ll, main.O2.ll
     make run
