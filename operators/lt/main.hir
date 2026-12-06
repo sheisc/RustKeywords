@@ -1,0 +1,134 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `a < b` -> bool. Built in for primitives; for other types it is
+// PartialOrd::lt(&a, &b). Comparisons don't chain: `a < b < c` is an error.
+use std::hint::black_box;
+
+// derive compares field by field (PartialOrd/Ord: lexicographically, x then y).
+// Operators only need the Partial* traits; Eq/Ord promise a total relation.
+struct Point {
+    x: i32,
+    y: i32,
+}
+#[attr = AutomaticallyDerived]
+impl ::core::marker::StructuralPartialEq for Point { }
+#[attr = AutomaticallyDerived]
+impl ::core::cmp::PartialEq for Point {
+    #[attr = Inline(Hint)]
+    fn eq(&self, other: &'_ Self)
+        -> bool { self.x == other.x && self.y == other.y }
+}
+#[attr = AutomaticallyDerived]
+impl ::core::cmp::Eq for Point {
+    #[attr = Inline(Hint)]
+    #[attr = Doc(DocAttribute {aliases: [],
+    inline: [],
+    cfg: [],
+    auto_cfg: [],
+    auto_cfg_change: [],
+    test_attrs: []})]
+    #[attr = Coverage(Off)]
+    fn assert_fields_are_eq(&self) {
+        let _: ::core::cmp::AssertParamIsEq<i32>;
+    }
+}
+#[attr = AutomaticallyDerived]
+impl ::core::cmp::PartialOrd for Point {
+    #[attr = Inline(Hint)]
+    fn partial_cmp(&self, other: &'_ Self)
+        ->
+            ::core::option::Option<::core::cmp::Ordering> {
+        ::core::option::Option::Some(::core::cmp::Ord::cmp(self, other))
+    }
+}
+#[attr = AutomaticallyDerived]
+impl ::core::cmp::Ord for Point {
+    #[attr = Inline(Hint)]
+    fn cmp(&self, other: &'_ Self)
+        ->
+            ::core::cmp::Ordering {
+        match ::core::cmp::Ord::cmp(&self.x, &other.x) {
+            ::core::cmp::Ordering::Equal =>
+                ::core::cmp::Ord::cmp(&self.y, &other.y),
+            cmp => cmp,
+        }
+    }
+}
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn lt_i32(a: i32, b: i32)
+    ->
+        bool {
+    a < b // built in: a single integer compare
+}
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn lt_f64(a: f64, b: f64)
+    ->
+        bool {
+    a < b // IEEE 754: every ordering comparison with NaN is false
+}
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn lt_point(a: &'_ Point, b: &'_ Point)
+    ->
+        bool {
+    *a <
+        *b // trait call <Point as PartialOrd>::lt(a, b); operands are not moved
+}
+
+fn main() {
+    let (a, b) = (black_box(1), black_box(2));
+    let nan = black_box(f64::NAN);
+    let p = Point { x: black_box(1), y: 5 };
+    let q = Point { x: 1, y: black_box(7) };
+    // `a < b == true` would not compile; parenthesize:
+    {
+        ::std::io::_print({
+                super let args = (&lt_i32(a, b), &a, &b);
+                super let args =
+                    [format_argument::new_display(args.1),
+                            format_argument::new_display(args.2),
+                            format_argument::new_display(args.0)];
+                unsafe {
+                    format_arguments::new(b"\xc0\x03 < \xc0\x02: \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+    {
+        ::std::io::_print({
+                super let args = (&lt_f64(nan, nan), &lt_f64(1.0, nan));
+                super let args =
+                    [format_argument::new_display(args.0),
+                            format_argument::new_display(args.1)];
+                unsafe {
+                    format_arguments::new(b"\x0bNaN < NaN: \xc0\r, 1.0 < NaN: \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+    {
+        ::std::io::_print({
+                super let args = (&lt_point(&p, &q),);
+                super let args = [format_argument::new_display(args.0)];
+                unsafe {
+                    format_arguments::new(b"\x07p < q: \xc0\x01\n\x00", &args)
+                }
+            });
+    };
+    {
+        ::std::io::_print({
+                super let args = (&((a < b) == true),);
+                super let args = [format_argument::new_display(args.0)];
+                unsafe {
+                    format_arguments::new(b"\x11(a < b) == true: \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
