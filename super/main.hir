@@ -1,0 +1,39 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `super` is a relative path root meaning "the parent module" of the current one.
+// It can be chained: `super::super::x`.
+
+fn base()
+    ->
+        u32 {
+    40 // private to the crate root, yet visible to child modules
+}
+
+mod outer {
+    fn bonus() -> u32 { 2 }
+
+    mod inner {
+        #[attr = NoMangle]
+        #[attr = Inline(Never)]
+        fn total(x: u32)
+            ->
+                u32 {
+
+            // super        = crate::outer
+            // super::super = crate (the root)
+            x + super::bonus() + super::super::base()
+        }
+    }
+}
+
+fn main() {
+    let x = std::hint::black_box(1);
+    {
+        ::std::io::_print({
+                super let args = (&outer::inner::total(x),);
+                super let args = [format_argument::new_display(args.0)];
+                unsafe { format_arguments::new(b"\xc0\x01\n\x00", &args) }
+            });
+    };
+}
