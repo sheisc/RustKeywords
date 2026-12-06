@@ -1,0 +1,104 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn sum3(_1: i32, _2: i32, _3: i32) -> i32 {
+    debug a => _1;
+    debug b => _2;
+    debug c => _3;
+    let mut _0: i32;
+    let mut _4: i32;
+    let mut _5: i32;
+    let mut _6: (i32, bool);
+    let mut _7: (i32, bool);
+    let mut _8: (i32, bool);
+
+    bb0: {
+        _6 = AddWithOverflow(copy _3, const 0_i32);
+        assert(!move (_6.1: bool), "attempt to compute `{} + {}`, which would overflow", copy _3, const 0_i32) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        _5 = move (_6.0: i32);
+        _7 = AddWithOverflow(copy _2, copy _5);
+        assert(!move (_7.1: bool), "attempt to compute `{} + {}`, which would overflow", copy _2, move _5) -> [success: bb2, unwind continue];
+    }
+
+    bb2: {
+        _4 = move (_7.0: i32);
+        _8 = AddWithOverflow(copy _1, copy _4);
+        assert(!move (_8.1: bool), "attempt to compute `{} + {}`, which would overflow", copy _1, move _4) -> [success: bb3, unwind continue];
+    }
+
+    bb3: {
+        _0 = move (_8.0: i32);
+        return;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let _1: i32;
+    let mut _2: i32;
+    let mut _3: i32;
+    let mut _4: i32;
+    let _5: ();
+    let mut _6: std::fmt::Arguments<'_>;
+    let mut _8: &i32;
+    let mut _10: core::fmt::rt::Argument<'_>;
+    let mut _11: &[u8; 11];
+    let _12: &[core::fmt::rt::Argument<'_>; 1];
+    let mut _13: &i32;
+    scope 1 {
+        debug r => _1;
+        let _7: (&i32,);
+        scope 2 {
+            debug args => _7;
+            let _9: [core::fmt::rt::Argument<'_>; 1];
+            scope 3 {
+                debug args => _9;
+            }
+        }
+    }
+
+    bb0: {
+        _2 = std::hint::black_box::<i32>(const 1_i32) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _3 = std::hint::black_box::<i32>(const 2_i32) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _4 = std::hint::black_box::<i32>(const 3_i32) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _1 = sum3(move _2, move _3, move _4) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _8 = &_1;
+        _7 = (move _8,);
+        _13 = no_retag copy (_7.0: &i32);
+        _10 = core::fmt::rt::Argument::<'_>::new_display::<i32>(copy _13) -> [return: bb5, unwind continue];
+    }
+
+    bb5: {
+        _9 = [move _10];
+        _11 = const b"\x06sum = \xc0\x01\n\x00";
+        _12 = &_9;
+        _6 = Arguments::<'_>::new::<11, 1>(move _11, copy _12) -> [return: bb6, unwind continue];
+    }
+
+    bb6: {
+        _5 = std::io::_print(move _6) -> [return: bb7, unwind continue];
+    }
+
+    bb7: {
+        return;
+    }
+}
+
+alloc1 (size: 11, align: 1) {
+    06 73 75 6d 20 3d 20 c0 01 0a 00                │ .sum = ....
+}
