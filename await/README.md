@@ -186,5 +186,5 @@ survives as a `switch` on the state byte:
 
 ## Build
 
-    make        # ./main, main.mir, main.O0.ll, main.O2.ll
+    make        # ./main, main.hir, main.mir, main.O0.ll, main.O2.ll
     make run
