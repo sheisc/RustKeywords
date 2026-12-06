@@ -64,8 +64,10 @@ below, where the `if` turns into a `switchInt` on the comparison result.
 
 ## In MIR
 
-MIR (Mid-level IR) is rustc's control-flow-graph form of a function, after type checking and desugaring;
-borrow checking runs on it, so this is the program *after* borrowck. From `main.mir`:
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks. It is built
+from THIR, and the borrow checker then runs on it; `main.mir` is the final MIR, printed after borrow
+checking and the later MIR passes, i.e. the version rustc turns into LLVM IR. (The MIR the borrow
+checker analyses is in `main.renumber.mir` and `main.nll.mir`.) From `main.mir`:
 
 ```
 fn max_of(_1: i32, _2: i32) -> i32 {
