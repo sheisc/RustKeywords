@@ -25,6 +25,32 @@ The `.hir`, `.mir` and `.ll` files are committed, so you can read them without b
 
 The compiler pipeline is: source → AST → **HIR** → **THIR** → **MIR** → **LLVM IR** → machine code.
 
+## Installing Rust on Ubuntu 26.04
+
+The examples need Rust 1.85 or later (edition 2024). The simplest way to get a current toolchain is
+[rustup](https://rustup.rs/), the official Rust installer, which installs into your home directory
+(`~/.cargo` and `~/.rustup`) without needing root:
+
+```sh
+# 1. Tools the build needs: a C linker (cc), make, curl and git
+sudo apt update
+sudo apt install -y build-essential curl git
+
+# 2. Install rustup and the latest stable Rust (accept the default installation when asked)
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+
+# 3. Add ~/.cargo/bin to PATH in the current shell (new shells get it automatically)
+. "$HOME/.cargo/env"
+
+# 4. Check the installation
+rustc --version
+cargo --version
+```
+
+To update later, run `rustup update`. `Makefile.common` puts `~/.cargo/bin` first on `PATH`, so `make`
+uses the rustup toolchain even if another `rustc` is installed. Ubuntu's own `rustc`/`cargo` packages
+from `apt` are not needed, and may be older than the version these examples require.
+
 ## Build
 
 Requires Rust >= 1.85 (edition 2024); the examples were generated with Rust 1.100.1. Each subproject's
