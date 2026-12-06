@@ -1,0 +1,156 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+static GREETINGS: [&str; 2] = {
+    let mut _0: [&str; 2];
+
+    bb0: {
+        _0 = [const "hello", const "bye"];
+        return;
+    }
+}
+
+alloc2 (size: 3, align: 1) {
+    62 79 65                                        │ bye
+}
+
+alloc1 (size: 5, align: 1) {
+    68 65 6c 6c 6f                                  │ hello
+}
+
+const GREETINGS::{constant#0}: usize = const 2_usize;
+
+fn pick_greeting(_1: usize) -> &str {
+    debug i => _1;
+    let mut _0: &str;
+    let mut _2: &[&str; 2];
+    let _3: usize;
+    let mut _4: bool;
+
+    bb0: {
+        _2 = const {alloc3: &[&str; 2]};
+        _3 = BitAnd(copy _1, const 1_usize);
+        _4 = Lt(copy _3, const 2_usize);
+        assert(move _4, "index out of bounds: the length is {} but the index is {}", const 2_usize, copy _3) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        _0 = copy (*_2)[_3];
+        return;
+    }
+}
+
+alloc3 (static: GREETINGS, size: 32, align: 8) {
+    0x00 │ ╾─────alloc1<imm>─────╼ 05 00 00 00 00 00 00 00 │ ╾──────╼........
+    0x10 │ ╾─────alloc2<imm>─────╼ 03 00 00 00 00 00 00 00 │ ╾──────╼........
+}
+
+alloc1 (size: 5, align: 1) {
+    68 65 6c 6c 6f                                  │ hello
+}
+
+alloc2 (size: 3, align: 1) {
+    62 79 65                                        │ bye
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let _1: &str;
+    let mut _2: usize;
+    let mut _4: {closure@src/main.rs:18:32: 18:39};
+    let _5: ();
+    let mut _6: std::fmt::Arguments<'_>;
+    let mut _8: &usize;
+    let _9: usize;
+    let mut _10: std::result::Result<usize, std::boxed::Box<dyn std::any::Any + std::marker::Send>>;
+    let mut _11: &&str;
+    let mut _13: core::fmt::rt::Argument<'_>;
+    let mut _14: core::fmt::rt::Argument<'_>;
+    let mut _15: &[u8; 7];
+    let _16: &[core::fmt::rt::Argument<'_>; 2];
+    let mut _17: &&str;
+    let mut _18: &usize;
+    scope 1 {
+        debug s => _1;
+        let _3: std::thread::JoinHandle<usize>;
+        scope 2 {
+            debug h => _3;
+            let _7: (&usize, &&str);
+            scope 3 {
+                debug args => _7;
+                let _12: [core::fmt::rt::Argument<'_>; 2];
+                scope 4 {
+                    debug args => _12;
+                }
+            }
+        }
+    }
+
+    bb0: {
+        _2 = std::hint::black_box::<usize>(const 1_usize) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _1 = pick_greeting(move _2) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _4 = {closure@src/main.rs:18:32: 18:39} { s: copy _1 };
+        _3 = spawn::<{closure@src/main.rs:18:32: 18:39}, usize>(move _4) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _10 = JoinHandle::<usize>::join(copy _3) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _9 = Result::<usize, Box<dyn Any + Send>>::unwrap(move _10) -> [return: bb5, unwind continue];
+    }
+
+    bb5: {
+        _8 = &_9;
+        _11 = &_1;
+        _7 = (move _8, move _11);
+        _17 = no_retag copy (_7.1: &&str);
+        _13 = core::fmt::rt::Argument::<'_>::new_display::<&str>(copy _17) -> [return: bb6, unwind continue];
+    }
+
+    bb6: {
+        _18 = no_retag copy (_7.0: &usize);
+        _14 = core::fmt::rt::Argument::<'_>::new_display::<usize>(copy _18) -> [return: bb7, unwind continue];
+    }
+
+    bb7: {
+        _12 = [move _13, move _14];
+        _15 = const b"\xc0\x01 \xc0\x01\n\x00";
+        _16 = &_12;
+        _6 = Arguments::<'_>::new::<7, 2>(move _15, copy _16) -> [return: bb8, unwind continue];
+    }
+
+    bb8: {
+        _5 = std::io::_print(move _6) -> [return: bb9, unwind continue];
+    }
+
+    bb9: {
+        return;
+    }
+}
+
+alloc5 (size: 7, align: 1) {
+    c0 01 20 c0 01 0a 00                            │ .. ....
+}
+
+fn main::{closure#0}(_1: {closure@src/main.rs:18:32: 18:39}) -> usize {
+    debug s => (_1.0: &str);
+    let mut _0: usize;
+    let mut _2: &str;
+
+    bb0: {
+        _2 = no_retag copy (_1.0: &str);
+        _0 = core::str::<impl str>::len(copy _2) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        return;
+    }
+}
