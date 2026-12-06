@@ -9,20 +9,97 @@ binds by reference automatically, so `ref` is now mostly needed when matching a 
 value. In edition 2024, writing `ref` explicitly *inside* a pattern that is already in
 by-reference default mode is an error.
 
-## Example
+## Syntax and semantics of the example
 
-- `name_len(&(String, u32))`: `let (ref name, _) = *pair;` borrows the `String` out of
-  the tuple; without `ref` this would try to move a `String` out of a borrow and fail.
-- `add_one(&mut Option<u32>)`: `if let Some(ref mut v) = *opt` gets `&mut u32` into the
-  Option's payload and increments it in place.
-- `main` prints `ferris has len 6; o = Some(42)`; `pair` is still usable (not moved).
+```rust
+pub fn name_len(pair: &(String, u32)) -> usize {
+    let (ref name, _) = *pair;         // name: &String, points into *pair
+    name.len()                         // method call; auto-deref of &String
+}
+
+pub fn add_one(opt: &mut Option<u32>) {
+    if let Some(ref mut v) = *opt {    // v: &mut u32 into the Option's payload
+        *v += 1;
+    }
+}
+
+fn main() {
+    let pair = (String::from(black_box("ferris")), 7);
+    let n = name_len(&pair);
+    let mut o = black_box(Some(41));
+    add_one(&mut o);
+    println!("{} has len {n}; o = {o:?}", pair.0);
+}
+```
+
+| Syntax | Meaning |
+|---|---|
+| `&(String, u32)` | shared (read-only) reference to a tuple; like `const std::pair<std::string,uint32_t>&` |
+| `String` / `String::from(..)` | owned, heap-allocated UTF-8 string (like `std::string`); `::` calls an associated function |
+| `usize` | pointer-sized unsigned integer (`size_t`) |
+| `*pair` | the tuple *place* behind the reference (not a copy - a `String` cannot be moved out of a borrow) |
+| `(ref name, _)` | tuple pattern; `ref` borrows field 0, `_` ignores field 1 |
+| `Option<u32>`, `Some(41)` | generic enum: `None` or `Some(value)` (like `std::optional<uint32_t>`) |
+| `if let PAT = EXPR { .. }` | run the block only if the (refutable) pattern matches |
+| `*v += 1` | write through the `&mut u32` |
+| `pair.0` | tuple field access by index |
+| `{o:?}` | `Debug` formatting (prints `Some(42)`); `{}` is `Display` |
+| `#[unsafe(no_mangle)]`, `#[inline(never)]`, `black_box`, `println!` | see [common boilerplate](../README.md#common-boilerplate) |
+
+`pair` owns its `String`; it is dropped (freed) automatically at the end of `main` (RAII).
+
+## In MIR
+
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks;
+borrow checking runs on it, so these borrows are already proven valid. `ref` simply
+turns the binding into a borrow rvalue `&place`:
+
+```
+fn name_len(_1: &(String, u32)) -> usize {
+    debug pair => _1;
+    let mut _0: usize;
+    let _2: &std::string::String;
+    scope 1 {
+        debug name => _2;
+    }
+
+    bb0: {
+        _2 = &((*_1).0: std::string::String);
+        _0 = String::len(copy _2) -> [return: bb1, unwind continue];
+    }
+```
+
+`(*_1).0` is the place "field 0 of what `_1` points to"; `&` takes its address. The
+call is a terminator that continues in `bb1`. For `if let Some(ref mut v)`, MIR reads the
+enum tag with `discriminant(..)`, branches with `switchInt`, and borrows the payload
+through a downcast `as Some`:
+
+```
+    bb0: {
+        _2 = discriminant((*_1));
+        switchInt(move _2) -> [1: bb1, 0: bb3, otherwise: bb4];
+    }
+
+    bb1: {
+        _3 = &mut (((*_1) as Some).0: u32);
+        _4 = AddWithOverflow(copy (*_3), const 1_u32);
+        assert(!move (_4.1: bool), "attempt to compute `{} + {}`, which would overflow", copy (*_3), const 1_u32) -> [success: bb2, unwind continue];
+    }
+
+    bb2: {
+        (*_3) = move (_4.0: u32);
+        goto -> bb3;
+    }
+```
+
+`bb4` is `unreachable` (no other discriminant exists). In `main`, `pair` (`_1`) is later
+destroyed by `drop(_1) -> [return: bb11, unwind continue];`.
 
 ## In LLVM IR
 
-`ref` is compile-time only: it decides whether the binding is the value or its address.
-Binding "by reference" simply means using the pointer to the place; there is no copy.
-`name` is a pointer to the tuple's first field (offset 0), so at O0 the pointer `%pair`
-is handed straight to `String::len`:
+`ref` is compile-time only: binding "by reference" simply means using the pointer to the
+place; there is no copy. `name` is a pointer to the tuple's first field (offset 0), so at
+O0 the pointer `%pair` is handed straight to `String::len`:
 
 ```llvm
 define dso_local i64 @name_len(ptr align 8 %pair) unnamed_addr #2 !guid !60 {
@@ -33,8 +110,8 @@ start:
 }
 ```
 
-For `ref mut v`, `v` is a `getelementptr` to the payload (offset 4, after the
-discriminant) and the increment writes through it:
+For `ref mut v`, the MIR place `((*_1) as Some).0` becomes a `getelementptr` to the
+payload (offset 4, after the discriminant) and the increment writes through it:
 
 ```llvm
 bb1:                                              ; preds = %start
@@ -55,5 +132,5 @@ At O2 `name_len` is inlined down to one load of the String's length field (offse
 
 ## Build
 
-    make        # builds ./main, main.O0.ll (unoptimized), main.O2.ll (optimized)
+    make        # ./main, main.mir, main.O0.ll, main.O2.ll
     make run

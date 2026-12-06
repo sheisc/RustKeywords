@@ -1,0 +1,177 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn name_len(_1: &(String, u32)) -> usize {
+    debug pair => _1;
+    let mut _0: usize;
+    let _2: &std::string::String;
+    scope 1 {
+        debug name => _2;
+    }
+
+    bb0: {
+        _2 = &((*_1).0: std::string::String);
+        _0 = String::len(copy _2) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        return;
+    }
+}
+
+fn add_one(_1: &mut Option<u32>) -> () {
+    debug opt => _1;
+    let mut _0: ();
+    let mut _2: isize;
+    let mut _4: (u32, bool);
+    scope 1 {
+        debug v => _3;
+        let _3: &mut u32;
+    }
+
+    bb0: {
+        _2 = discriminant((*_1));
+        switchInt(move _2) -> [1: bb1, 0: bb3, otherwise: bb4];
+    }
+
+    bb1: {
+        _3 = &mut (((*_1) as Some).0: u32);
+        _4 = AddWithOverflow(copy (*_3), const 1_u32);
+        assert(!move (_4.1: bool), "attempt to compute `{} + {}`, which would overflow", copy (*_3), const 1_u32) -> [success: bb2, unwind continue];
+    }
+
+    bb2: {
+        (*_3) = move (_4.0: u32);
+        goto -> bb3;
+    }
+
+    bb3: {
+        return;
+    }
+
+    bb4: {
+        unreachable;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let _1: (std::string::String, u32);
+    let mut _2: std::string::String;
+    let mut _3: &str;
+    let _5: &(std::string::String, u32);
+    let mut _7: std::option::Option<u32>;
+    let _8: ();
+    let mut _9: &mut std::option::Option<u32>;
+    let _10: ();
+    let mut _11: std::fmt::Arguments<'_>;
+    let mut _13: &std::string::String;
+    let mut _14: &usize;
+    let mut _15: &std::option::Option<u32>;
+    let mut _17: core::fmt::rt::Argument<'_>;
+    let mut _18: core::fmt::rt::Argument<'_>;
+    let mut _19: core::fmt::rt::Argument<'_>;
+    let mut _20: &[u8; 23];
+    let _21: &[core::fmt::rt::Argument<'_>; 3];
+    let mut _22: &std::string::String;
+    let mut _23: &usize;
+    let mut _24: &std::option::Option<u32>;
+    scope 1 {
+        debug pair => _1;
+        let _4: usize;
+        scope 2 {
+            debug n => _4;
+            let mut _6: std::option::Option<u32>;
+            scope 3 {
+                debug o => _6;
+                let _12: (&std::string::String, &usize, &std::option::Option<u32>);
+                scope 4 {
+                    debug args => _12;
+                    let _16: [core::fmt::rt::Argument<'_>; 3];
+                    scope 5 {
+                        debug args => _16;
+                    }
+                }
+            }
+        }
+    }
+
+    bb0: {
+        _3 = std::hint::black_box::<&str>(const "ferris") -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _2 = <String as From<&str>>::from(move _3) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _1 = (move _2, const 7_u32);
+        _5 = &_1;
+        _4 = name_len(copy _5) -> [return: bb3, unwind: bb12];
+    }
+
+    bb3: {
+        _7 = Option::<u32>::Some(const 41_u32);
+        _6 = std::hint::black_box::<Option<u32>>(move _7) -> [return: bb4, unwind: bb12];
+    }
+
+    bb4: {
+        _9 = &mut _6;
+        _8 = add_one(copy _9) -> [return: bb5, unwind: bb12];
+    }
+
+    bb5: {
+        _13 = &(_1.0: std::string::String);
+        _14 = &_4;
+        _15 = &_6;
+        _12 = (move _13, move _14, move _15);
+        _22 = no_retag copy (_12.0: &std::string::String);
+        _17 = core::fmt::rt::Argument::<'_>::new_display::<String>(copy _22) -> [return: bb6, unwind: bb12];
+    }
+
+    bb6: {
+        _23 = no_retag copy (_12.1: &usize);
+        _18 = core::fmt::rt::Argument::<'_>::new_display::<usize>(copy _23) -> [return: bb7, unwind: bb12];
+    }
+
+    bb7: {
+        _24 = no_retag copy (_12.2: &std::option::Option<u32>);
+        _19 = core::fmt::rt::Argument::<'_>::new_debug::<Option<u32>>(copy _24) -> [return: bb8, unwind: bb12];
+    }
+
+    bb8: {
+        _16 = [move _17, move _18, move _19];
+        _20 = const b"\xc0\t has len \xc0\x06; o = \xc0\x01\n\x00";
+        _21 = &_16;
+        _11 = Arguments::<'_>::new::<23, 3>(move _20, copy _21) -> [return: bb9, unwind: bb12];
+    }
+
+    bb9: {
+        _10 = std::io::_print(move _11) -> [return: bb10, unwind: bb12];
+    }
+
+    bb10: {
+        drop(_1) -> [return: bb11, unwind continue];
+    }
+
+    bb11: {
+        return;
+    }
+
+    bb12 (cleanup): {
+        drop(_1) -> [return: bb13, unwind terminate(cleanup)];
+    }
+
+    bb13 (cleanup): {
+        resume;
+    }
+}
+
+alloc2 (size: 23, align: 1) {
+    0x00 │ c0 09 20 68 61 73 20 6c 65 6e 20 c0 06 3b 20 6f │ .. has len ..; o
+    0x10 │ 20 3d 20 c0 01 0a 00                            │  = ....
+}
+
+alloc1 (size: 6, align: 1) {
+    66 65 72 72 69 73                               │ ferris
+}
