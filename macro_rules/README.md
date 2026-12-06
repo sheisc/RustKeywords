@@ -71,8 +71,10 @@ fn sum3(a: i32, b: i32, c: i32) -> i32 { a + (b + (c + 0)) }
 
 ## In MIR
 
-MIR (Mid-level IR) is rustc's control-flow-graph form of each function after macro expansion, type
-checking and desugaring; the borrow checker runs on it. There is no trace of `sum!` in main.mir -
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks. It is built
+from THIR, and the borrow checker then runs on it; `main.mir` is the final MIR, printed after borrow
+checking and the later MIR passes, i.e. the version rustc turns into LLVM IR. (The MIR the borrow
+checker analyses is in `main.renumber.mir` and `main.nll.mir`.) There is no trace of `sum!` in main.mir -
 only its expansion. The nesting `a + (b + (c + 0))` is evaluated innermost first:
 
 ```text
