@@ -74,9 +74,11 @@ explicit as `&'_ mut i32`, and the `while` loop is desugared into
 
 ## In MIR
 
-MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks;
-borrow checking runs on it, so `mut` has already been checked when this is printed.
-Source `let mut` is kept as `let mut _N` in the local declarations:
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks. It is built
+from THIR, and the borrow checker then runs on it; `main.mir` is the final MIR, printed after borrow
+checking and the later MIR passes, i.e. the version rustc turns into LLVM IR. (The MIR the borrow
+checker analyses is in `main.renumber.mir` and `main.nll.mir`.) Source `let mut` is kept as `let mut
+_N` in the local declarations:
 
 ```
 fn sum_to(_1: u32) -> u32 {
