@@ -2,18 +2,112 @@
 
 `use` brings a path into scope under a local name, so `use std::cmp::max;` lets you write
 `max(a, b)` instead of `std::cmp::max(a, b)`. It creates a *name binding*, nothing else: no
-import at runtime, no copy, no linking step. `use path as Name` renames, `use a::{b, c}` groups,
-`use a::*` glob-imports, and `pub use` re-exports a name from the current module. Imports are
-scoped to the module (or block) where they appear. (`use<..>` is also precise-capture syntax in
-`impl Trait` bounds - a different meaning not shown here.)
+import at runtime, no copy, no linking step - closer to C++ `using std::max;` than to `#include`.
+`use path as Name` renames, `use a::{b, c}` groups, `use a::*` glob-imports, and `pub use`
+re-exports a name from the current module. Imports are scoped to the module (or block) where they
+appear. (`use<..>` is also precise-capture syntax in `impl Trait` bounds - not shown here.)
 
-## Example
+## Syntax and semantics of the example
 
-- `use std::cmp::max;` and `use std::collections::HashMap as Map;` import from std, renaming
-  `HashMap` to `Map`.
-- `use shapes::perimeter;` imports from our own module.
-- The demo function `biggest(a, b)` returns `max(a, b) + perimeter(a, b)`; `main` stores it in a
-  `Map` and prints `{"result": 27}`.
+```rust
+use std::cmp::max;
+use std::collections::HashMap as Map;
+mod shapes {
+    pub fn perimeter(w: u32, h: u32) -> u32 { 2 * (w + h) }
+}
+use shapes::perimeter;
+
+#[unsafe(no_mangle)]
+#[inline(never)]
+pub fn biggest(a: u32, b: u32) -> u32 {
+    max(a, b) + perimeter(a, b)
+}
+fn main() {
+    let a = std::hint::black_box(3);
+    let b = std::hint::black_box(7);
+    let mut m = Map::new();
+    m.insert("result", biggest(a, b));
+    println!("{:?}", m);
+}
+```
+
+| Syntax | Meaning |
+|---|---|
+| `use std::cmp::max;` | Binds the name `max` in this module to the generic function `std::cmp::max`. |
+| `use .. HashMap as Map;` | Imports the type `HashMap` under the local name `Map` (like `using Map = std::unordered_map;`, but for any item). |
+| `mod shapes { pub fn .. }` | Inline module with a public function; `use shapes::perimeter;` is a relative path from the crate root. |
+| `fn f(a: u32, b: u32) -> u32` | Function with typed parameters and return type; `u32` = `uint32_t`. |
+| `max(a, b) + perimeter(a, b)` | Tail expression (no `;`) = return value. `max::<u32>` is inferred. `+`, `*` are overflow-checked at O0. |
+| `let mut m = Map::new();` | Mutable binding; `Map::new()` is an associated function (static member). Key/value types (`&str`, `u32`) are inferred from the later `insert`. |
+| `m.insert("result", ..)` | Method call; auto-borrows `&mut m`. Its return value (`Option<u32>`, the old value) is ignored. |
+| `"{:?}"` | Format with `Debug` (`HashMap` has no `Display`): prints `{"result": 27}`. |
+| end of `main` | `m` owns heap memory; it is dropped (destructor, like RAII) at scope end. |
+
+Shared boilerplate (see [../README.md#common-boilerplate](../README.md#common-boilerplate)):
+`#[unsafe(no_mangle)]` keeps the symbol name `biggest`; `#[inline(never)]` keeps it a separate
+function; `std::hint::black_box` hides values from the optimizer; `println!` prints a formatted line.
+
+## In MIR
+
+MIR (Mid-level IR) is rustc's control-flow-graph form of each function after type checking and
+desugaring; borrow checking runs on it, so this is post-borrowck. Name resolution is long done:
+the short names are replaced by the resolved items, `max` shows up as `std::cmp::max::<u32>`
+(with its inferred generic argument) and `Map` as `HashMap`:
+
+```mir
+fn biggest(_1: u32, _2: u32) -> u32 {
+    debug a => _1;
+    debug b => _2;
+    let mut _0: u32;
+    let mut _3: u32;
+    let mut _4: u32;
+    let mut _5: (u32, bool);
+
+    bb0: {
+        _3 = std::cmp::max::<u32>(copy _1, copy _2) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _4 = perimeter(copy _1, copy _2) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _5 = AddWithOverflow(copy _3, copy _4);
+        assert(!move (_5.1: bool), "attempt to compute `{} + {}`, which would overflow", move _3, move _4) -> [success: bb3, unwind continue];
+    }
+```
+
+`_0` is the return place, `_1`/`_2` the arguments, `_3.._5` temporaries; each call is a block
+terminator naming its successor. In `main`, the `Map` local `_3` needs a destructor, so MIR
+contains explicit `drop`s - both on the normal path and on a `cleanup` path that runs if a later
+call panics (calls now say `unwind: bb10` instead of `unwind continue`):
+
+```mir
+        _3 = HashMap::<&str, u32>::new() -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _5 = &mut _3;
+        _6 = biggest(copy _1, copy _2) -> [return: bb4, unwind: bb10];
+    }
+
+    bb4: {
+        _4 = HashMap::<&str, u32>::insert(move _5, const "result", move _6) -> [return: bb5, unwind: bb10];
+...
+    bb8: {
+        drop(_3) -> [return: bb9, unwind continue];
+    }
+...
+    bb10 (cleanup): {
+        drop(_3) -> [return: bb11, unwind terminate(cleanup)];
+    }
+
+    bb11 (cleanup): {
+        resume;
+    }
+```
+
+`_5 = &mut _3` is the auto-borrow for the `insert` method call, made explicit.
 
 ## In LLVM IR
 
@@ -28,12 +122,13 @@ start:
 ; call main::shapes::perimeter
   %_4 = call i32 @_RNvNtCsfnerkZZtbHL_4main6shapes9perimeter(i32 %a, i32 %b)
   %_5.0 = add i32 %_3, %_4
-  ...
+  %_5.1 = icmp ult i32 %_5.0, %_3
+  br i1 %_5.1, label %panic, label %bb3
 ```
 
 Note `std::cmp::max` is really `core::cmp::max` (std re-exports it with `pub use`), and the
-local name `max` is gone. Likewise `Map` appears nowhere; only `HashMap` symbols exist. At O2 both
-calls are inlined:
+local name `max` is gone. The MIR `AddWithOverflow` + `assert` became `add` + `icmp` + `br` to a
+panic block. At O2 both calls are inlined and the check is gone:
 
 ```llvm
 define dso_local noundef i32 @biggest(i32 noundef %a, i32 noundef %b) unnamed_addr #8 !guid !286 {
@@ -47,11 +142,9 @@ start:
 ```
 
 `max` became `@llvm.umax.i32` and `2 * (w + h)` became `shl ..., 1`. Writing the full paths
-instead of `use` would produce byte-identical IR.
+instead of `use` would produce identical MIR and IR.
 
 ## Build
 
-```
-make        # builds ./main, main.O0.ll (unoptimized), main.O2.ll (optimized)
-make run
-```
+    make        # ./main, main.mir, main.O0.ll, main.O2.ll
+    make run
