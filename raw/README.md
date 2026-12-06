@@ -46,6 +46,33 @@ Boilerplate (see [../README.md#common-boilerplate](../README.md#common-boilerpla
 `#[unsafe(no_mangle)]` keeps the symbol name `bump_packed`; `#[inline(never)]` keeps it a separate
 function; `std::hint::black_box` hides `41` from the optimizer; `println!` prints formatted text.
 
+## In HIR
+
+HIR (High-level IR) is the crate after name resolution and desugaring; type checking runs on it,
+but types are kept in side tables, so HIR still looks like untyped Rust. Raw borrows need no
+desugaring, so `&raw mut` / `&raw const` look exactly as in the source:
+
+```text
+#[attr = Repr {reprs: [ReprC, ReprPacked(Align(1 bytes))]}]
+struct Packed {
+...
+fn bump_packed(p:
+        &'_ mut Packed) {
+    let ptr: *mut u32 = &raw mut p.val; // no intermediate &mut u32
+    unsafe { ptr.write_unaligned(ptr.read_unaligned() + 1) };
+...
+    let c: *const u8 = &raw const p.tag; // raw const borrow
+```
+
+- `&raw mut p.val` is its own HIR expression kind (a raw address-of), distinct from `&mut p.val`;
+  that is why no `&mut u32` is ever created. The auto-deref through `p` is still implicit here -
+  it becomes the explicit place `((*_1).1: u32)` only in MIR.
+- `#[repr(C, packed)]` is shown as a parsed attribute: `ReprPacked(Align(1 bytes))`.
+- The elided lifetime of `p: &mut Packed` is made explicit as `&'_ mut Packed`; raw pointers
+  `*mut u32` have no lifetime at all.
+- The `unsafe { }` block is still present (the unsafety check runs later, on THIR); in MIR it is gone.
+  `println!` is already expanded into `::std::io::_print(...)`.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow-graph form of each function after type checking and
