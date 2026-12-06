@@ -48,6 +48,36 @@ fn main() {
 
 `pair` owns its `String`; it is dropped (freed) automatically at the end of `main` (RAII).
 
+## In HIR
+
+HIR (High-level IR) is the source after name resolution and desugaring (macros expanded,
+`for`/`while`/`if let` lowered); type checking runs on it, but the inferred types live in
+side tables, so the HIR printout still looks untyped. `ref` is still part of the patterns:
+
+```
+fn name_len(pair: &'_ (String, u32))
+    ->
+        usize {
+...
+    let (ref name, _) = *pair;
+    name.len()
+}
+...
+fn add_one(opt:
+        &'_ mut Option<u32>) {
+...
+    if let Some(ref mut v) = *opt { *v += 1; }
+}
+```
+
+HIR keeps `ref` / `ref mut` as binding modes on the pattern; the borrow they produce is
+not yet an explicit `&` expression (in MIR it becomes a borrow rvalue such as
+`&mut (((*_1) as Some).0: u32)`).
+The `if let` is printed as written here, and the elided lifetimes in the parameter types are
+made explicit as `&'_`. Default binding modes (match ergonomics) are also resolved during
+type checking on HIR, but the result is stored in side tables, so a pattern like
+`let (name, _) = pair;` would not show an implicit `ref` in this printout.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks;
