@@ -36,6 +36,32 @@ fn main() {
 Results: `300 as u8 == 44`, `-5i8 as i64 == -5`, `1e10 as i32 == 2147483647`
 (`i32::MAX`). In C, an out-of-range float->int conversion is undefined behavior.
 
+## In HIR
+
+HIR (High-level IR) is the source after name resolution and desugaring (macros expanded,
+`for`/`while`/`if let` lowered); type checking runs on it, but the inferred types live in
+side tables, so the HIR printout still looks untyped. `as` casts look the same as in the source:
+
+```
+fn narrow(x: i32)
+    ->
+        u8 {
+    x as u8 // truncation: keep the low 8 bits
+}
+...
+fn to_int(f: f64)
+    ->
+        i32 {
+    f as i32 // float->int: round toward zero, saturating; NaN -> 0
+}
+```
+
+HIR keeps `x as u8` as a cast expression. Which kind of cast it is (truncation, sign
+extension, float->int) is decided by type checking on HIR, but the result lives in side
+tables and is not printed. It becomes visible only in MIR below, where each `as` is a
+`Cast` rvalue annotated with its kind (e.g. `IntToInt`, `FloatToInt`). The `as` in
+`use ... as name` imports would also just remain on the `use` item in HIR.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks
