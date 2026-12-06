@@ -7,17 +7,117 @@ it is live, no other reference to that place may be used (`*mut T` is the raw-po
 equivalent without those guarantees). `mut` on a binding is purely a compile-time
 permission check; `&mut T`'s exclusivity is also passed to LLVM as aliasing information.
 
-## Example
+## Syntax and semantics of the example
 
-- `bump(counter: &mut i32, by)` writes through an exclusive reference.
-- `sum_to(n)` uses two `let mut` locals in a `while` loop.
-- `main` declares `let mut c` because `&mut c` requires a mutable binding. Prints
-  `c = 15, sum_to(10) = 55`.
+```rust
+pub fn bump(counter: &mut i32, by: i32) {   // no `-> T`: returns `()` (like void)
+    *counter += by;                         // `*` dereferences; compound assignment
+}
+
+pub fn sum_to(n: u32) -> u32 {
+    let mut total = 0;                      // reassignable binding; type inferred u32
+    let mut i = 1;
+    while i <= n {                          // condition must be `bool`, no parentheses
+        total += i;
+        i += 1;                             // no `++` in Rust
+    }
+    total                                   // tail expression = return value
+}
+
+fn main() {
+    let mut c = 10;                         // must be `mut` to lend out `&mut c`
+    bump(&mut c, black_box(5));             // `&mut c`: explicit at the call site
+    let s = sum_to(black_box(10));
+    println!("c = {c}, sum_to(10) = {s}");
+}
+```
+
+| Syntax | Meaning |
+|---|---|
+| `&mut i32` | exclusive, writable reference (like a C++ `int&` that the compiler guarantees is not aliased; never null) |
+| `*counter += by` | write through the reference; unlike C++ references, deref is explicit |
+| `u32` | 32-bit unsigned integer; `0`/`1` literals get their type from inference |
+| `while cond { .. }` | loop; `while` is an expression of type `()` |
+| `&mut c` | borrow `c` mutably for the duration of the call; `c` is usable again afterwards |
+| `{c}` in `println!` | inline format argument (captured variable) |
+| `#[unsafe(no_mangle)]`, `#[inline(never)]`, `black_box`, `println!` | see [common boilerplate](../README.md#common-boilerplate) |
+
+Without `mut`, `total += i` or `&mut c` would be compile errors - nothing else changes.
+
+## In MIR
+
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks;
+borrow checking runs on it, so `mut` has already been checked when this is printed.
+Source `let mut` is kept as `let mut _N` in the local declarations:
+
+```
+fn sum_to(_1: u32) -> u32 {
+    debug n => _1;
+    let mut _0: u32;
+    let mut _2: u32;
+    ...
+    scope 1 {
+        debug total => _2;
+        let mut _3: u32;
+        scope 2 {
+            debug i => _3;
+        }
+    }
+
+    bb0: {
+        _2 = const 0_u32;
+        _3 = const 1_u32;
+        goto -> bb1;
+    }
+
+    bb1: {
+        _5 = copy _3;
+        _4 = Le(move _5, copy _1);
+        switchInt(move _4) -> [0: bb5, otherwise: bb2];
+    }
+```
+
+`_0` is the return place, `_1` the argument. The `while` loop is `goto -> bb1` back
+edges plus `switchInt` on the condition (`0` = false leaves to `bb5`). Reassignment is
+just another write to the same local (`_2 = move (_7.0: u32);` in `bb3`); `+=` is
+`AddWithOverflow` + `assert` in this debug build.
+
+A `&mut` borrow is an explicit rvalue, and the write in `bump` goes through the place
+`(*_1)`:
+
+```
+    bb0: {
+        _1 = const 10_i32;
+        _3 = &mut _1;
+        _4 = std::hint::black_box::<i32>(const 5_i32) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _2 = bump(copy _3, move _4) -> [return: bb2, unwind continue];
+    }
+```
+
+```
+fn bump(_1: &mut i32, _2: i32) -> () {
+    ...
+    bb0: {
+        _3 = AddWithOverflow(copy (*_1), copy _2);
+        assert(!move (_3.1: bool), "attempt to compute `{} + {}`, which would overflow", copy (*_1), copy _2) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        (*_1) = move (_3.0: i32);
+        return;
+    }
+```
+
+Calls are
+terminators: `-> [return: bb2, unwind continue]` names the successor block.
 
 ## In LLVM IR
 
 **`let mut` at O0**: each mutable local gets a stack slot (`alloca`) and every
-read/assignment is a `load`/`store`:
+read/assignment is a `load`/`store` (MIR places -> memory); MIR `switchInt` -> `br`:
 
 ```llvm
 define dso_local i32 @sum_to(i32 %n) unnamed_addr #2 !guid !26 {
@@ -59,5 +159,5 @@ the optimizer, which is off at O0.
 
 ## Build
 
-    make        # builds ./main, main.O0.ll (unoptimized), main.O2.ll (optimized)
+    make        # ./main, main.mir, main.O0.ll, main.O2.ll
     make run
