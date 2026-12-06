@@ -1,0 +1,48 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `as` performs primitive casts: never panics, may truncate, extend, or saturate.
+use std::hint::black_box;
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn narrow(x: i32)
+    ->
+        u8 {
+    x as u8 // truncation: keep the low 8 bits
+}
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn widen(x: i8)
+    ->
+        i64 {
+    x as i64 // sign extension
+}
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn to_int(f: f64)
+    ->
+        i32 {
+    f as i32 // float->int: round toward zero, saturating; NaN -> 0
+}
+
+fn main() {
+    let a = narrow(black_box(300));
+    let b = widen(black_box(-5));
+    let c = to_int(black_box(1e10));
+    {
+        ::std::io::_print({
+                super let args = (&a, &b, &c);
+                super let args =
+                    [format_argument::new_display(args.0),
+                            format_argument::new_display(args.1),
+                            format_argument::new_display(args.2)];
+                unsafe {
+                    format_arguments::new(b"\x0c300 as u8 = \xc0\x10, -5i8 as i64 = \xc0\x10, 1e10 as i32 = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}

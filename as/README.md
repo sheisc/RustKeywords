@@ -106,5 +106,5 @@ define dso_local noundef range(i64 -128, 128) i64 @widen(i8 noundef %x) unnamed_
 
 ## Build
 
-    make        # ./main, main.mir, main.O0.ll, main.O2.ll
+    make        # ./main, main.hir, main.mir, main.O0.ll, main.O2.ll
     make run
