@@ -1,0 +1,38 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `static` declares one global item with a fixed address living for the whole program.
+// `static mut` is allowed but unsafe; prefer interior mutability such as atomics.
+use std::hint::black_box;
+use std::sync::atomic::{AtomicU32,Ordering,};
+
+static GREETING: &'_ str = "hello";
+// immutable global, placed in read-only data
+static CALLS: AtomicU32 = AtomicU32::new(0);
+// mutable global via an atomic
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn count_call(n: u32)
+    ->
+        u32 {
+    CALLS.fetch_add(n, Ordering::Relaxed) +
+        n // every call touches the same memory
+}
+
+fn main() {
+    count_call(black_box(1));
+    let c = count_call(black_box(2));
+    {
+        ::std::io::_print({
+                super let args = (&GREETING, &c);
+                super let args =
+                    [format_argument::new_display(args.0),
+                            format_argument::new_display(args.1)];
+                unsafe {
+                    format_arguments::new(b"\xc0\n: CALLS = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
