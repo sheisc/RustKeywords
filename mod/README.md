@@ -47,6 +47,38 @@ Shared boilerplate (see [../README.md#common-boilerplate](../README.md#common-bo
 `#[unsafe(no_mangle)]` keeps the symbol name `area`; `#[inline(never)]` keeps it a separate
 function; `std::hint::black_box` hides values from the optimizer; `println!` prints a formatted line.
 
+## In HIR
+
+HIR (High-level IR) is the crate after macro expansion, name resolution and desugaring; type
+checking runs on it, but the inferred types live in side tables, so `main.hir` still looks like
+untyped Rust source. Modules are still there: HIR keeps the item tree, so both the file module
+`mod geometry;` (its body from `src/geometry.rs` is now inlined) and the inline `mod units` appear
+as `mod name { ... }` blocks, and calls still use module paths:
+
+```hir
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+...
+mod geometry {
+    ...
+    #[attr = NoMangle]
+    #[attr = Inline(Never)]
+    fn area(w: u32, h: u32) -> u32 { w * h }
+}
+mod units {
+    fn cm_to_mm(cm: u32) -> u32 { cm * 10 }
+}
+fn main() {
+    ...
+    let a = geometry::area(w, h);
+```
+
+Also visible: the implicit `extern crate std;` and prelude import, attributes as `#[attr = ...]`,
+and `println!` expanded into `::std::io::_print` + `format_arguments::new(...)`. Note that this
+pretty-printer omits visibility, so the `pub` on `area` and `cm_to_mm` is not shown (privacy was
+already checked). In MIR, below, the module structure disappears entirely.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's simplified, control-flow-graph form of a function after type
