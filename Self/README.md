@@ -111,5 +111,5 @@ without a receiver is a plain function, and `main.O0.ll` calls it directly:
 
 ## Build
 
-    make        # ./main, main.hir, main.mir, main.O0.ll, main.O2.ll
+    make        # ./main, main.hir, main.renumber.mir, main.nll.mir, main.mir, main.O0.ll, main.O2.ll
     make run
