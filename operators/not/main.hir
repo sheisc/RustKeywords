@@ -1,0 +1,70 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `!x` is logical NOT on `bool` and bitwise NOT (one's complement, C's `~`) on integers.
+// It never overflows or panics. On any other type it is sugar for `std::ops::Not::not(x)`.
+use std::hint::black_box;
+use std::ops::Not;
+
+struct Flags(u8);
+#[attr = AutomaticallyDerived]
+#[attr = Doc(DocAttribute {aliases: [], inline: [], cfg: [], auto_cfg: [],
+auto_cfg_change: [], test_attrs: []})]
+unsafe impl ::core::clone::TrivialClone for Flags { }
+#[attr = AutomaticallyDerived]
+impl ::core::clone::Clone for Flags {
+    #[attr = Inline(Hint)]
+    fn clone(&self)
+        ->
+            Self {
+        let _: ::core::clone::AssertParamIsClone<u8>; // a tiny bit set
+        *self
+    }
+}
+#[attr = AutomaticallyDerived]
+impl ::core::marker::Copy for Flags { }
+
+impl Not for Flags {
+    type
+    Output
+    =
+    Flags;
+    fn not(self)
+        ->
+            Flags {
+        Flags(!self.0) // built-in bitwise `!` on the u8
+    }
+}
+
+// Built-in `!` on primitives: the same operator, two meanings.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn not_bool(b: bool) -> bool { !b }
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn not_u8(x: u8) -> u8 { !x }
+
+// Overloaded `!`: a call to `<Flags as Not>::not`.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn not_flags(f: Flags) -> Flags { !f }
+
+fn main() {
+    let b = not_bool(black_box(true));
+    let x = not_u8(black_box(160));
+    let f = not_flags(black_box(Flags(15)));
+    {
+        ::std::io::_print({
+                super let args = (&f.0, &b, &x);
+                super let args =
+                    [format_argument::new_display(args.1),
+                            format_argument::new_binary(args.2),
+                            format_argument::new_lower_hex(args.0)];
+                unsafe {
+                    format_arguments::new(b"\x08!true = \xc0\x11, !0b1010_0000 = \xc3 \x00\x80i\n\x00\x11, !Flags(0x0f) = \xc3 \x00\x80i\x04\x00\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}

@@ -1,0 +1,187 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn <impl at src/main.rs:6:10: 6:15>::clone(_1: &Flags) -> Flags {
+    debug self => _1;
+    let mut _0: Flags;
+    scope 1 {
+    }
+
+    bb0: {
+        _0 = copy (*_1);
+        return;
+    }
+}
+
+fn <impl at src/main.rs:9:1: 9:19>::not(_1: Flags) -> Flags {
+    debug self => _1;
+    let mut _0: Flags;
+    let mut _2: u8;
+    let mut _3: u8;
+
+    bb0: {
+        _3 = copy (_1.0: u8);
+        _2 = Not(move _3);
+        _0 = Flags(move _2);
+        return;
+    }
+}
+
+fn not_bool(_1: bool) -> bool {
+    debug b => _1;
+    let mut _0: bool;
+
+    bb0: {
+        _0 = Not(copy _1);
+        return;
+    }
+}
+
+fn not_u8(_1: u8) -> u8 {
+    debug x => _1;
+    let mut _0: u8;
+
+    bb0: {
+        _0 = Not(copy _1);
+        return;
+    }
+}
+
+fn not_flags(_1: Flags) -> Flags {
+    debug f => _1;
+    let mut _0: Flags;
+
+    bb0: {
+        _0 = <Flags as Not>::not(copy _1) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        return;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let _1: bool;
+    let mut _2: bool;
+    let mut _4: u8;
+    let mut _6: Flags;
+    let mut _7: Flags;
+    let _8: ();
+    let mut _9: std::fmt::Arguments<'_>;
+    let mut _11: &u8;
+    let mut _12: &bool;
+    let mut _13: &u8;
+    let mut _15: core::fmt::rt::Argument<'_>;
+    let mut _16: core::fmt::rt::Argument<'_>;
+    let mut _17: core::fmt::rt::Argument<'_>;
+    let mut _18: &[u8; 63];
+    let _19: &[core::fmt::rt::Argument<'_>; 3];
+    let mut _20: &bool;
+    let mut _21: &u8;
+    let mut _22: &u8;
+    scope 1 {
+        debug b => _1;
+        let _3: u8;
+        scope 2 {
+            debug x => _3;
+            let _5: Flags;
+            scope 3 {
+                debug f => _5;
+                let _10: (&u8, &bool, &u8);
+                scope 4 {
+                    debug args => _10;
+                    let _14: [core::fmt::rt::Argument<'_>; 3];
+                    scope 5 {
+                        debug args => _14;
+                    }
+                }
+            }
+        }
+    }
+
+    bb0: {
+        _2 = std::hint::black_box::<bool>(const true) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _1 = not_bool(move _2) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _4 = std::hint::black_box::<u8>(const 160_u8) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _3 = not_u8(move _4) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _7 = Flags(const 15_u8);
+        _6 = std::hint::black_box::<Flags>(move _7) -> [return: bb5, unwind continue];
+    }
+
+    bb5: {
+        _5 = not_flags(move _6) -> [return: bb6, unwind continue];
+    }
+
+    bb6: {
+        _11 = &(_5.0: u8);
+        _12 = &_1;
+        _13 = &_3;
+        _10 = (move _11, move _12, move _13);
+        _20 = no_retag copy (_10.1: &bool);
+        _15 = core::fmt::rt::Argument::<'_>::new_display::<bool>(copy _20) -> [return: bb7, unwind continue];
+    }
+
+    bb7: {
+        _21 = no_retag copy (_10.2: &u8);
+        _16 = core::fmt::rt::Argument::<'_>::new_binary::<u8>(copy _21) -> [return: bb8, unwind continue];
+    }
+
+    bb8: {
+        _22 = no_retag copy (_10.0: &u8);
+        _17 = core::fmt::rt::Argument::<'_>::new_lower_hex::<u8>(copy _22) -> [return: bb9, unwind continue];
+    }
+
+    bb9: {
+        _14 = [move _15, move _16, move _17];
+        _18 = const b"\x08!true = \xc0\x11, !0b1010_0000 = \xc3 \x00\x80i\n\x00\x11, !Flags(0x0f) = \xc3 \x00\x80i\x04\x00\x01\n\x00";
+        _19 = &_14;
+        _9 = Arguments::<'_>::new::<63, 3>(move _18, copy _19) -> [return: bb10, unwind continue];
+    }
+
+    bb10: {
+        _8 = std::io::_print(move _9) -> [return: bb11, unwind continue];
+    }
+
+    bb11: {
+        return;
+    }
+}
+
+alloc1 (size: 63, align: 1) {
+    0x00 │ 08 21 74 72 75 65 20 3d 20 c0 11 2c 20 21 30 62 │ .!true = .., !0b
+    0x10 │ 31 30 31 30 5f 30 30 30 30 20 3d 20 c3 20 00 80 │ 1010_0000 = . ..
+    0x20 │ 69 0a 00 11 2c 20 21 46 6c 61 67 73 28 30 78 30 │ i..., !Flags(0x0
+    0x30 │ 66 29 20 3d 20 c3 20 00 80 69 04 00 01 0a 00    │ f) = . ..i.....
+}
+
+fn Flags(_1: u8) -> Flags {
+    let mut _0: Flags;
+
+    bb0: {
+        _0 = Flags(move _1);
+        return;
+    }
+}
+
+// MIR FOR CTFE
+fn Flags(_1: u8) -> Flags {
+    let mut _0: Flags;
+
+    bb0: {
+        _0 = Flags(move _1);
+        return;
+    }
+}
