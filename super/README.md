@@ -1,21 +1,98 @@
 # `super`
 
-`super` is a relative path keyword meaning "the parent of the current module". Inside
-`crate::outer::inner`, `super::bonus` is `crate::outer::bonus`, and it chains:
+`super` is a relative path keyword meaning "the parent of the current module" (like `..` in a
+file path). Inside `crate::outer::inner`, `super::bonus` is `crate::outer::bonus`, and it chains:
 `super::super::base` is `crate::base`. It is commonly used as `use super::*;` in a `mod tests`
 block, and in the visibility `pub(super)`. Because a child module may see all items of its
 ancestors, `super::` can reach even *private* items of the parent. It is resolved at compile time.
+(Not to be confused with C++/Java "superclass": Rust has no inheritance.)
 
-## Example
+## Syntax and semantics of the example
 
-- `fn base() -> 40` (private, crate root) and `outer::bonus() -> 2`.
-- The demo function `outer::inner::total(x)` returns `x + super::bonus() + super::super::base()`.
-- `main` prints `43` for `x = 1`.
+```rust
+fn base() -> u32 { 40 }                 // private, in the crate root
+mod outer {
+    pub fn bonus() -> u32 { 2 }
+    pub mod inner {
+        #[unsafe(no_mangle)]
+        #[inline(never)]
+        pub fn total(x: u32) -> u32 {
+            x + super::bonus() + super::super::base()
+        }
+    }
+}
+fn main() {
+    let x = std::hint::black_box(1);
+    println!("{}", outer::inner::total(x));
+}
+```
+
+| Syntax | Meaning |
+|---|---|
+| `fn base() -> u32 { 40 }` | Private function at the root; body is a tail expression (no `;`) = return value. |
+| `mod outer { .. pub mod inner { .. } }` | Nested modules `crate::outer` and `crate::outer::inner`. |
+| `pub fn` | Exported from its module; `main` needs `inner` and `total` to be `pub` to call them. |
+| `super::bonus()` | Parent of `inner` = `outer`, so this is `crate::outer::bonus`. |
+| `super::super::base()` | Grandparent = crate root. `base` is private but `inner` is a descendant of the root, so access is allowed. |
+| `x + .. + ..` | `u32` additions, left to right; overflow-checked at O0. |
+| `outer::inner::total(x)` | Relative path from the root (where `main` lives). |
+| `"{}"` | Format with `Display`; prints `43`. |
+
+Shared boilerplate (see [../README.md#common-boilerplate](../README.md#common-boilerplate)):
+`#[unsafe(no_mangle)]` keeps the symbol name `total`; `#[inline(never)]` keeps it a separate
+function; `std::hint::black_box` hides values from the optimizer; `println!` prints a formatted line.
+
+## In MIR
+
+MIR (Mid-level IR) is rustc's control-flow-graph form of each function after type checking and
+desugaring; borrow checking runs on it, so this is post-borrowck. `super` is gone - the calls
+target the resolved functions, printed simply as `bonus()` and `base()`:
+
+```mir
+fn total(_1: u32) -> u32 {
+    debug x => _1;
+    let mut _0: u32;
+    let mut _2: u32;
+    let mut _3: u32;
+    let mut _4: (u32, bool);
+    let mut _5: u32;
+    let mut _6: (u32, bool);
+
+    bb0: {
+        _3 = bonus() -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _4 = AddWithOverflow(copy _1, copy _3);
+        assert(!move (_4.1: bool), "attempt to compute `{} + {}`, which would overflow", copy _1, move _3) -> [success: bb2, unwind continue];
+    }
+
+    bb2: {
+        _2 = move (_4.0: u32);
+        _5 = base() -> [return: bb3, unwind continue];
+    }
+```
+
+`_0` is the return place, `_1` the argument `x`, `_2.._6` compiler temporaries (`let mut` in MIR
+just means "a local slot"). Each basic block ends in a terminator: a call with its `return:`
+successor block, or an `assert` that continues on success and panics on overflow. Note the
+evaluation order is explicit: call `bonus`, add, *then* call `base`, add. The callees are trivial:
+
+```mir
+fn base() -> u32 {
+    let mut _0: u32;
+
+    bb0: {
+        _0 = const 40_u32;
+        return;
+    }
+}
+```
 
 ## In LLVM IR
 
-`super` is gone; the calls target the resolved absolute paths, visible in the mangled names and
-in rustc's comments (main.O0.ll):
+The calls target the resolved absolute paths, visible in the mangled names and in rustc's comments
+(main.O0.ll). The MIR `assert`s became `icmp` + `br` to a panic block, one MIR block per IR block:
 
 ```llvm
 define dso_local i32 @total(i32 %x) unnamed_addr #2 !guid !23 {
@@ -29,7 +106,8 @@ start:
 bb2:                                              ; preds = %start
 ; call main::base
   %_5 = call i32 @_RNvCs2KnI5vFGf3I_4main4base()
-  ...
+  %_6.0 = add i32 %_4.0, %_5
+  %_6.1 = icmp ult i32 %_6.0, %_4.0
 ```
 
 The callees are ordinary `internal` functions (`define internal i32 @_RNvCs2KnI5vFGf3I_4main4base()`):
@@ -46,7 +124,5 @@ start:
 
 ## Build
 
-```
-make        # builds ./main, main.O0.ll (unoptimized), main.O2.ll (optimized)
-make run
-```
+    make        # ./main, main.mir, main.O0.ll, main.O2.ll
+    make run

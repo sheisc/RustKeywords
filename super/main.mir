@@ -1,0 +1,112 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn base() -> u32 {
+    let mut _0: u32;
+
+    bb0: {
+        _0 = const 40_u32;
+        return;
+    }
+}
+
+fn bonus() -> u32 {
+    let mut _0: u32;
+
+    bb0: {
+        _0 = const 2_u32;
+        return;
+    }
+}
+
+fn total(_1: u32) -> u32 {
+    debug x => _1;
+    let mut _0: u32;
+    let mut _2: u32;
+    let mut _3: u32;
+    let mut _4: (u32, bool);
+    let mut _5: u32;
+    let mut _6: (u32, bool);
+
+    bb0: {
+        _3 = bonus() -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _4 = AddWithOverflow(copy _1, copy _3);
+        assert(!move (_4.1: bool), "attempt to compute `{} + {}`, which would overflow", copy _1, move _3) -> [success: bb2, unwind continue];
+    }
+
+    bb2: {
+        _2 = move (_4.0: u32);
+        _5 = base() -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _6 = AddWithOverflow(copy _2, copy _5);
+        assert(!move (_6.1: bool), "attempt to compute `{} + {}`, which would overflow", move _2, move _5) -> [success: bb4, unwind continue];
+    }
+
+    bb4: {
+        _0 = move (_6.0: u32);
+        return;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let _1: u32;
+    let _2: ();
+    let mut _3: std::fmt::Arguments<'_>;
+    let mut _5: &u32;
+    let _6: u32;
+    let mut _8: core::fmt::rt::Argument<'_>;
+    let mut _9: &[u8; 4];
+    let _10: &[core::fmt::rt::Argument<'_>; 1];
+    let mut _11: &u32;
+    scope 1 {
+        debug x => _1;
+        let _4: (&u32,);
+        scope 2 {
+            debug args => _4;
+            let _7: [core::fmt::rt::Argument<'_>; 1];
+            scope 3 {
+                debug args => _7;
+            }
+        }
+    }
+
+    bb0: {
+        _1 = std::hint::black_box::<u32>(const 1_u32) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _6 = total(copy _1) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _5 = &_6;
+        _4 = (move _5,);
+        _11 = no_retag copy (_4.0: &u32);
+        _8 = core::fmt::rt::Argument::<'_>::new_display::<u32>(copy _11) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _7 = [move _8];
+        _9 = const b"\xc0\x01\n\x00";
+        _10 = &_7;
+        _3 = Arguments::<'_>::new::<4, 1>(move _9, copy _10) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _2 = std::io::_print(move _3) -> [return: bb5, unwind continue];
+    }
+
+    bb5: {
+        return;
+    }
+}
+
+alloc1 (size: 4, align: 1) {
+    c0 01 0a 00                                     │ ....
+}
