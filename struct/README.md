@@ -38,6 +38,33 @@ fn main() {
 | `{}` in `println!` | Positional placeholder, filled with `area(&r)` using its `Display` impl. |
 | `#[unsafe(no_mangle)]`, `#[inline(never)]`, `black_box`, `println!` | Shared boilerplate, see [../README.md#common-boilerplate](../README.md#common-boilerplate). |
 
+## In HIR
+
+HIR (High-level IR, `main.hir`) is the program after name resolution and desugaring. Type checking
+runs on HIR, but its results are kept in side tables, so HIR still looks untyped. A `struct` definition looks the
+same as in the source, because HIR keeps items; the field layout is computed later:
+
+```
+struct Rect {
+    w: u32,
+    // field 0
+    h: u32, // field 1
+}
+...
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn area(r: &'_ Rect) -> u32 { r.w * r.h }
+
+fn main() {
+    let r = Rect { w: black_box(6), h: black_box(7) };
+```
+
+- `struct Rect` is unchanged. (The `// field 0` comment moved to its own line; the pretty-printer
+  re-attaches comments approximately, so it is not a real change.)
+- The elided lifetime in `&Rect` is now explicit: `&'_ Rect`.
+- The struct literal `Rect { w: ..., h: ... }` and the field accesses `r.w`, `r.h` stay by name.
+  MIR (next section) uses field names too, but LLVM IR uses only offsets.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow-graph form of each function after type checking and
