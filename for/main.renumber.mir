@@ -1,0 +1,230 @@
+// MIR for `main` 0 renumber
+
+| User Type Annotations
+| 0: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:19:29: 19:32, inferred_ty: for<'a> fn(&'a u64) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<u64>}
+| 1: user_ty: Canonical { value: TypeOf(Arguments<'_>::new<^c_BoundConst { var: 1, .. }, ^c_BoundConst { var: 2, .. }> at <impl core::fmt::<{impl#4}> for Arguments<'_>>), max_universe: U0, var_kinds: [Region(U0), Const(U0), Const(U0), Region(U0)] }, span: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61, inferred_ty: unsafe fn(&[u8; 19], &[core::fmt::rt::Argument<'_>; 1]) -> std::fmt::Arguments<'_> {std::fmt::Arguments::<'_>::new::<19, 1>}
+|
+fn main() -> () {
+    let mut _0: ();
+    let _1: u64;
+    let mut _2: u64;
+    let _3: ();
+    let _4: ();
+    let mut _5: std::fmt::Arguments<'_>;
+    let mut _7: &u64;
+    let mut _9: core::fmt::rt::Argument<'_>;
+    let mut _10: &u64;
+    let mut _11: &[u8; 19];
+    let _12: &[u8; 19];
+    let mut _13: &[core::fmt::rt::Argument<'_>; 1];
+    let _14: &[core::fmt::rt::Argument<'_>; 1];
+    scope 1 {
+        debug r => _1;
+        let _6: (&u64,);
+        scope 2 {
+            debug args => _6;
+            let _8: [core::fmt::rt::Argument<'_>; 1];
+            scope 3 {
+                debug args => _8;
+            }
+        }
+    }
+
+    bb0: {
+        StorageLive(_1);
+        StorageLive(_2);
+        _2 = std::hint::black_box::<u64>(const 100_u64) -> [return: bb1, unwind: bb6];
+    }
+
+    bb1: {
+        _1 = sum_to(move _2) -> [return: bb2, unwind: bb6];
+    }
+
+    bb2: {
+        StorageDead(_2);
+        FakeRead(ForLet(None), _1);
+        StorageLive(_3);
+        StorageLive(_4);
+        StorageLive(_5);
+        StorageLive(_6);
+        StorageLive(_7);
+        _7 = &_1;
+        _6 = (move _7,);
+        StorageDead(_7);
+        FakeRead(ForLet(None), _6);
+        StorageLive(_8);
+        StorageLive(_9);
+        StorageLive(_10);
+        _10 = &(*(_6.0: &u64));
+        _9 = core::fmt::rt::Argument::<'_>::new_display::<u64>(move _10) -> [return: bb3, unwind: bb6];
+    }
+
+    bb3: {
+        StorageDead(_10);
+        _8 = [move _9];
+        StorageDead(_9);
+        FakeRead(ForLet(None), _8);
+        StorageLive(_11);
+        StorageLive(_12);
+        _12 = const b"\x0esum_to(100) = \xc0\x01\n\x00";
+        _11 = &(*_12);
+        StorageLive(_13);
+        StorageLive(_14);
+        _14 = &_8;
+        _13 = &(*_14);
+        _5 = Arguments::<'_>::new::<19, 1>(move _11, move _13) -> [return: bb4, unwind: bb6];
+    }
+
+    bb4: {
+        StorageDead(_14);
+        StorageDead(_13);
+        StorageDead(_12);
+        StorageDead(_11);
+        _4 = std::io::_print(move _5) -> [return: bb5, unwind: bb6];
+    }
+
+    bb5: {
+        StorageDead(_5);
+        StorageDead(_8);
+        StorageDead(_6);
+        StorageDead(_4);
+        _3 = const ();
+        StorageDead(_3);
+        _0 = const ();
+        StorageDead(_1);
+        return;
+    }
+
+    bb6 (cleanup): {
+        resume;
+    }
+}
+
+alloc1 (size: 19, align: 1) {
+    0x00 │ 0e 73 75 6d 5f 74 6f 28 31 30 30 29 20 3d 20 c0 │ .sum_to(100) = .
+    0x10 │ 01 0a 00                                        │ ...
+}
+// MIR for `sum_to` 0 renumber
+
+fn sum_to(_1: u64) -> u64 {
+    debug n => _1;
+    let mut _0: u64;
+    let mut _2: u64;
+    let _3: ();
+    let mut _4: std::ops::RangeInclusive<u64>;
+    let mut _5: std::ops::RangeInclusive<u64>;
+    let mut _6: u64;
+    let mut _8: ();
+    let _9: ();
+    let mut _10: std::option::Option<u64>;
+    let mut _11: &mut std::ops::RangeInclusive<u64>;
+    let mut _12: &mut std::ops::RangeInclusive<u64>;
+    let mut _13: isize;
+    let mut _14: !;
+    let mut _16: u64;
+    let mut _17: (u64, bool);
+    scope 1 {
+        debug total => _2;
+        let mut _7: std::ops::RangeInclusive<u64>;
+        scope 2 {
+            debug iter => _7;
+            let _15: u64;
+            scope 3 {
+                debug i => _15;
+            }
+        }
+    }
+
+    bb0: {
+        StorageLive(_2);
+        _2 = const 0_u64;
+        FakeRead(ForLet(None), _2);
+        StorageLive(_3);
+        StorageLive(_4);
+        StorageLive(_5);
+        StorageLive(_6);
+        _6 = copy _1;
+        _5 = std::ops::RangeInclusive::<u64>::new(const 1_u64, move _6) -> [return: bb1, unwind: bb11];
+    }
+
+    bb1: {
+        StorageDead(_6);
+        _4 = <std::ops::RangeInclusive<u64> as IntoIterator>::into_iter(move _5) -> [return: bb2, unwind: bb11];
+    }
+
+    bb2: {
+        StorageDead(_5);
+        PlaceMention(_4);
+        StorageLive(_7);
+        _7 = move _4;
+        goto -> bb3;
+    }
+
+    bb3: {
+        falseUnwind -> [real: bb4, unwind: bb11];
+    }
+
+    bb4: {
+        StorageLive(_9);
+        StorageLive(_10);
+        StorageLive(_11);
+        StorageLive(_12);
+        _12 = &mut _7;
+        _11 = &mut (*_12);
+        _10 = <std::ops::RangeInclusive<u64> as Iterator>::next(move _11) -> [return: bb5, unwind: bb11];
+    }
+
+    bb5: {
+        StorageDead(_11);
+        PlaceMention(_10);
+        _13 = discriminant(_10);
+        switchInt(move _13) -> [0: bb7, 1: bb8, otherwise: bb6];
+    }
+
+    bb6: {
+        FakeRead(ForMatchedPlace(None), _10);
+        unreachable;
+    }
+
+    bb7: {
+        falseEdge -> [real: bb9, imaginary: bb8];
+    }
+
+    bb8: {
+        StorageLive(_15);
+        _15 = copy ((_10 as Some).0: u64);
+        StorageLive(_16);
+        _16 = copy _15;
+        _17 = AddWithOverflow(copy _2, copy _16);
+        assert(!move (_17.1: bool), "attempt to compute `{} + {}`, which would overflow", copy _2, move _16) -> [success: bb10, unwind: bb11];
+    }
+
+    bb9: {
+        _3 = const ();
+        StorageDead(_12);
+        StorageDead(_10);
+        StorageDead(_9);
+        StorageDead(_7);
+        StorageDead(_4);
+        StorageDead(_3);
+        _0 = copy _2;
+        StorageDead(_2);
+        return;
+    }
+
+    bb10: {
+        _2 = move (_17.0: u64);
+        StorageDead(_16);
+        _9 = const ();
+        StorageDead(_15);
+        StorageDead(_12);
+        StorageDead(_10);
+        StorageDead(_9);
+        _8 = const ();
+        goto -> bb3;
+    }
+
+    bb11 (cleanup): {
+        resume;
+    }
+}
