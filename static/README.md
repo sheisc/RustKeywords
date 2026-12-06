@@ -39,6 +39,29 @@ fn main() {
 | `{GREETING}` | format strings may capture statics too |
 | `#[unsafe(no_mangle)]`, `#[inline(never)]` (on `count_call`), `black_box`, `println!` | see [common boilerplate](../README.md#common-boilerplate) |
 
+## In HIR
+
+HIR (High-level IR) is the source after name resolution and desugaring (macros expanded,
+`for`/`while`/`if let` lowered); type checking runs on it, but the inferred types live in
+side tables, so the HIR printout still looks untyped. `static` items look the same as in the source:
+
+```
+static GREETING: &'_ str = "hello";
+...
+static CALLS: AtomicU32 = AtomicU32::new(0);
+...
+    CALLS.fetch_add(n, Ordering::Relaxed) +
+        n // every call touches the same memory
+```
+
+HIR keeps `static` items and their initializer expressions as written; uses like
+`CALLS.fetch_add(..)` are plain name-resolved paths. The elided lifetime in `&str` is
+printed as `&'_ str` (for a static it means `'static`). The grouped import
+`use std::sync::atomic::{AtomicU32,Ordering,};` is kept too. The interesting step is
+later: in MIR below, each initializer is evaluated at compile time and printed as an
+allocation, while `CALLS` is shown with its real type `Atomic<u32>` (`AtomicU32` is a type
+alias, which HIR still keeps but MIR resolves).
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks;
