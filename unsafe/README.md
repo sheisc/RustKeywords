@@ -52,6 +52,39 @@ Shared boilerplate (see [../README.md#common-boilerplate](../README.md#common-bo
 symbol names would be UB); `#[inline(never)]` keeps it a separate function;
 `std::hint::black_box` hides values from the optimizer; `println!` prints a formatted line.
 
+## In HIR
+
+HIR (High-level IR) is the crate after macro expansion, name resolution and desugaring; type
+checking runs on it, but the inferred types live in side tables, so `main.hir` still looks like
+untyped Rust source. `unsafe fn` and the `unsafe { }` blocks are still present (the unsafety
+check runs later, on THIR). The `for` loop is already desugared:
+
+```hir
+unsafe fn sum_raw(p: *const u32, n: usize)
+    ->
+        u32 {
+    let mut total = 0;
+    {
+        let _t =
+            match into_iter(Range { start: 0, end: n }) {
+                mut iter =>
+                    loop {
+                        match next(&mut iter) {
+                            None {} => break,
+                            Some {  0: i } => {
+                                total +=
+                                    unsafe {
+                                        *p.add(i)
+                                    }; // raw pointer arithmetic + deref: no bounds check
+...
+    let s = unsafe { sum_raw(v.as_ptr(), v.len()) };
+```
+
+`0..n` became `Range { start: 0, end: n }`, and the loop is `match into_iter(..) { mut iter =>
+loop { match next(&mut iter) { ... } } }`. `#[unsafe(no_mangle)]` is printed as `#[attr = NoMangle]`
+(the `unsafe(...)` wrapper is gone), and the expanded `println!` contains a compiler-generated
+`unsafe { format_arguments::new(...) }`. In MIR, below, no `unsafe` block remains.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow-graph form of each function after type checking and
