@@ -42,6 +42,36 @@ Shared boilerplate (see [../README.md#common-boilerplate](../README.md#common-bo
 `#[unsafe(no_mangle)]` keeps the symbol name `total`; `#[inline(never)]` keeps it a separate
 function; `std::hint::black_box` hides values from the optimizer; `println!` prints a formatted line.
 
+## In HIR
+
+HIR (High-level IR) is the crate after macro expansion, name resolution and desugaring; type
+checking runs on it, but the inferred types live in side tables, so `main.hir` still looks like
+untyped Rust source. `super::` paths are printed exactly as in the source; the module nesting is
+kept:
+
+```hir
+mod outer {
+    fn bonus() -> u32 { 2 }
+
+    mod inner {
+        ...
+        fn total(x: u32)
+            ->
+                u32 {
+            ...
+            x + super::bonus() + super::super::base()
+        }
+    }
+}
+...
+                super let args = (&outer::inner::total(x),);
+```
+
+Each path is already resolved to its item; HIR only keeps the spelling. Note the second, unrelated
+use of the keyword: the expanded `println!` uses `super let`, an unstable, compiler-internal form of
+`let` that extends the temporary's lifetime to the enclosing block (the same trick is used by
+`pin!`). In MIR, below, `super` is gone and the calls target `bonus()` and `base()` directly.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow-graph form of each function after type checking and
