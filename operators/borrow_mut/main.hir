@@ -1,0 +1,40 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `&mut expr` creates an exclusive borrow `&mut T`: while it is live, no other
+// reference to that place may be used, so the target can be written through it.
+use std::hint::black_box;
+
+// `a` and `b` can never alias, so the compiler may keep `*a` in a register
+// across the write to `*b` (LLVM `noalias`).
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn add_twice(a: &'_ mut i32, b: &'_ mut i32)
+    ->
+        i32 {
+    *a += 1;
+    *b = 10; // cannot change *a: the borrows are exclusive
+    *a + *a
+}
+
+// Through a shared `&i32` we could not write at all; with raw pointers
+// (`*mut i32`) we would lose the no-alias guarantee.
+fn main() {
+    let mut x = black_box(1);
+    let mut y = black_box(2);
+    let r = add_twice(&mut x, &mut y);
+    // add_twice(&mut x, &mut x) would be rejected by the borrow checker (E0499).
+    {
+        ::std::io::_print({
+                super let args = (&r, &x, &y);
+                super let args =
+                    [format_argument::new_display(args.0),
+                            format_argument::new_display(args.1),
+                            format_argument::new_display(args.2)];
+                unsafe {
+                    format_arguments::new(b"\x04r = \xc0\x06, x = \xc0\x06, y = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
