@@ -1,0 +1,34 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `_` is the wildcard pattern: it matches anything and binds nothing.
+// (Also used as an inferred type `Vec<_>` and in numeric literals 1_000.)
+use std::hint::black_box;
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn classify(p: (i32, i32))
+    ->
+        u32 {
+    match p {
+        (0, 0) => 0,
+        (0, _) | (_, 0) => 1,
+         // `_`: "any value here, I don't care"
+            _ => 2,
+    } // catch-all arm
+}
+
+fn main() {
+    let _ =
+        black_box(1000); // `let _ =` does not bind: the value is dropped immediately
+    let v: Vec<_> =
+        Range { start: 0, end: 3
+                    }.map(|i| classify(black_box((i, 1 - i)))).collect();
+    {
+        ::std::io::_print({
+                super let args = (&v,);
+                super let args = [format_argument::new_debug(args.0)];
+                unsafe { format_arguments::new(b"\xc0\x01\n\x00", &args) }
+            });
+    };
+}
