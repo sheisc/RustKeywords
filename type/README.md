@@ -58,9 +58,11 @@ shows up only in the next stage: `Meters` is still present in `main.hir` but gon
 
 ## In MIR
 
-MIR (Mid-level IR) is rustc's control-flow graph of each function after type checking and
-desugaring; borrow checking runs on it, so this code is already borrow-checked. Aliases are expanded
-during type checking, so MIR already says `u32`; `Meters` does not occur in `main.mir`:
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks. It is built
+from THIR, and the borrow checker then runs on it; `main.mir` is the final MIR, printed after borrow
+checking and the later MIR passes, i.e. the version rustc turns into LLVM IR. (The MIR the borrow
+checker analyses is in `main.renumber.mir` and `main.nll.mir`.) Aliases are expanded during type
+checking, so MIR already says `u32`; `Meters` does not occur in `main.mir`:
 
 ```
 fn double(_1: u32) -> u32 {
