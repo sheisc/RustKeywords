@@ -1,0 +1,161 @@
+// MIR for `deep::deeper::scaled` 0 renumber
+
+fn scaled(_1: u32) -> u32 {
+    debug x => _1;
+    let mut _0: u32;
+    let mut _2: u32;
+    let mut _3: u32;
+    let mut _4: (u32, bool);
+    let mut _5: u32;
+    let mut _6: (u32, bool);
+
+    bb0: {
+        StorageLive(_2);
+        StorageLive(_3);
+        _3 = copy _1;
+        _4 = MulWithOverflow(copy _3, const SCALE);
+        assert(!move (_4.1: bool), "attempt to compute `{} * {}`, which would overflow", move _3, const SCALE) -> [success: bb1, unwind: bb4];
+    }
+
+    bb1: {
+        _2 = move (_4.0: u32);
+        StorageDead(_3);
+        StorageLive(_5);
+        _5 = helpers::offset() -> [return: bb2, unwind: bb4];
+    }
+
+    bb2: {
+        _6 = AddWithOverflow(copy _2, copy _5);
+        assert(!move (_6.1: bool), "attempt to compute `{} + {}`, which would overflow", move _2, move _5) -> [success: bb3, unwind: bb4];
+    }
+
+    bb3: {
+        _0 = move (_6.0: u32);
+        StorageDead(_5);
+        StorageDead(_2);
+        return;
+    }
+
+    bb4 (cleanup): {
+        resume;
+    }
+}
+// MIR for `helpers::offset` 0 renumber
+
+fn helpers::offset() -> u32 {
+    let mut _0: u32;
+
+    bb0: {
+        _0 = const 7_u32;
+        return;
+    }
+}
+// MIR for `main` 0 renumber
+
+| User Type Annotations
+| 0: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:26:15: 26:17, inferred_ty: for<'a> fn(&'a u32) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<u32>}
+| 1: user_ty: Canonical { value: TypeOf(Arguments<'_>::new<^c_BoundConst { var: 1, .. }, ^c_BoundConst { var: 2, .. }> at <impl core::fmt::<{impl#4}> for Arguments<'_>>), max_universe: U0, var_kinds: [Region(U0), Const(U0), Const(U0), Region(U0)] }, span: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61, inferred_ty: unsafe fn(&[u8; 4], &[core::fmt::rt::Argument<'_>; 1]) -> std::fmt::Arguments<'_> {std::fmt::Arguments::<'_>::new::<4, 1>}
+|
+fn main() -> () {
+    let mut _0: ();
+    let _1: u32;
+    let _2: ();
+    let _3: ();
+    let mut _4: std::fmt::Arguments<'_>;
+    let mut _6: &u32;
+    let _7: u32;
+    let mut _8: u32;
+    let mut _10: core::fmt::rt::Argument<'_>;
+    let mut _11: &u32;
+    let mut _12: &[u8; 4];
+    let _13: &[u8; 4];
+    let mut _14: &[core::fmt::rt::Argument<'_>; 1];
+    let _15: &[core::fmt::rt::Argument<'_>; 1];
+    scope 1 {
+        debug x => _1;
+        let _5: (&u32,);
+        scope 2 {
+            debug args => _5;
+            let _9: [core::fmt::rt::Argument<'_>; 1];
+            scope 3 {
+                debug args => _9;
+            }
+        }
+    }
+
+    bb0: {
+        StorageLive(_1);
+        _1 = std::hint::black_box::<u32>(const 3_u32) -> [return: bb1, unwind: bb6];
+    }
+
+    bb1: {
+        FakeRead(ForLet(None), _1);
+        StorageLive(_2);
+        StorageLive(_3);
+        StorageLive(_4);
+        StorageLive(_5);
+        StorageLive(_6);
+        StorageLive(_7);
+        StorageLive(_8);
+        _8 = copy _1;
+        _7 = scaled(move _8) -> [return: bb2, unwind: bb6];
+    }
+
+    bb2: {
+        StorageDead(_8);
+        _6 = &_7;
+        _5 = (move _6,);
+        StorageDead(_6);
+        FakeRead(ForLet(None), _5);
+        StorageLive(_9);
+        StorageLive(_10);
+        StorageLive(_11);
+        _11 = &(*(_5.0: &u32));
+        _10 = core::fmt::rt::Argument::<'_>::new_display::<u32>(move _11) -> [return: bb3, unwind: bb6];
+    }
+
+    bb3: {
+        StorageDead(_11);
+        _9 = [move _10];
+        StorageDead(_10);
+        FakeRead(ForLet(None), _9);
+        StorageLive(_12);
+        StorageLive(_13);
+        _13 = const b"\xc0\x01\n\x00";
+        _12 = &(*_13);
+        StorageLive(_14);
+        StorageLive(_15);
+        _15 = &_9;
+        _14 = &(*_15);
+        _4 = Arguments::<'_>::new::<4, 1>(move _12, move _14) -> [return: bb4, unwind: bb6];
+    }
+
+    bb4: {
+        StorageDead(_15);
+        StorageDead(_14);
+        StorageDead(_13);
+        StorageDead(_12);
+        _3 = std::io::_print(move _4) -> [return: bb5, unwind: bb6];
+    }
+
+    bb5: {
+        StorageDead(_4);
+        StorageDead(_9);
+        StorageDead(_7);
+        StorageDead(_5);
+        StorageDead(_3);
+        _2 = const ();
+        StorageDead(_2);
+        _0 = const ();
+        StorageDead(_1);
+        return;
+    }
+
+    bb6 (cleanup): {
+        resume;
+    }
+}
+
+alloc1 (size: 4, align: 1) {
+    c0 01 0a 00                                     │ ....
+}
