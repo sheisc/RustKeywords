@@ -1,0 +1,44 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `pub` makes an item visible outside the module that defines it.
+// Without `pub`, an item is private: usable only in its module (and its children).
+mod bank {
+    struct Account {
+        owner: &'static str,
+        // public field: readable/writable from outside
+        cents: u64, // private field: only code inside `bank` can touch it
+    }
+
+    impl Account {
+        fn new(owner: &'static str) -> Self { Account { owner, cents: 0 } }
+        fn balance(&self) -> u64 { self.cents }
+    }
+
+    // pub(crate): visible anywhere in this crate, but not to other crates.
+    #[attr = NoMangle]
+    #[attr = Inline(Never)]
+    fn deposit(acc: &'_ mut Account,
+        cents: u64) { acc.cents += checked(cents); }
+
+    // Private helper: `bank::checked` from main() would be a compile error (E0603).
+    fn checked(c: u64) -> u64 { c.min(1000000) }
+}
+
+fn main() {
+    let mut acc = bank::Account::new("ann");
+    // acc.cents = 5;  // error[E0616]: field `cents` of struct `Account` is private
+    bank::deposit(&mut acc, std::hint::black_box(250));
+    {
+        ::std::io::_print({
+                super let args = (&acc.owner, &acc.balance());
+                super let args =
+                    [format_argument::new_display(args.0),
+                            format_argument::new_display(args.1)];
+                unsafe {
+                    format_arguments::new(b"\xc0\x05 has \xc0\x07 cents\n\x00",
+                        &args)
+                }
+            });
+    };
+}

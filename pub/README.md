@@ -152,5 +152,5 @@ comes from `&mut`, not from `pub`.) A `pub` change never changes the generated c
 
 ## Build
 
-    make        # ./main, main.mir, main.O0.ll, main.O2.ll
+    make        # ./main, main.hir, main.mir, main.O0.ll, main.O2.ll
     make run
