@@ -63,9 +63,11 @@ side tables. In MIR (next section), `+` becomes an explicit `<T as Add>::add` ca
 
 ## In MIR
 
-MIR (Mid-level IR) is rustc's control-flow graph of each function after type checking and
-desugaring; borrow checking runs on it, so this code is already borrow-checked. MIR is generic: there
-is a single `sum3`, and `+` is a call through the bound:
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks. It is built
+from THIR, and the borrow checker then runs on it; `main.mir` is the final MIR, printed after borrow
+checking and the later MIR passes, i.e. the version rustc turns into LLVM IR. (The MIR the borrow
+checker analyses is in `main.renumber.mir` and `main.nll.mir`.) MIR is generic: there is a single
+`sum3`, and `+` is a call through the bound:
 
 ```
 fn sum3(_1: T, _2: T, _3: T) -> T {
