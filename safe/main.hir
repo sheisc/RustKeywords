@@ -1,0 +1,44 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// Edition 2024 requires `unsafe extern "C" { ... }`: declaring foreign items is
+// itself an unsafe promise that the signatures are right. Inside such a block,
+// `safe fn` marks an item as callable WITHOUT an `unsafe` block (the default,
+// or explicit `unsafe fn`, requires one). `safe` is only correct when the
+// function is sound for EVERY input: `fabs` is defined for every double.
+// (C's `abs` is NOT: abs(INT_MIN) is undefined behaviour.)
+
+use core::ffi::c_char;
+
+extern "C" {
+    fn fabs(x: f64) -> f64;
+    // safe to call
+    unsafe fn strlen(s: *const c_char) -> usize; // needs unsafe { }
+}
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn distance(a: f64, b: f64)
+    ->
+        f64 {
+    fabs(a - b) // no `unsafe` block needed
+}
+
+fn main() {
+    let d = distance(std::hint::black_box(3.0), std::hint::black_box(10.5));
+    let s = std::hint::black_box(c"hello\x00".as_ptr());
+    // SAFETY: `s` points to a valid NUL-terminated C string literal ('static).
+    let n = unsafe { strlen(s) };
+    {
+        ::std::io::_print({
+                super let args = (&d, &n);
+                super let args =
+                    [format_argument::new_display(args.0),
+                            format_argument::new_display(args.1)];
+                unsafe {
+                    format_arguments::new(b"\x0bdistance = \xc0\x0b, strlen = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
