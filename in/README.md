@@ -115,5 +115,5 @@ The `&[i32]` parameter gets `noalias ... readonly` at O2: a shared borrow guaran
 
 ## Build
 
-    make        # ./main, main.mir, main.O0.ll, main.O2.ll
+    make        # ./main, main.hir, main.mir, main.O0.ll, main.O2.ll
     make run

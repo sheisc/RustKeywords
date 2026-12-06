@@ -1,0 +1,44 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `in` separates the pattern from the iterable in a `for` loop:
+// `for PATTERN in EXPR`. EXPR goes through IntoIterator; for `&[i32]`
+// that yields `&i32` items, which the pattern `&x` destructures.
+use std::hint::black_box;
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn sum_slice(xs: &'_ [i32])
+    ->
+        i32 {
+    let mut s = 0;
+    {
+        let _t =
+            match into_iter(xs) {
+                mut iter =>
+                    loop {
+                        match next(&mut iter) {
+                            None {} => break,
+                            Some {  0: &x } => { s += x; }
+                        }
+                    },
+            };
+        _t
+    };
+    s
+}
+
+fn main() {
+    let data = [1, 2, 3, 4, 5];
+    let r = sum_slice(black_box(&data));
+    {
+        ::std::io::_print({
+                super let args = (&r,);
+                super let args = [format_argument::new_display(args.0)];
+                unsafe {
+                    format_arguments::new(b"\x15sum_slice([1..=5]) = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
