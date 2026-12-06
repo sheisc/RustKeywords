@@ -1,0 +1,137 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn narrow(_1: i32) -> u8 {
+    debug x => _1;
+    let mut _0: u8;
+
+    bb0: {
+        _0 = copy _1 as u8 (IntToInt);
+        return;
+    }
+}
+
+fn widen(_1: i8) -> i64 {
+    debug x => _1;
+    let mut _0: i64;
+
+    bb0: {
+        _0 = copy _1 as i64 (IntToInt);
+        return;
+    }
+}
+
+fn to_int(_1: f64) -> i32 {
+    debug f => _1;
+    let mut _0: i32;
+
+    bb0: {
+        _0 = copy _1 as i32 (FloatToInt);
+        return;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let _1: u8;
+    let mut _2: i32;
+    let mut _4: i8;
+    let mut _6: f64;
+    let _7: ();
+    let mut _8: std::fmt::Arguments<'_>;
+    let mut _10: &u8;
+    let mut _11: &i64;
+    let mut _12: &i32;
+    let mut _14: core::fmt::rt::Argument<'_>;
+    let mut _15: core::fmt::rt::Argument<'_>;
+    let mut _16: core::fmt::rt::Argument<'_>;
+    let mut _17: &[u8; 53];
+    let _18: &[core::fmt::rt::Argument<'_>; 3];
+    let mut _19: &u8;
+    let mut _20: &i64;
+    let mut _21: &i32;
+    scope 1 {
+        debug a => _1;
+        let _3: i64;
+        scope 2 {
+            debug b => _3;
+            let _5: i32;
+            scope 3 {
+                debug c => _5;
+                let _9: (&u8, &i64, &i32);
+                scope 4 {
+                    debug args => _9;
+                    let _13: [core::fmt::rt::Argument<'_>; 3];
+                    scope 5 {
+                        debug args => _13;
+                    }
+                }
+            }
+        }
+    }
+
+    bb0: {
+        _2 = std::hint::black_box::<i32>(const 300_i32) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _1 = narrow(move _2) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _4 = std::hint::black_box::<i8>(const -5_i8) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _3 = widen(move _4) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _6 = std::hint::black_box::<f64>(const 1.0E+10f64) -> [return: bb5, unwind continue];
+    }
+
+    bb5: {
+        _5 = to_int(move _6) -> [return: bb6, unwind continue];
+    }
+
+    bb6: {
+        _10 = &_1;
+        _11 = &_3;
+        _12 = &_5;
+        _9 = (move _10, move _11, move _12);
+        _19 = no_retag copy (_9.0: &u8);
+        _14 = core::fmt::rt::Argument::<'_>::new_display::<u8>(copy _19) -> [return: bb7, unwind continue];
+    }
+
+    bb7: {
+        _20 = no_retag copy (_9.1: &i64);
+        _15 = core::fmt::rt::Argument::<'_>::new_display::<i64>(copy _20) -> [return: bb8, unwind continue];
+    }
+
+    bb8: {
+        _21 = no_retag copy (_9.2: &i32);
+        _16 = core::fmt::rt::Argument::<'_>::new_display::<i32>(copy _21) -> [return: bb9, unwind continue];
+    }
+
+    bb9: {
+        _13 = [move _14, move _15, move _16];
+        _17 = const b"\x0c300 as u8 = \xc0\x10, -5i8 as i64 = \xc0\x10, 1e10 as i32 = \xc0\x01\n\x00";
+        _18 = &_13;
+        _8 = Arguments::<'_>::new::<53, 3>(move _17, copy _18) -> [return: bb10, unwind continue];
+    }
+
+    bb10: {
+        _7 = std::io::_print(move _8) -> [return: bb11, unwind continue];
+    }
+
+    bb11: {
+        return;
+    }
+}
+
+alloc1 (size: 53, align: 1) {
+    0x00 │ 0c 33 30 30 20 61 73 20 75 38 20 3d 20 c0 10 2c │ .300 as u8 = ..,
+    0x10 │ 20 2d 35 69 38 20 61 73 20 69 36 34 20 3d 20 c0 │  -5i8 as i64 = .
+    0x20 │ 10 2c 20 31 65 31 30 20 61 73 20 69 33 32 20 3d │ ., 1e10 as i32 =
+    0x30 │ 20 c0 01 0a 00                                  │  ....
+}
