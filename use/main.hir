@@ -1,0 +1,38 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `use` brings a path into scope under a short name. It creates an alias only:
+// no code, no runtime import -- `max` below is exactly `std::cmp::max`.
+use std::cmp::max;
+use std::collections::HashMap as Map;
+// `as` renames the imported item
+
+mod shapes {
+    fn perimeter(w: u32, h: u32) -> u32 { 2 * (w + h) }
+}
+use shapes::perimeter;
+// works for our own modules too
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn biggest(a: u32, b: u32)
+    ->
+        u32 {
+
+    // Same as std::cmp::max(a, b) and shapes::perimeter(a, b).
+    max(a, b) + perimeter(a, b)
+}
+
+fn main() {
+    let a = std::hint::black_box(3);
+    let b = std::hint::black_box(7);
+    let mut m = Map::new();
+    m.insert("result", biggest(a, b));
+    {
+        ::std::io::_print({
+                super let args = (&m,);
+                super let args = [format_argument::new_debug(args.0)];
+                unsafe { format_arguments::new(b"\xc0\x01\n\x00", &args) }
+            });
+    };
+}
