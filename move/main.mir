@@ -1,0 +1,141 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn make_counter(_1: String) -> Box<dyn Fn(u32) -> usize> {
+    debug name => _1;
+    let mut _0: std::boxed::Box<dyn std::ops::Fn(u32) -> usize>;
+    let mut _2: std::boxed::Box<{closure@src/main.rs:10:14: 10:22}>;
+    let mut _3: {closure@src/main.rs:10:14: 10:22};
+
+    bb0: {
+        _3 = {closure@src/main.rs:10:14: 10:22} { name: move _1 };
+        _2 = Box::<{closure@src/main.rs:10:14: 10:22}>::new(move _3) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _0 = move _2 as std::boxed::Box<dyn std::ops::Fn(u32) -> usize> (PointerCoercion(Unsize, Implicit));
+        return;
+    }
+}
+
+fn make_counter::{closure#0}(_1: &{closure@src/main.rs:10:14: 10:22}, _2: u32) -> usize {
+    debug n => _2;
+    debug name => ((*_1).0: std::string::String);
+    let mut _0: usize;
+    let mut _3: usize;
+    let mut _4: &std::string::String;
+    let mut _5: usize;
+    let mut _6: (usize, bool);
+
+    bb0: {
+        _4 = &((*_1).0: std::string::String);
+        _3 = String::len(move _4) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _5 = copy _2 as usize (IntToInt);
+        _6 = MulWithOverflow(copy _3, copy _5);
+        assert(!move (_6.1: bool), "attempt to compute `{} * {}`, which would overflow", move _3, move _5) -> [success: bb2, unwind continue];
+    }
+
+    bb2: {
+        _0 = move (_6.0: usize);
+        return;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let _1: std::string::String;
+    let mut _2: std::string::String;
+    let _4: ();
+    let mut _5: std::fmt::Arguments<'_>;
+    let mut _7: &usize;
+    let _8: usize;
+    let mut _9: &std::boxed::Box<dyn std::ops::Fn(u32) -> usize>;
+    let mut _10: (u32,);
+    let mut _11: u32;
+    let mut _13: core::fmt::rt::Argument<'_>;
+    let mut _14: &[u8; 4];
+    let _15: &[core::fmt::rt::Argument<'_>; 1];
+    let mut _16: &usize;
+    scope 1 {
+        debug name => _1;
+        let _3: std::boxed::Box<dyn std::ops::Fn(u32) -> usize>;
+        scope 2 {
+            debug f => _3;
+            let _6: (&usize,);
+            scope 3 {
+                debug args => _6;
+                let _12: [core::fmt::rt::Argument<'_>; 1];
+                scope 4 {
+                    debug args => _12;
+                }
+            }
+        }
+    }
+
+    bb0: {
+        _2 = <String as From<&str>>::from(const "ferris") -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _1 = std::hint::black_box::<String>(move _2) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _3 = make_counter(copy _1) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _9 = &_3;
+        _11 = std::hint::black_box::<u32>(const 3_u32) -> [return: bb4, unwind: bb10];
+    }
+
+    bb4: {
+        _10 = (move _11,);
+        _8 = <Box<dyn Fn(u32) -> usize> as Fn<(u32,)>>::call(move _9, move _10) -> [return: bb5, unwind: bb10];
+    }
+
+    bb5: {
+        _7 = &_8;
+        _6 = (move _7,);
+        _16 = no_retag copy (_6.0: &usize);
+        _13 = core::fmt::rt::Argument::<'_>::new_display::<usize>(copy _16) -> [return: bb6, unwind: bb10];
+    }
+
+    bb6: {
+        _12 = [move _13];
+        _14 = const b"\xc0\x01\n\x00";
+        _15 = &_12;
+        _5 = Arguments::<'_>::new::<4, 1>(move _14, copy _15) -> [return: bb7, unwind: bb10];
+    }
+
+    bb7: {
+        _4 = std::io::_print(move _5) -> [return: bb8, unwind: bb10];
+    }
+
+    bb8: {
+        drop(_3) -> [return: bb9, unwind continue];
+    }
+
+    bb9: {
+        return;
+    }
+
+    bb10 (cleanup): {
+        drop(_3) -> [return: bb11, unwind terminate(cleanup)];
+    }
+
+    bb11 (cleanup): {
+        resume;
+    }
+}
+
+alloc5 (size: 4, align: 1) {
+    c0 01 0a 00                                     │ ....
+}
+
+alloc4 (size: 6, align: 1) {
+    66 65 72 72 69 73                               │ ferris
+}
