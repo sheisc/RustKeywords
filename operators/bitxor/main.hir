@@ -1,0 +1,77 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `a ^ b` is bitwise exclusive OR. On integers it is a single machine instruction;
+// on `bool` it is the non-short-circuiting logical version. For other types it
+// calls std::ops::BitXor::bitxor.
+use std::hint::black_box;
+use std::ops::BitXor;
+
+// Built-in: integers and bool; both operands are always evaluated.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn bitxor_u32(a: u32, b: u32) -> u32 { a ^ b }
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn bitxor_bool(a: bool, b: bool)
+    ->
+        bool {
+    a ^ b // no short-circuit (unlike && / ||)
+}
+
+// A user type: `^` becomes a call to `<Flags as BitXor>::bitxor`.
+struct Flags(u8);
+#[attr = AutomaticallyDerived]
+#[attr = Doc(DocAttribute {aliases: [], inline: [], cfg: [], auto_cfg: [],
+auto_cfg_change: [], test_attrs: []})]
+unsafe impl ::core::clone::TrivialClone for Flags { }
+#[attr = AutomaticallyDerived]
+impl ::core::clone::Clone for Flags {
+    #[attr = Inline(Hint)]
+    fn clone(&self)
+        -> Self { let _: ::core::clone::AssertParamIsClone<u8>; *self }
+}
+#[attr = AutomaticallyDerived]
+impl ::core::marker::Copy for Flags { }
+#[attr = AutomaticallyDerived]
+impl ::core::fmt::Debug for Flags {
+    #[attr = Inline(Hint)]
+    fn fmt(&self, f: &'_ mut ::core::fmt::Formatter<'_>)
+        ->
+            ::core::fmt::Result {
+        ::core::fmt::Formatter::debug_tuple_field1_finish(f, "Flags",
+            &&self.0)
+    }
+}
+
+impl BitXor for Flags {
+    type
+    Output
+    =
+    Flags;
+    fn bitxor(self, rhs: Flags) -> Flags { Flags(self.0 ^ rhs.0) }
+}
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn bitxor_flags(a: Flags, b: Flags) -> Flags { a ^ b }
+
+fn main() {
+    let r = bitxor_u32(black_box(12), black_box(10));
+    let t = bitxor_bool(black_box(true), black_box(false));
+    let f = bitxor_flags(black_box(Flags(12)), black_box(Flags(10)));
+    {
+        ::std::io::_print({
+                super let args = (&r, &t, &f);
+                super let args =
+                    [format_argument::new_binary(args.0),
+                            format_argument::new_display(args.1),
+                            format_argument::new_debug(args.2)];
+                unsafe {
+                    format_arguments::new(b"\x120b1100 ^ 0b1010 = \xc3 \x00\x80i\x06\x00\x11, true ^ false = \xc0\n, flags = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
