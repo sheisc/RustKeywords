@@ -48,6 +48,34 @@ fn main() {
 
 `twice` is generic, so it cannot be `no_mangle`; `square_twice` is the non-generic wrapper we can find.
 
+## In HIR
+
+HIR (High-level IR, `main.hir`) is the program after name resolution and desugaring. Type checking
+runs on HIR, but its results are kept in side tables, so HIR still looks untyped. The `trait`, its `impl`, and the
+generic function are kept as items:
+
+```
+trait Area {
+    fn area(&self)
+    -> u32;
+}
+...
+impl Area for Square {
+    fn area(&self) -> u32 { self.0 * self.0 }
+}
+
+// Generic over any `T: Area`; monomorphized per T, so `x.area()` is a direct call.
+fn twice<T>(x: &'_ T) -> u32 where T: Area { x.area() * 2 }
+```
+
+- The inline bound `<T: Area>` has been normalized into a `where T: Area` clause, and the elided
+  lifetime is written as `&'_ T`.
+- `x.area()` is still a method call. HIR does not say which `area` it is: the type checker resolves it
+  through the bound to `<T as Area>::area`. In MIR (next section), that fully qualified call appears
+  in the text.
+- The call `twice(s)` in `square_twice` has no `::<Square>` yet. The type argument is inferred and kept
+  in side tables.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow graph of each function after type checking and
