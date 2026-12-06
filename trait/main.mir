@@ -1,0 +1,138 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn <impl at src/main.rs:11:1: 11:21>::area(_1: &Square) -> u32 {
+    debug self => _1;
+    let mut _0: u32;
+    let mut _2: u32;
+    let mut _3: u32;
+    let mut _4: (u32, bool);
+
+    bb0: {
+        _2 = copy ((*_1).0: u32);
+        _3 = copy ((*_1).0: u32);
+        _4 = MulWithOverflow(copy _2, copy _3);
+        assert(!move (_4.1: bool), "attempt to compute `{} * {}`, which would overflow", move _2, move _3) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        _0 = move (_4.0: u32);
+        return;
+    }
+}
+
+fn twice(_1: &T) -> u32 {
+    debug x => _1;
+    let mut _0: u32;
+    let mut _2: u32;
+    let mut _3: (u32, bool);
+
+    bb0: {
+        _2 = <T as Area>::area(copy _1) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _3 = MulWithOverflow(copy _2, const 2_u32);
+        assert(!move (_3.1: bool), "attempt to compute `{} * {}`, which would overflow", move _2, const 2_u32) -> [success: bb2, unwind continue];
+    }
+
+    bb2: {
+        _0 = move (_3.0: u32);
+        return;
+    }
+}
+
+fn square_twice(_1: &Square) -> u32 {
+    debug s => _1;
+    let mut _0: u32;
+
+    bb0: {
+        _0 = twice::<Square>(copy _1) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        return;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let _1: Square;
+    let mut _2: u32;
+    let _3: ();
+    let mut _4: std::fmt::Arguments<'_>;
+    let mut _6: &u32;
+    let _7: u32;
+    let _8: &Square;
+    let mut _10: core::fmt::rt::Argument<'_>;
+    let mut _11: &[u8; 18];
+    let _12: &[core::fmt::rt::Argument<'_>; 1];
+    let mut _13: &u32;
+    scope 1 {
+        debug s => _1;
+        let _5: (&u32,);
+        scope 2 {
+            debug args => _5;
+            let _9: [core::fmt::rt::Argument<'_>; 1];
+            scope 3 {
+                debug args => _9;
+            }
+        }
+    }
+
+    bb0: {
+        _2 = std::hint::black_box::<u32>(const 3_u32) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _1 = Square(move _2);
+        _8 = &_1;
+        _7 = square_twice(copy _8) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _6 = &_7;
+        _5 = (move _6,);
+        _13 = no_retag copy (_5.0: &u32);
+        _10 = core::fmt::rt::Argument::<'_>::new_display::<u32>(copy _13) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _9 = [move _10];
+        _11 = const b"\rtwice area = \xc0\x01\n\x00";
+        _12 = &_9;
+        _4 = Arguments::<'_>::new::<18, 1>(move _11, copy _12) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _3 = std::io::_print(move _4) -> [return: bb5, unwind continue];
+    }
+
+    bb5: {
+        return;
+    }
+}
+
+alloc1 (size: 18, align: 1) {
+    0x00 │ 0d 74 77 69 63 65 20 61 72 65 61 20 3d 20 c0 01 │ .twice area = ..
+    0x10 │ 0a 00                                           │ ..
+}
+
+fn Square(_1: u32) -> Square {
+    let mut _0: Square;
+
+    bb0: {
+        _0 = Square(move _1);
+        return;
+    }
+}
+
+// MIR FOR CTFE
+fn Square(_1: u32) -> Square {
+    let mut _0: Square;
+
+    bb0: {
+        _0 = Square(move _1);
+        return;
+    }
+}
