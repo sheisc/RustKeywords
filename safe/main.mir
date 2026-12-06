@@ -1,0 +1,107 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn distance(_1: i32, _2: i32) -> i32 {
+    debug a => _1;
+    debug b => _2;
+    let mut _0: i32;
+    let mut _3: i32;
+
+    bb0: {
+        _3 = core::num::<impl i32>::wrapping_sub(copy _1, copy _2) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _0 = abs(move _3) -> [return: bb2, unwind unreachable];
+    }
+
+    bb2: {
+        return;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let _1: i32;
+    let mut _2: i32;
+    let mut _3: i32;
+    let mut _5: i64;
+    let _6: ();
+    let mut _7: std::fmt::Arguments<'_>;
+    let mut _9: &i32;
+    let mut _10: &i64;
+    let mut _12: core::fmt::rt::Argument<'_>;
+    let mut _13: core::fmt::rt::Argument<'_>;
+    let mut _14: &[u8; 27];
+    let _15: &[core::fmt::rt::Argument<'_>; 2];
+    let mut _16: &i32;
+    let mut _17: &i64;
+    scope 1 {
+        debug d => _1;
+        let _4: i64;
+        scope 2 {
+            debug l => _4;
+            let _8: (&i32, &i64);
+            scope 3 {
+                debug args => _8;
+                let _11: [core::fmt::rt::Argument<'_>; 2];
+                scope 4 {
+                    debug args => _11;
+                }
+            }
+        }
+    }
+
+    bb0: {
+        _2 = std::hint::black_box::<i32>(const 3_i32) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _3 = std::hint::black_box::<i32>(const 10_i32) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _1 = distance(move _2, move _3) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _5 = std::hint::black_box::<i64>(const -5_i64) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _4 = labs(move _5) -> [return: bb5, unwind unreachable];
+    }
+
+    bb5: {
+        _9 = &_1;
+        _10 = &_4;
+        _8 = (move _9, move _10);
+        _16 = no_retag copy (_8.0: &i32);
+        _12 = core::fmt::rt::Argument::<'_>::new_display::<i32>(copy _16) -> [return: bb6, unwind continue];
+    }
+
+    bb6: {
+        _17 = no_retag copy (_8.1: &i64);
+        _13 = core::fmt::rt::Argument::<'_>::new_display::<i64>(copy _17) -> [return: bb7, unwind continue];
+    }
+
+    bb7: {
+        _11 = [move _12, move _13];
+        _14 = const b"\x0bdistance = \xc0\t, labs = \xc0\x01\n\x00";
+        _15 = &_11;
+        _7 = Arguments::<'_>::new::<27, 2>(move _14, copy _15) -> [return: bb8, unwind continue];
+    }
+
+    bb8: {
+        _6 = std::io::_print(move _7) -> [return: bb9, unwind continue];
+    }
+
+    bb9: {
+        return;
+    }
+}
+
+alloc1 (size: 27, align: 1) {
+    0x00 │ 0b 64 69 73 74 61 6e 63 65 20 3d 20 c0 09 2c 20 │ .distance = .., 
+    0x10 │ 6c 61 62 73 20 3d 20 c0 01 0a 00                │ labs = ....
+}
