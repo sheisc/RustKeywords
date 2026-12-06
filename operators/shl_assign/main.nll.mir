@@ -1,0 +1,726 @@
+// MIR for `main` 0 nll
+
+| Free Region Mapping
+| '?0 | Global | ['?0, '?1]
+| '?1 | Local | ['?1]
+|
+| Inferred Region Values
+| '?0 | U0 | {bb0[0..=9], bb1[0..=1], bb2[0], bb3[0..=7], bb4[0..=9], bb5[0], bb6[0..=13], bb7[0..=11], bb8[0..=4], bb9[0..=13], bb10[0..=4], bb11[0..=10], bb12[0], '?0, '?1}
+| '?1 | U0 | {bb0[0..=9], bb1[0..=1], bb2[0], bb3[0..=7], bb4[0..=9], bb5[0], bb6[0..=13], bb7[0..=11], bb8[0..=4], bb9[0..=13], bb10[0..=4], bb11[0..=10], bb12[0], '?1}
+| '?2 | U0 | {bb0[6..=9], bb1[0..=1], bb2[0]}
+| '?3 | U0 | {bb0[7..=9], bb1[0..=1], bb2[0]}
+| '?4 | U0 | {bb4[6..=9], bb5[0]}
+| '?5 | U0 | {bb4[7..=9], bb5[0]}
+| '?6 | U0 | {bb7[0..=11], bb8[0..=4], bb9[0..=13], bb10[0..=4]}
+| '?7 | U0 | {bb7[2..=11], bb8[0..=4], bb9[0..=13], bb10[0..=4]}
+| '?8 | U0 | {bb7[10..=11], bb8[0..=4], bb9[0..=13], bb10[0..=4]}
+| '?9 | U0 | {bb7[10..=11], bb8[0..=4], bb9[0..=13], bb10[0..=4]}
+| '?10 | U0 | {bb7[11]}
+| '?11 | U0 | {bb8[3..=4], bb9[0..=13], bb10[0..=4]}
+| '?12 | U0 | {bb8[3..=4], bb9[0..=13], bb10[0..=4]}
+| '?13 | U0 | {bb8[4]}
+| '?14 | U0 | {bb9[1..=13], bb10[0..=4]}
+| '?15 | U0 | {bb9[7..=13], bb10[0..=4]}
+| '?16 | U0 | {bb9[8..=13], bb10[0..=4]}
+| '?17 | U0 | {bb9[11..=13], bb10[0..=4]}
+| '?18 | U0 | {bb9[12..=13], bb10[0..=4]}
+| '?19 | U0 | {bb9[13], bb10[0..=4]}
+| '?20 | U0 | {bb0[8..=9], bb1[0..=1], bb2[0]}
+| '?21 | U0 | {bb0[7..=9], bb1[0..=1], bb2[0]}
+| '?22 | U0 | {bb4[8..=9], bb5[0]}
+| '?23 | U0 | {bb4[7..=9], bb5[0]}
+| '?24 | U0 | {bb10[0..=4]}
+| '?25 | U0 | {bb7[4..=11], bb8[0..=4], bb9[0..=13], bb10[0..=4]}
+| '?26 | U0 | {bb7[4..=11], bb8[0..=4], bb9[0..=13], bb10[0..=4]}
+| '?27 | U0 | {bb7[1..=11], bb8[0..=4], bb9[0..=13], bb10[0..=4]}
+| '?28 | U0 | {bb7[3..=11], bb8[0..=4], bb9[0..=13], bb10[0..=4]}
+| '?29 | U0 | {bb9[2..=13], bb10[0..=4]}
+| '?30 | U0 | {bb8[0..=4], bb9[0..=13], bb10[0..=4]}
+| '?31 | U0 | {bb7[11], bb8[0..=4], bb9[0..=13], bb10[0..=4]}
+| '?32 | U0 | {bb9[0..=13], bb10[0..=4]}
+| '?33 | U0 | {bb8[4], bb9[0..=13], bb10[0..=4]}
+| '?34 | U0 | {bb9[9..=13], bb10[0..=4]}
+| '?35 | U0 | {bb9[8..=13], bb10[0..=4]}
+| '?36 | U0 | {bb9[13], bb10[0..=4]}
+| '?37 | U0 | {bb9[13], bb10[0..=4]}
+| '?38 | U0 | {bb9[12..=13], bb10[0..=4]}
+| '?39 | U0 | {bb9[12..=13], bb10[0..=4]}
+| '?40 | U0 | {bb7[11]}
+| '?41 | U0 | {bb8[4]}
+| '?42 | U0 | {bb9[13], bb10[0..=4]}
+| '?43 | U0 | {bb7[11]}
+| '?44 | U0 | {bb7[11]}
+| '?45 | U0 | {bb8[4]}
+| '?46 | U0 | {bb8[4]}
+| '?47 | U0 | {bb9[13], bb10[0..=4]}
+| '?48 | U0 | {bb9[13], bb10[0..=4]}
+| '?49 | U0 | {bb2[0]}
+| '?50 | U0 | {bb5[0]}
+| '?51 | U0 | {bb7[11], bb8[0..=4], bb9[0..=13], bb10[0..=4]}
+| '?52 | U0 | {bb8[4], bb9[0..=13], bb10[0..=4]}
+| '?53 | U0 | {bb10[4]}
+|
+| Inference Constraints
+| '?0 live at {bb0[0..=9], bb1[0..=1], bb2[0], bb3[0..=7], bb4[0..=9], bb5[0], bb6[0..=13], bb7[0..=11], bb8[0..=4], bb9[0..=13], bb10[0..=4], bb11[0..=10], bb12[0]}
+| '?1 live at {bb0[0..=9], bb1[0..=1], bb2[0], bb3[0..=7], bb4[0..=9], bb5[0], bb6[0..=13], bb7[0..=11], bb8[0..=4], bb9[0..=13], bb10[0..=4], bb11[0..=10], bb12[0]}
+| '?2 live at {bb0[6]}
+| '?3 live at {bb0[7]}
+| '?4 live at {bb4[6]}
+| '?5 live at {bb4[7]}
+| '?6 live at {bb7[0]}
+| '?7 live at {bb7[2]}
+| '?8 live at {bb7[10]}
+| '?9 live at {bb7[10]}
+| '?10 live at {bb7[11]}
+| '?11 live at {bb8[3]}
+| '?12 live at {bb8[3]}
+| '?13 live at {bb8[4]}
+| '?14 live at {bb9[1]}
+| '?15 live at {bb9[7]}
+| '?16 live at {bb9[8]}
+| '?17 live at {bb9[11]}
+| '?18 live at {bb9[12]}
+| '?19 live at {bb9[13]}
+| '?20 live at {bb0[8..=9], bb1[0..=1], bb2[0]}
+| '?21 live at {bb0[7]}
+| '?22 live at {bb4[8..=9], bb5[0]}
+| '?23 live at {bb4[7]}
+| '?24 live at {bb10[0..=4]}
+| '?25 live at {bb7[4..=11], bb8[0..=3]}
+| '?26 live at {bb7[4..=11], bb8[0..=3]}
+| '?27 live at {bb7[1..=3]}
+| '?28 live at {bb7[3]}
+| '?29 live at {bb9[2..=11]}
+| '?30 live at {bb8[0..=4], bb9[0..=1]}
+| '?31 live at {bb7[11]}
+| '?32 live at {bb9[0..=1]}
+| '?33 live at {bb8[4]}
+| '?34 live at {bb9[9..=13]}
+| '?35 live at {bb9[8]}
+| '?36 live at {bb9[13]}
+| '?37 live at {bb9[13]}
+| '?38 live at {bb9[12]}
+| '?39 live at {bb9[12]}
+| '?49 live at {bb2[0]}
+| '?50 live at {bb5[0]}
+| '?51 live at {bb7[11]}
+| '?52 live at {bb8[4]}
+| '?53 live at {bb10[4]}
+| '?2: '?21 due to Boring at Single(bb0[6]) (src/main.rs:31:19: 31:25 (#0)
+| '?3: '?20 due to Boring at Single(bb0[7]) (src/main.rs:31:19: 31:25 (#0)
+| '?4: '?23 due to Boring at Single(bb4[6]) (src/main.rs:33:21: 33:27 (#0)
+| '?5: '?22 due to Boring at Single(bb4[7]) (src/main.rs:33:21: 33:27 (#0)
+| '?6: '?27 due to Boring at Single(bb7[0]) (src/main.rs:34:47: 34:51 (#10)
+| '?7: '?28 due to Boring at Single(bb7[2]) (src/main.rs:34:53: 34:56 (#10)
+| '?8: '?31 due to Boring at Single(bb7[10]) (src/main.rs:34:47: 34:51 (#10)
+| '?9: '?8 due to Boring at Single(bb7[10]) (src/main.rs:34:47: 34:51 (#10)
+| '?10: '?40 due to TypeAnnotation(GenericArg) at Single(bb7[11]) (src/main.rs:34:22: 34:30 (#10)
+| '?11: '?33 due to Boring at Single(bb8[3]) (src/main.rs:34:53: 34:56 (#10)
+| '?12: '?11 due to Boring at Single(bb8[3]) (src/main.rs:34:53: 34:56 (#10)
+| '?13: '?41 due to TypeAnnotation(GenericArg) at Single(bb8[4]) (src/main.rs:34:36: 34:44 (#10)
+| '?14: '?29 due to Assignment at Single(bb9[1]) (/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61 (#10)
+| '?15: '?35 due to Boring at Single(bb9[7]) (/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61 (#10)
+| '?16: '?34 due to Boring at Single(bb9[8]) (/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61 (#10)
+| '?17: '?38 due to Boring at Single(bb9[11]) (/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61 (#10)
+| '?18: '?36 due to Boring at Single(bb9[12]) (/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61 (#10)
+| '?19: '?24 due to Boring at Single(bb9[13]) (/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61 (#10)
+| '?19: '?42 due to TypeAnnotation(GenericArg) at Single(bb9[13]) (/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61 (#10)
+| '?20: '?49 due to CallArgument(Some(FnDef(DefId(0:5 ~ main[45b1]::shl_assign_u8), Binder { value: [], bound_vars: [] }))) at Single(bb2[0]) (src/main.rs:31:5: 31:54 (#0)
+| '?21: '?3 due to Boring at Single(bb0[7]) (src/main.rs:31:19: 31:25 (#0)
+| '?22: '?50 due to CallArgument(Some(FnDef(DefId(0:9 ~ main[45b1]::shl_assign_bits), Binder { value: [], bound_vars: [] }))) at Single(bb5[0]) (src/main.rs:33:5: 33:42 (#0)
+| '?23: '?5 due to Boring at Single(bb4[7]) (src/main.rs:33:21: 33:27 (#0)
+| '?24: '?53 due to CallArgument(Some(FnDef(DefId(1:3374 ~ std[4877]::io::stdio::_print), Binder { value: [], bound_vars: [] }))) at Single(bb10[4]) (/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:9: 148:62 (#7)
+| '?25: '?9 due to Boring at Single(bb7[10]) (src/main.rs:34:47: 34:51 (#10)
+| '?26: '?12 due to Boring at Single(bb8[3]) (src/main.rs:34:53: 34:56 (#10)
+| '?27: '?25 due to Assignment at Single(bb7[3]) (/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61 (#10)
+| '?28: '?26 due to Assignment at Single(bb7[3]) (/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61 (#10)
+| '?29: '?39 due to Boring at Single(bb9[11]) (/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61 (#10)
+| '?30: '?14 due to Boring at Single(bb9[1]) (/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61 (#10)
+| '?31: '?51 due to CallArgument(Some(FnDef(DefId(2:13817 ~ core[dae7]::fmt::rt::{impl#0}::new_binary), Binder { value: ['{erased}, u8], bound_vars: [] }))) at Single(bb7[11]) (src/main.rs:34:22: 34:30 (#10)
+| '?32: '?14 due to Boring at Single(bb9[1]) (/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61 (#10)
+| '?33: '?52 due to CallArgument(Some(FnDef(DefId(2:13817 ~ core[dae7]::fmt::rt::{impl#0}::new_binary), Binder { value: ['{erased}, u8], bound_vars: [] }))) at Single(bb8[4]) (src/main.rs:34:36: 34:44 (#10)
+| '?34: '?19 due to CallArgument(Some(FnDef(DefId(2:13903 ~ core[dae7]::fmt::{impl#4}::new), Binder { value: ['{erased}, 32_usize, 2_usize], bound_vars: [] }))) at Single(bb9[13]) (/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61 (#10)
+| '?35: '?16 due to Boring at Single(bb9[8]) (/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61 (#10)
+| '?36: '?19 due to CallArgument(Some(FnDef(DefId(2:13903 ~ core[dae7]::fmt::{impl#4}::new), Binder { value: ['{erased}, 32_usize, 2_usize], bound_vars: [] }))) at Single(bb9[13]) (/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61 (#10)
+| '?37: '?19 due to CallArgument(Some(FnDef(DefId(2:13903 ~ core[dae7]::fmt::{impl#4}::new), Binder { value: ['{erased}, 32_usize, 2_usize], bound_vars: [] }))) at Single(bb9[13]) (/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61 (#10)
+| '?38: '?18 due to Boring at Single(bb9[12]) (/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61 (#10)
+| '?39: '?37 due to Boring at Single(bb9[12]) (/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61 (#10)
+| '?40: '?10 due to TypeAnnotation(GenericArg) at Single(bb7[11]) (src/main.rs:34:22: 34:30 (#10)
+| '?40: '?44 due to BoringNoLocation at All(src/main.rs:34:22: 34:30) (src/main.rs:34:22: 34:30 (#10)
+| '?41: '?13 due to TypeAnnotation(GenericArg) at Single(bb8[4]) (src/main.rs:34:36: 34:44 (#10)
+| '?41: '?46 due to BoringNoLocation at All(src/main.rs:34:36: 34:44) (src/main.rs:34:36: 34:44 (#10)
+| '?42: '?19 due to TypeAnnotation(GenericArg) at Single(bb9[13]) (/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61 (#10)
+| '?42: '?48 due to BoringNoLocation at All(/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61) (/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61 (#10)
+| '?43: '?44 due to BoringNoLocation at All(src/main.rs:34:22: 34:30) (src/main.rs:34:22: 34:30 (#10)
+| '?44: '?40 due to BoringNoLocation at All(src/main.rs:34:22: 34:30) (src/main.rs:34:22: 34:30 (#10)
+| '?44: '?43 due to BoringNoLocation at All(src/main.rs:34:22: 34:30) (src/main.rs:34:22: 34:30 (#10)
+| '?45: '?46 due to BoringNoLocation at All(src/main.rs:34:36: 34:44) (src/main.rs:34:36: 34:44 (#10)
+| '?46: '?41 due to BoringNoLocation at All(src/main.rs:34:36: 34:44) (src/main.rs:34:36: 34:44 (#10)
+| '?46: '?45 due to BoringNoLocation at All(src/main.rs:34:36: 34:44) (src/main.rs:34:36: 34:44 (#10)
+| '?47: '?48 due to BoringNoLocation at All(/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61) (/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61 (#10)
+| '?48: '?42 due to BoringNoLocation at All(/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61) (/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61 (#10)
+| '?48: '?47 due to BoringNoLocation at All(/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61) (/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61 (#10)
+| '?51: '?30 due to Boring at Single(bb7[11]) (src/main.rs:34:22: 34:30 (#10)
+| '?52: '?32 due to Boring at Single(bb8[4]) (src/main.rs:34:36: 34:44 (#10)
+|
+| Borrows
+| bw0: issued at bb0[6] in '?2
+| bw1: issued at bb0[7] in '?3
+| bw2: issued at bb4[6] in '?4
+| bw3: issued at bb4[7] in '?5
+| bw4: issued at bb7[0] in '?6
+| bw5: issued at bb7[2] in '?7
+| bw6: issued at bb9[11] in '?17
+|
+| User Type Annotations
+| 0: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_binary<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:34:22: 34:30, inferred_ty: for<'a> fn(&'a u8) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_binary::<u8>}
+| 1: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_binary<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:34:36: 34:44, inferred_ty: for<'a> fn(&'a u8) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_binary::<u8>}
+| 2: user_ty: Canonical { value: TypeOf(Arguments<'_>::new<^c_BoundConst { var: 1, .. }, ^c_BoundConst { var: 2, .. }> at <impl core::fmt::<{impl#4}> for Arguments<'_>>), max_universe: U0, var_kinds: [Region(U0), Const(U0), Const(U0), Region(U0)] }, span: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61, inferred_ty: unsafe fn(&[u8; 32], &[core::fmt::rt::Argument<'_>; 2]) -> std::fmt::Arguments<'_> {std::fmt::Arguments::<'_>::new::<32, 2>}
+|
+fn main() -> () {
+    let mut _0: ();
+    let mut _1: [u8; 4];
+    let _2: ();
+    let mut _3: &mut [u8; 4];
+    let mut _4: &mut [u8; 4];
+    let mut _5: usize;
+    let mut _6: u32;
+    let mut _8: u8;
+    let _9: ();
+    let mut _10: &mut Bits;
+    let mut _11: &mut Bits;
+    let mut _12: u32;
+    let _13: ();
+    let _14: ();
+    let mut _15: std::fmt::Arguments<'_>;
+    let mut _17: &u8;
+    let _18: usize;
+    let mut _19: bool;
+    let mut _20: &u8;
+    let mut _22: core::fmt::rt::Argument<'_>;
+    let mut _23: &u8;
+    let mut _24: core::fmt::rt::Argument<'_>;
+    let mut _25: &u8;
+    let mut _26: &[u8; 32];
+    let _27: &[u8; 32];
+    let mut _28: &[core::fmt::rt::Argument<'_>; 2];
+    let _29: &[core::fmt::rt::Argument<'_>; 2];
+    scope 1 {
+        debug v => _1;
+        let mut _7: Bits;
+        scope 2 {
+            debug b => _7;
+            let _16: (&u8, &u8);
+            scope 3 {
+                debug args => _16;
+                let _21: [core::fmt::rt::Argument<'_>; 2];
+                scope 4 {
+                    debug args => _21;
+                }
+            }
+        }
+    }
+
+    bb0: {
+        StorageLive(_1);
+        _1 = [const 240_u8, const 12_u8, const 0_u8, const 0_u8];
+        FakeRead(ForLet(None), _1);
+        StorageLive(_2);
+        StorageLive(_3);
+        StorageLive(_4);
+        _4 = &mut _1;
+        _3 = &mut (*_4);
+        StorageLive(_5);
+        _5 = std::hint::black_box::<usize>(const 1_usize) -> [return: bb1, unwind: bb12];
+    }
+
+    bb1: {
+        StorageLive(_6);
+        _6 = std::hint::black_box::<u32>(const 3_u32) -> [return: bb2, unwind: bb12];
+    }
+
+    bb2: {
+        _2 = shl_assign_u8(move _3, move _5, move _6) -> [return: bb3, unwind: bb12];
+    }
+
+    bb3: {
+        StorageDead(_6);
+        StorageDead(_5);
+        StorageDead(_3);
+        StorageDead(_4);
+        StorageDead(_2);
+        StorageLive(_7);
+        StorageLive(_8);
+        _8 = std::hint::black_box::<u8>(const 12_u8) -> [return: bb4, unwind: bb12];
+    }
+
+    bb4: {
+        _7 = Bits(move _8);
+        StorageDead(_8);
+        FakeRead(ForLet(None), _7);
+        StorageLive(_9);
+        StorageLive(_10);
+        StorageLive(_11);
+        _11 = &mut _7;
+        _10 = &mut (*_11);
+        StorageLive(_12);
+        _12 = std::hint::black_box::<u32>(const 3_u32) -> [return: bb5, unwind: bb12];
+    }
+
+    bb5: {
+        _9 = shl_assign_bits(move _10, move _12) -> [return: bb6, unwind: bb12];
+    }
+
+    bb6: {
+        StorageDead(_12);
+        StorageDead(_10);
+        StorageDead(_11);
+        StorageDead(_9);
+        StorageLive(_13);
+        StorageLive(_14);
+        StorageLive(_15);
+        StorageLive(_16);
+        StorageLive(_17);
+        StorageLive(_18);
+        _18 = const 1_usize;
+        FakeRead(ForIndex, _1);
+        _19 = Lt(copy _18, const 4_usize);
+        assert(move _19, "index out of bounds: the length is {} but the index is {}", const 4_usize, copy _18) -> [success: bb7, unwind: bb12];
+    }
+
+    bb7: {
+        _17 = &_1[_18];
+        StorageLive(_20);
+        _20 = &(_7.0: u8);
+        _16 = (move _17, move _20);
+        StorageDead(_20);
+        StorageDead(_17);
+        FakeRead(ForLet(None), _16);
+        StorageLive(_21);
+        StorageLive(_22);
+        StorageLive(_23);
+        _23 = &(*(_16.0: &u8));
+        _22 = core::fmt::rt::Argument::<'_>::new_binary::<u8>(move _23) -> [return: bb8, unwind: bb12];
+    }
+
+    bb8: {
+        StorageDead(_23);
+        StorageLive(_24);
+        StorageLive(_25);
+        _25 = &(*(_16.1: &u8));
+        _24 = core::fmt::rt::Argument::<'_>::new_binary::<u8>(move _25) -> [return: bb9, unwind: bb12];
+    }
+
+    bb9: {
+        StorageDead(_25);
+        _21 = [move _22, move _24];
+        StorageDead(_24);
+        StorageDead(_22);
+        FakeRead(ForLet(None), _21);
+        StorageLive(_26);
+        StorageLive(_27);
+        _27 = const b"\x07v[1] = \xc3 \x00\x80i\n\x00\x06, b = \xc3 \x00\x80i\n\x00\x01\n\x00";
+        _26 = &(*_27);
+        StorageLive(_28);
+        StorageLive(_29);
+        _29 = &_21;
+        _28 = &(*_29);
+        _15 = Arguments::<'_>::new::<32, 2>(move _26, move _28) -> [return: bb10, unwind: bb12];
+    }
+
+    bb10: {
+        StorageDead(_29);
+        StorageDead(_28);
+        StorageDead(_27);
+        StorageDead(_26);
+        _14 = std::io::_print(move _15) -> [return: bb11, unwind: bb12];
+    }
+
+    bb11: {
+        StorageDead(_15);
+        StorageDead(_21);
+        StorageDead(_18);
+        StorageDead(_16);
+        StorageDead(_14);
+        _13 = const ();
+        StorageDead(_13);
+        _0 = const ();
+        StorageDead(_7);
+        StorageDead(_1);
+        return;
+    }
+
+    bb12 (cleanup): {
+        resume;
+    }
+}
+
+alloc2 (size: 32, align: 1) {
+    0x00 │ 07 76 5b 31 5d 20 3d 20 c3 20 00 80 69 0a 00 06 │ .v[1] = . ..i...
+    0x10 │ 2c 20 62 20 3d 20 c3 20 00 80 69 0a 00 01 0a 00 │ , b = . ..i.....
+}
+// MIR for `shl_assign_bits` 0 nll
+
+| Free Region Mapping
+| '?0 | Global | ['?0, '?2, '?1]
+| '?1 | Local | ['?2, '?1]
+| '?2 | Local | ['?2]
+|
+| Inferred Region Values
+| '?0 | U0 | {bb0[0..=5], bb1[0..=4], bb2[0], '?0, '?1, '?2}
+| '?1 | U0 | {bb0[0..=5], bb1[0..=4], bb2[0], '?1}
+| '?2 | U0 | {bb0[0..=5], bb1[0..=4], bb2[0], '?2}
+| '?3 | U0 | {bb0[2..=5]}
+| '?4 | U0 | {bb0[0..=5], bb1[0..=4], bb2[0], '?1}
+| '?5 | U0 | {bb0[3..=5]}
+| '?6 | U0 | {bb0[5]}
+|
+| Inference Constraints
+| '?0 live at {bb0[0..=5], bb1[0..=4], bb2[0]}
+| '?1 live at {bb0[0..=5], bb1[0..=4], bb2[0]}
+| '?2 live at {bb0[0..=5], bb1[0..=4], bb2[0]}
+| '?3 live at {bb0[2]}
+| '?5 live at {bb0[3..=5]}
+| '?6 live at {bb0[5]}
+| '?1: '?4 due to BoringNoLocation at All(src/main.rs:25:24: 25:25) (src/main.rs:25:24: 25:25 (#0)
+| '?3: '?5 due to Boring at Single(bb0[2]) (src/main.rs:26:5: 26:7 (#0)
+| '?4: '?1 due to BoringNoLocation at All(src/main.rs:25:24: 25:25) (src/main.rs:25:24: 25:25 (#0)
+| '?4: '?3 due to Boring at Single(bb0[2]) (src/main.rs:26:5: 26:7 (#0)
+| '?5: '?6 due to Boring at Single(bb0[5]) (src/main.rs:26:5: 26:13 (#0)
+|
+| Borrows
+| bw0: issued at bb0[2] in '?3
+|
+fn shl_assign_bits(_1: &mut Bits, _2: u32) -> () {
+    debug b => _1;
+    debug n => _2;
+    let mut _0: ();
+    let _3: ();
+    let mut _4: &mut Bits;
+    let mut _5: u32;
+
+    bb0: {
+        StorageLive(_3);
+        StorageLive(_4);
+        _4 = &mut (*_1);
+        StorageLive(_5);
+        _5 = copy _2;
+        _3 = <Bits as ShlAssign<u32>>::shl_assign(move _4, move _5) -> [return: bb1, unwind: bb2];
+    }
+
+    bb1: {
+        StorageDead(_5);
+        StorageDead(_4);
+        StorageDead(_3);
+        _0 = const ();
+        return;
+    }
+
+    bb2 (cleanup): {
+        resume;
+    }
+}
+// MIR for `shl_assign_u8` 0 nll
+
+| Free Region Mapping
+| '?0 | Global | ['?0, '?2, '?1]
+| '?1 | Local | ['?2, '?1]
+| '?2 | Local | ['?2]
+|
+| Inferred Region Values
+| '?0 | U0 | {bb0[0..=6], bb1[0..=1], bb2[0..=4], bb3[0], '?0, '?1, '?2}
+| '?1 | U0 | {bb0[0..=6], bb1[0..=1], bb2[0..=4], bb3[0], '?1}
+| '?2 | U0 | {bb0[0..=6], bb1[0..=1], bb2[0..=4], bb3[0], '?2}
+| '?3 | U0 | {bb0[0..=6], bb1[0..=1], bb2[0..=4], bb3[0], '?1}
+|
+| Inference Constraints
+| '?0 live at {bb0[0..=6], bb1[0..=1], bb2[0..=4], bb3[0]}
+| '?1 live at {bb0[0..=6], bb1[0..=1], bb2[0..=4], bb3[0]}
+| '?2 live at {bb0[0..=6], bb1[0..=1], bb2[0..=4], bb3[0]}
+| '?1: '?3 due to BoringNoLocation at All(src/main.rs:8:22: 8:23) (src/main.rs:8:22: 8:23 (#0)
+| '?3: '?1 due to BoringNoLocation at All(src/main.rs:8:22: 8:23) (src/main.rs:8:22: 8:23 (#0)
+|
+fn shl_assign_u8(_1: &mut [u8; 4], _2: usize, _3: u32) -> () {
+    debug v => _1;
+    debug i => _2;
+    debug n => _3;
+    let mut _0: ();
+    let mut _4: u32;
+    let _5: usize;
+    let mut _6: bool;
+    let mut _7: bool;
+
+    bb0: {
+        StorageLive(_4);
+        _4 = copy _3;
+        StorageLive(_5);
+        _5 = copy _2;
+        FakeRead(ForIndex, (*_1));
+        _6 = Lt(copy _5, const 4_usize);
+        assert(move _6, "index out of bounds: the length is {} but the index is {}", const 4_usize, copy _5) -> [success: bb1, unwind: bb3];
+    }
+
+    bb1: {
+        _7 = Lt(copy _4, const 8_u32);
+        assert(move _7, "attempt to shift left by `{}`, which would overflow", copy _4) -> [success: bb2, unwind: bb3];
+    }
+
+    bb2: {
+        (*_1)[_5] = Shl(copy (*_1)[_5], move _4);
+        StorageDead(_4);
+        StorageDead(_5);
+        _0 = const ();
+        return;
+    }
+
+    bb3 (cleanup): {
+        resume;
+    }
+}
+// MIR for `<impl at src/main.rs:17:1: 17:29>::shl_assign` 0 nll
+
+| Free Region Mapping
+| '?0 | Global | ['?0, '?2, '?1]
+| '?1 | Local | ['?2, '?1]
+| '?2 | Local | ['?2]
+|
+| Inferred Region Values
+| '?0 | U0 | {bb0[0..=3], bb1[0..=3], bb2[0], '?0, '?1, '?2}
+| '?1 | U0 | {bb0[0..=3], bb1[0..=3], bb2[0], '?1}
+| '?2 | U0 | {bb0[0..=3], bb1[0..=3], bb2[0], '?2}
+| '?3 | U0 | {bb0[0..=3], bb1[0..=3], bb2[0], '?1}
+|
+| Inference Constraints
+| '?0 live at {bb0[0..=3], bb1[0..=3], bb2[0]}
+| '?1 live at {bb0[0..=3], bb1[0..=3], bb2[0]}
+| '?2 live at {bb0[0..=3], bb1[0..=3], bb2[0]}
+| '?1: '?3 due to BoringNoLocation at All(src/main.rs:18:19: 18:28) (src/main.rs:18:19: 18:28 (#0)
+| '?3: '?1 due to BoringNoLocation at All(src/main.rs:18:19: 18:28) (src/main.rs:18:19: 18:28 (#0)
+|
+fn <impl at src/main.rs:17:1: 17:29>::shl_assign(_1: &mut Bits, _2: u32) -> () {
+    debug self => _1;
+    debug rhs => _2;
+    let mut _0: ();
+    let mut _3: u32;
+    let mut _4: bool;
+
+    bb0: {
+        StorageLive(_3);
+        _3 = copy _2;
+        _4 = Lt(copy _3, const 8_u32);
+        assert(move _4, "attempt to shift left by `{}`, which would overflow", copy _3) -> [success: bb1, unwind: bb2];
+    }
+
+    bb1: {
+        ((*_1).0: u8) = Shl(copy ((*_1).0: u8), move _3);
+        StorageDead(_3);
+        _0 = const ();
+        return;
+    }
+
+    bb2 (cleanup): {
+        resume;
+    }
+}
+// MIR for `<impl at src/main.rs:14:10: 14:15>::clone` 0 nll
+
+| Free Region Mapping
+| '?0 | Global | ['?0, '?2, '?1]
+| '?1 | Local | ['?2, '?1]
+| '?2 | Local | ['?2]
+|
+| Inferred Region Values
+| '?0 | U0 | {bb0[0..=1], '?0, '?1, '?2}
+| '?1 | U0 | {bb0[0..=1], '?1}
+| '?2 | U0 | {bb0[0..=1], '?2}
+| '?3 | U0 | {bb0[0..=1], '?1}
+|
+| Inference Constraints
+| '?0 live at {bb0[0..=1]}
+| '?1 live at {bb0[0..=1]}
+| '?2 live at {bb0[0..=1]}
+| '?1: '?3 due to BoringNoLocation at All(src/main.rs:14:10: 14:15) (src/main.rs:14:10: 14:15 (#4)
+| '?3: '?1 due to BoringNoLocation at All(src/main.rs:14:10: 14:15) (src/main.rs:14:10: 14:15 (#4)
+|
+| User Type Annotations
+| 0: user_ty: Canonical { value: Ty(std::clone::AssertParamIsClone<u8>), max_universe: U0, var_kinds: [] }, span: src/main.rs:15:17: 15:23, inferred_ty: std::clone::AssertParamIsClone<u8>
+|
+fn <impl at src/main.rs:14:10: 14:15>::clone(_1: &Bits) -> Bits {
+    debug self => _1;
+    let mut _0: Bits;
+    scope 1 {
+    }
+
+    bb0: {
+        _0 = copy (*_1);
+        return;
+    }
+}
+// MIR for `<impl at src/main.rs:14:23: 14:28>::fmt` 0 nll
+
+| Free Region Mapping
+| '?0 | Global | ['?0, '?4, '?1, '?2, '?3]
+| '?1 | Local | ['?4, '?1]
+| '?2 | Local | ['?4, '?2]
+| '?3 | Local | ['?4, '?2, '?3]
+| '?4 | Local | ['?4]
+|
+| Inferred Region Values
+| '?0 | U0 | {bb0[0..=15], bb1[0..=6], bb2[0], '?0, '?1, '?2, '?3, '?4}
+| '?1 | U0 | {bb0[0..=15], bb1[0..=6], bb2[0], '?1}
+| '?2 | U0 | {bb0[0..=15], bb1[0..=6], bb2[0], '?2}
+| '?3 | U0 | {bb0[0..=15], bb1[0..=6], bb2[0], '?3}
+| '?4 | U0 | {bb0[0..=15], bb1[0..=6], bb2[0], '?4}
+| '?5 | U0 | {bb0[1..=15]}
+| '?6 | U0 | {bb0[4..=15]}
+| '?7 | U0 | {bb0[5..=15]}
+| '?8 | U0 | {bb0[10..=15]}
+| '?9 | U0 | {bb0[11..=15]}
+| '?10 | U0 | {bb0[12..=15]}
+| '?11 | U0 | {bb0[13..=15]}
+| '?12 | U0 | {bb0[13..=15]}
+| '?13 | U0 | {bb0[0..=15], bb1[0..=6], bb2[0], '?3}
+| '?14 | U0 | {bb0[0..=15], bb1[0..=6], bb2[0], '?1}
+| '?15 | U0 | {bb0[0..=15], bb1[0..=6], bb2[0], '?2}
+| '?16 | U0 | {bb0[0..=15], bb1[0..=6], bb2[0], '?3}
+| '?17 | U0 | {bb0[2..=15]}
+| '?18 | U0 | {bb0[0..=15], bb1[0..=6], bb2[0], '?3}
+| '?19 | U0 | {bb0[6..=15]}
+| '?20 | U0 | {bb0[5..=15]}
+| '?21 | U0 | {bb0[14..=15]}
+| '?22 | U0 | {bb0[14..=15]}
+| '?23 | U0 | {bb0[13..=15]}
+| '?24 | U0 | {bb0[13..=15]}
+| '?25 | U0 | {bb0[12..=15]}
+| '?26 | U0 | {bb0[12..=15]}
+| '?27 | U0 | {bb0[11..=15]}
+| '?28 | U0 | {bb0[0..=15], bb1[0..=6], bb2[0], '?3}
+| '?29 | U0 | {bb0[0..=15], bb1[0..=6], bb2[0], '?3}
+| '?30 | U0 | {bb0[0..=15], bb1[0..=6], bb2[0], '?3}
+| '?31 | U0 | {bb0[15]}
+| '?32 | U0 | {bb0[15]}
+| '?33 | U0 | {bb0[15]}
+|
+| Inference Constraints
+| '?0 live at {bb0[0..=15], bb1[0..=6], bb2[0]}
+| '?1 live at {bb0[0..=15], bb1[0..=6], bb2[0]}
+| '?2 live at {bb0[0..=15], bb1[0..=6], bb2[0]}
+| '?3 live at {bb0[0..=15], bb1[0..=6], bb2[0]}
+| '?4 live at {bb0[0..=15], bb1[0..=6], bb2[0]}
+| '?5 live at {bb0[1]}
+| '?6 live at {bb0[4]}
+| '?7 live at {bb0[5]}
+| '?8 live at {bb0[10]}
+| '?9 live at {bb0[11]}
+| '?10 live at {bb0[12]}
+| '?11 live at {bb0[13]}
+| '?12 live at {bb0[13]}
+| '?13 live at {bb0[15]}
+| '?17 live at {bb0[2..=15]}
+| '?18 live at {bb0[2..=15]}
+| '?19 live at {bb0[6..=15]}
+| '?20 live at {bb0[5]}
+| '?21 live at {bb0[14..=15]}
+| '?22 live at {bb0[14..=15]}
+| '?23 live at {bb0[13]}
+| '?24 live at {bb0[13]}
+| '?25 live at {bb0[12]}
+| '?26 live at {bb0[12]}
+| '?27 live at {bb0[11]}
+| '?31 live at {bb0[15]}
+| '?32 live at {bb0[15]}
+| '?33 live at {bb0[15]}
+| '?1: '?14 due to BoringNoLocation at All(src/main.rs:14:23: 14:28) (src/main.rs:14:23: 14:28 (#6)
+| '?2: '?15 due to BoringNoLocation at All(src/main.rs:14:23: 14:28) (src/main.rs:14:23: 14:28 (#6)
+| '?3: '?16 due to BoringNoLocation at All(src/main.rs:14:23: 14:28) (src/main.rs:14:23: 14:28 (#6)
+| '?5: '?17 due to Boring at Single(bb0[1]) (src/main.rs:14:23: 14:28 (#6)
+| '?6: '?20 due to Boring at Single(bb0[4]) (src/main.rs:14:23: 14:28 (#6)
+| '?7: '?19 due to Boring at Single(bb0[5]) (src/main.rs:14:23: 14:28 (#6)
+| '?8: '?27 due to Boring at Single(bb0[10]) (src/main.rs:15:17: 15:23 (#6)
+| '?9: '?25 due to Boring at Single(bb0[11]) (src/main.rs:15:17: 15:23 (#6)
+| '?10: '?23 due to Boring at Single(bb0[12]) (src/main.rs:15:17: 15:23 (#6)
+| '?11: '?21 due to Boring at Single(bb0[13]) (src/main.rs:15:17: 15:23 (#6)
+| '?12: '?22 due to Boring at Single(bb0[13]) (src/main.rs:15:17: 15:23 (#6)
+| '?13: '?18 due to CallArgument(Some(FnDef(DefId(2:13995 ~ core[dae7]::fmt::{impl#12}::debug_tuple_field1_finish), Binder { value: ['{erased}], bound_vars: [] }))) at Single(bb0[15]) (src/main.rs:14:23: 14:28 (#6)
+| '?13: '?28 due to TypeAnnotation(GenericArg) at Single(bb0[15]) (src/main.rs:14:23: 14:28 (#6)
+| '?13: '?31 due to BoringNoLocation at Single(bb0[15]) (src/main.rs:14:23: 14:28 (#6)
+| '?14: '?1 due to BoringNoLocation at All(src/main.rs:14:23: 14:28) (src/main.rs:14:23: 14:28 (#6)
+| '?14: '?8 due to Boring at Single(bb0[10]) (src/main.rs:15:17: 15:23 (#6)
+| '?15: '?2 due to BoringNoLocation at All(src/main.rs:14:23: 14:28) (src/main.rs:14:23: 14:28 (#6)
+| '?15: '?5 due to Boring at Single(bb0[1]) (src/main.rs:14:23: 14:28 (#6)
+| '?16: '?3 due to BoringNoLocation at All(src/main.rs:14:23: 14:28) (src/main.rs:14:23: 14:28 (#6)
+| '?16: '?18 due to Boring at Single(bb0[1]) (src/main.rs:14:23: 14:28 (#6)
+| '?17: '?31 due to CallArgument(Some(FnDef(DefId(2:13995 ~ core[dae7]::fmt::{impl#12}::debug_tuple_field1_finish), Binder { value: ['{erased}], bound_vars: [] }))) at Single(bb0[15]) (src/main.rs:14:23: 14:28 (#6)
+| '?18: '?13 due to CallArgument(Some(FnDef(DefId(2:13995 ~ core[dae7]::fmt::{impl#12}::debug_tuple_field1_finish), Binder { value: ['{erased}], bound_vars: [] }))) at Single(bb0[15]) (src/main.rs:14:23: 14:28 (#6)
+| '?18: '?16 due to Boring at Single(bb0[1]) (src/main.rs:14:23: 14:28 (#6)
+| '?19: '?32 due to CallArgument(Some(FnDef(DefId(2:13995 ~ core[dae7]::fmt::{impl#12}::debug_tuple_field1_finish), Binder { value: ['{erased}], bound_vars: [] }))) at Single(bb0[15]) (src/main.rs:14:23: 14:28 (#6)
+| '?20: '?7 due to Boring at Single(bb0[5]) (src/main.rs:14:23: 14:28 (#6)
+| '?21: '?33 due to CallArgument(Some(FnDef(DefId(2:13995 ~ core[dae7]::fmt::{impl#12}::debug_tuple_field1_finish), Binder { value: ['{erased}], bound_vars: [] }))) at Single(bb0[15]) (src/main.rs:14:23: 14:28 (#6)
+| '?22: '?33 due to CallArgument(Some(FnDef(DefId(2:13995 ~ core[dae7]::fmt::{impl#12}::debug_tuple_field1_finish), Binder { value: ['{erased}], bound_vars: [] }))) at Single(bb0[15]) (src/main.rs:14:23: 14:28 (#6)
+| '?23: '?11 due to Cast { is_raw_ptr_dyn_type_cast: false, is_implicit_coercion: true, unsize_to: Some(&'{erased} dyn [Binder { value: Trait(std::fmt::Debug), bound_vars: [] }] + '{erased}) } at Single(bb0[13]) (src/main.rs:15:17: 15:23 (#6)
+| '?24: '?12 due to Cast { is_raw_ptr_dyn_type_cast: false, is_implicit_coercion: true, unsize_to: Some(&'{erased} dyn [Binder { value: Trait(std::fmt::Debug), bound_vars: [] }] + '{erased}) } at Single(bb0[13]) (src/main.rs:15:17: 15:23 (#6)
+| '?25: '?10 due to Boring at Single(bb0[12]) (src/main.rs:15:17: 15:23 (#6)
+| '?26: '?24 due to Boring at Single(bb0[12]) (src/main.rs:15:17: 15:23 (#6)
+| '?27: '?26 due to Boring at Single(bb0[11]) (src/main.rs:15:17: 15:23 (#6)
+| '?28: '?13 due to TypeAnnotation(GenericArg) at Single(bb0[15]) (src/main.rs:14:23: 14:28 (#6)
+| '?28: '?30 due to BoringNoLocation at All(src/main.rs:14:23: 14:28) (src/main.rs:14:23: 14:28 (#6)
+| '?29: '?30 due to BoringNoLocation at All(src/main.rs:14:23: 14:28) (src/main.rs:14:23: 14:28 (#6)
+| '?30: '?28 due to BoringNoLocation at All(src/main.rs:14:23: 14:28) (src/main.rs:14:23: 14:28 (#6)
+| '?30: '?29 due to BoringNoLocation at All(src/main.rs:14:23: 14:28) (src/main.rs:14:23: 14:28 (#6)
+|
+| Borrows
+| bw0: issued at bb0[1] in '?5
+| bw1: issued at bb0[11] in '?9
+|
+| User Type Annotations
+| 0: user_ty: Canonical { value: TypeOf(Formatter<'_>::debug_tuple_field1_finish at <impl core::fmt::<{impl#12}> for Formatter<'_>>), max_universe: U0, var_kinds: [Region(U0), Region(U0)] }, span: src/main.rs:14:23: 14:28, inferred_ty: for<'b, 'a, 'c> fn(&'b mut std::fmt::Formatter<'_>, &'a str, &'c (dyn std::fmt::Debug + 'c)) -> std::result::Result<(), std::fmt::Error> {std::fmt::Formatter::<'_>::debug_tuple_field1_finish}
+|
+fn <impl at src/main.rs:14:23: 14:28>::fmt(_1: &Bits, _2: &mut Formatter<'_>) -> Result<(), std::fmt::Error> {
+    debug self => _1;
+    debug f => _2;
+    let mut _0: std::result::Result<(), std::fmt::Error>;
+    let mut _3: &mut std::fmt::Formatter<'_>;
+    let mut _4: &str;
+    let _5: &str;
+    let mut _6: &dyn std::fmt::Debug;
+    let mut _7: &&u8;
+    let _8: &&u8;
+    let _9: &u8;
+
+    bb0: {
+        StorageLive(_3);
+        _3 = &mut (*_2);
+        StorageLive(_4);
+        StorageLive(_5);
+        _5 = const "Bits";
+        _4 = &(*_5);
+        StorageLive(_6);
+        StorageLive(_7);
+        StorageLive(_8);
+        StorageLive(_9);
+        _9 = &((*_1).0: u8);
+        _8 = &_9;
+        _7 = &(*_8);
+        _6 = move _7 as &dyn std::fmt::Debug (PointerCoercion(Unsize, Implicit));
+        StorageDead(_7);
+        _0 = Formatter::<'_>::debug_tuple_field1_finish(move _3, move _4, move _6) -> [return: bb1, unwind: bb2];
+    }
+
+    bb1: {
+        StorageDead(_9);
+        StorageDead(_8);
+        StorageDead(_6);
+        StorageDead(_5);
+        StorageDead(_4);
+        StorageDead(_3);
+        return;
+    }
+
+    bb2 (cleanup): {
+        resume;
+    }
+}
+
+alloc1 (size: 4, align: 1) {
+    42 69 74 73                                     │ Bits
+}

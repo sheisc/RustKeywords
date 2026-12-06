@@ -175,5 +175,5 @@ Release builds have no shift overflow check: the amount is simply masked (`and i
 
 ## Build
 
-    make        # ./main, main.hir, main.mir, main.O0.ll, main.O2.ll
+    make        # ./main, main.hir, main.renumber.mir, main.nll.mir, main.mir, main.O0.ll, main.O2.ll
     make run
