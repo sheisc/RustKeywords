@@ -183,5 +183,5 @@ _RNvXCs40pD7sqFkkI_4mainNtB2_1VNtNtNtCsiNekjdl96nZ_4core3ops5arith3Rem3rem.exit:
 
 ## Build
 
-    make        # ./main, main.hir, main.mir, main.O0.ll, main.O2.ll
+    make        # ./main, main.hir, main.renumber.mir, main.nll.mir, main.mir, main.O0.ll, main.O2.ll
     make run
