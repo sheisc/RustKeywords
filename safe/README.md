@@ -92,9 +92,12 @@ fn distance(a: f64, b: f64)
 
 ## In MIR
 
-MIR (Mid-level IR) is rustc's control-flow-graph form of each function after type checking and
-desugaring; the borrow checker runs on it. Safety checking already happened, so `safe` leaves no
-mark - the call to `fabs` is an ordinary `Call` terminator (from main.mir):
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks. It is built
+from THIR, and the borrow checker then runs on it; `main.mir` is the final MIR, printed after borrow
+checking and the later MIR passes, i.e. the version rustc turns into LLVM IR. (The MIR the borrow
+checker analyses is in `main.renumber.mir` and `main.nll.mir`.) Safety checking already happened
+earlier, on THIR, so `safe` leaves no mark - the call to `fabs` is an ordinary `Call` terminator
+(from main.mir):
 
 ```text
 fn distance(_1: f64, _2: f64) -> f64 {
