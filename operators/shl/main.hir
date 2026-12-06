@@ -1,0 +1,77 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `a << n` shifts `a` left by `n` bits. A shift amount >= the bit width is an
+// overflow: it panics in debug builds and is masked (`n & 31`) in release.
+// For other types it calls std::ops::Shl::shl.
+use std::hint::black_box;
+use std::ops::Shl;
+
+// Built-in on integers; the right operand may be any integer type.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn shl_u32(a: u32, n: u32)
+    ->
+        u32 {
+    a << n // bits shifted out are lost; zeros come in on the right
+}
+
+// A user type: `<<` becomes a call to `<Bits as Shl<u32>>::shl`.
+struct Bits(u8);
+#[attr = AutomaticallyDerived]
+#[attr = Doc(DocAttribute {aliases: [], inline: [], cfg: [], auto_cfg: [],
+auto_cfg_change: [], test_attrs: []})]
+unsafe impl ::core::clone::TrivialClone for Bits { }
+#[attr = AutomaticallyDerived]
+impl ::core::clone::Clone for Bits {
+    #[attr = Inline(Hint)]
+    fn clone(&self)
+        -> Self { let _: ::core::clone::AssertParamIsClone<u8>; *self }
+}
+#[attr = AutomaticallyDerived]
+impl ::core::marker::Copy for Bits { }
+#[attr = AutomaticallyDerived]
+impl ::core::fmt::Debug for Bits {
+    #[attr = Inline(Hint)]
+    fn fmt(&self, f: &'_ mut ::core::fmt::Formatter<'_>)
+        ->
+            ::core::fmt::Result {
+        ::core::fmt::Formatter::debug_tuple_field1_finish(f, "Bits", &&self.0)
+    }
+}
+
+impl Shl<u32> for Bits {
+    type
+    Output
+    =
+    Bits;
+    fn shl(self, n: u32)
+        ->
+            Bits {
+        Bits(self.0.wrapping_shl(n)) // explicit: mask n to 0..8, never panic
+    }
+}
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn shl_bits(a: Bits, n: u32) -> Bits { a << n }
+
+fn main() {
+    let r = shl_u32(black_box(1), black_box(4));
+    let m =
+        shl_u32(black_box(1), black_box(33)); // release: 1 << (33 & 31) = 2
+    let b = shl_bits(black_box(Bits(1)), black_box(3));
+    {
+        ::std::io::_print({
+                super let args = (&r, &m, &b);
+                super let args =
+                    [format_argument::new_display(args.0),
+                            format_argument::new_display(args.1),
+                            format_argument::new_debug(args.2)];
+                unsafe {
+                    format_arguments::new(b"\t1 << 4 = \xc0\x0c, 1 << 33 = \xc0\x0c (release), \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
