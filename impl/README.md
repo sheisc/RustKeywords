@@ -39,6 +39,30 @@ fn main() {
 | `#[unsafe(no_mangle)]` on a method | Works on inherent methods: the symbol is just `bump`. See [../README.md#common-boilerplate](../README.md#common-boilerplate). |
 | `#[inline(never)]`, `black_box`, `println!` | Shared boilerplate, see [../README.md#common-boilerplate](../README.md#common-boilerplate). |
 
+## In HIR
+
+HIR (High-level IR, `main.hir`) is the program after name resolution and desugaring. Type checking
+runs on HIR, but its results are kept in side tables, so HIR still looks untyped. The `impl` block and the method call
+look the same as in the source:
+
+```
+impl Counter {
+    // A method: `c.bump(k)` is sugar for `Counter::bump(&mut c, k)`.
+    #[attr = NoMangle]
+    #[attr = Inline(Never)]
+    fn bump(&mut self, k: u32) { self.n += k; }
+}
+
+fn main() {
+    let mut c = Counter { n: black_box(1) };
+    c.bump(black_box(41));
+```
+
+HIR keeps the `impl` as an item that holds the method. `c.bump(...)` is still a method call: method
+lookup and auto-referencing (`&mut c`) are done by the type checker. Its result goes into side tables,
+not into HIR, so you do not see `Counter::bump(&mut c, ...)` here. That explicit form appears in MIR
+(next section), where the method is a plain function with the receiver as argument `_1`.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow graph of each function after type checking and
