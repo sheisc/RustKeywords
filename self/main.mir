@@ -1,0 +1,104 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn <impl at src/main.rs:10:1: 10:13>::deposit(_1: &mut Account, _2: u64) -> () {
+    debug self => _1;
+    debug amount => _2;
+    let mut _0: ();
+    let mut _3: (u64, bool);
+
+    bb0: {
+        _3 = AddWithOverflow(copy ((*_1).0: u64), copy _2);
+        assert(!move (_3.1: bool), "attempt to compute `{} + {}`, which would overflow", copy ((*_1).0: u64), copy _2) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        ((*_1).0: u64) = move (_3.0: u64);
+        return;
+    }
+}
+
+fn <impl at src/main.rs:10:1: 10:13>::close(_1: Account) -> u64 {
+    debug self => _1;
+    let mut _0: u64;
+
+    bb0: {
+        _0 = copy (_1.0: u64);
+        return;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let mut _1: Account;
+    let mut _2: u64;
+    let _3: ();
+    let mut _4: &mut Account;
+    let mut _5: u64;
+    let _6: ();
+    let mut _7: std::fmt::Arguments<'_>;
+    let mut _9: &u64;
+    let _10: u64;
+    let mut _11: Account;
+    let mut _13: core::fmt::rt::Argument<'_>;
+    let mut _14: &[u8; 17];
+    let _15: &[core::fmt::rt::Argument<'_>; 1];
+    let mut _16: &u64;
+    scope 1 {
+        debug a => _1;
+        let _8: (&u64,);
+        scope 2 {
+            debug args => _8;
+            let _12: [core::fmt::rt::Argument<'_>; 1];
+            scope 3 {
+                debug args => _12;
+            }
+        }
+    }
+
+    bb0: {
+        _2 = std::hint::black_box::<u64>(const 10_u64) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _1 = Account { balance: move _2 };
+        _4 = &mut _1;
+        _5 = std::hint::black_box::<u64>(const 5_u64) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _3 = Account::deposit(move _4, move _5) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _11 = move _1;
+        _10 = Account::close(move _11) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _9 = &_10;
+        _8 = (move _9,);
+        _16 = no_retag copy (_8.0: &u64);
+        _13 = core::fmt::rt::Argument::<'_>::new_display::<u64>(copy _16) -> [return: bb5, unwind continue];
+    }
+
+    bb5: {
+        _12 = [move _13];
+        _14 = const b"\x0cclosed with \xc0\x01\n\x00";
+        _15 = &_12;
+        _7 = Arguments::<'_>::new::<17, 1>(move _14, copy _15) -> [return: bb6, unwind continue];
+    }
+
+    bb6: {
+        _6 = std::io::_print(move _7) -> [return: bb7, unwind continue];
+    }
+
+    bb7: {
+        return;
+    }
+}
+
+alloc1 (size: 17, align: 1) {
+    0x00 │ 0c 63 6c 6f 73 65 64 20 77 69 74 68 20 c0 01 0a │ .closed with ...
+    0x10 │ 00                                              │ .
+}

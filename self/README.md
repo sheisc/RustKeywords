@@ -2,26 +2,116 @@
 
 `self` (lowercase) has two roles:
 
-1. **Method receiver**: the first parameter of a method. `&self` is `self: &Self` (shared
-   borrow), `&mut self` is `self: &mut Self` (exclusive borrow), `self` is `self: Self` (takes
-   ownership - the caller's value is moved). Other forms like `self: Box<Self>` are allowed.
-   A function with a receiver can be called with method syntax `x.m()`.
+1. **Method receiver**: the first parameter of a method. `&self` is `self: &Self` (shared borrow),
+   `&mut self` is `self: &mut Self` (exclusive borrow), `self` is `self: Self` (takes ownership: the
+   caller's value is moved). Other forms like `self: Box<Self>` are allowed. Unlike C++ `this`, it is
+   explicit, and its kind is part of the method's contract.
 2. **Path segment**: the current module (`self::helper()`, `use std::io::{self, Read}`).
 
-## Example
+## Syntax and semantics of the example
 
-`Account { balance: u64 }` with `deposit(&mut self, amount)` which mutates through the borrow,
-and `close(self) -> u64` which consumes the account. After `a.close()` in `main`, `a` is moved
-and can no longer be used (a compile-time check).
+```rust
+struct Account {
+    balance: u64,
+}
+
+impl Account {
+    #[unsafe(no_mangle)]
+    #[inline(never)]
+    fn deposit(&mut self, amount: u64) {   // self: &mut Account
+        self.balance += amount;            // write through the borrow
+    }
+
+    #[unsafe(no_mangle)]
+    #[inline(never)]
+    fn close(self) -> u64 {                // self: Account, by value
+        self.balance                       // tail expression; Account dropped at end
+    }
+}
+
+fn main() {
+    let mut a = Account { balance: black_box(10) };
+    a.deposit(black_box(5));               // auto-borrow: Account::deposit(&mut a, 5)
+    println!("closed with {}", a.close()); // moves a into close
+}
+```
+
+| Syntax | Meaning |
+|---|---|
+| `&mut self` | Exclusive borrow: the method may modify the account; the caller keeps ownership. |
+| `self.balance += amount;` | Auto-deref field update; `u64` = `uint64_t`; overflow-checked in debug builds. |
+| `self` (by value) | The method takes ownership. After `a.close()`, using `a` is a compile error ("use of moved value"). |
+| `let mut a` | Needed because `deposit` takes `&mut a`; `close` consuming `a` does not need `mut`. |
+| `a.deposit(..)` / `a.close()` | Method syntax: the compiler inserts `&mut a` or moves `a`, matching the receiver. |
+| `#[unsafe(no_mangle)]` on methods | Symbols are just `deposit` / `close`. See [../README.md#common-boilerplate](../README.md#common-boilerplate). |
+| `#[inline(never)]`, `black_box`, `println!` | Shared boilerplate, see [../README.md#common-boilerplate](../README.md#common-boilerplate). |
+
+## In MIR
+
+MIR (Mid-level IR) is rustc's control-flow graph of each function after type checking and
+desugaring; borrow checking runs on it, so the move of `a` has already been checked here. `self` is
+just local `_1`, and its type shows the receiver kind:
+
+```
+fn <impl at src/main.rs:10:1: 10:13>::deposit(_1: &mut Account, _2: u64) -> () {
+    debug self => _1;
+    debug amount => _2;
+    let mut _0: ();
+    let mut _3: (u64, bool);
+
+    bb0: {
+        _3 = AddWithOverflow(copy ((*_1).0: u64), copy _2);
+        assert(!move (_3.1: bool), "attempt to compute `{} + {}`, which would overflow", copy ((*_1).0: u64), copy _2) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        ((*_1).0: u64) = move (_3.0: u64);
+        return;
+    }
+}
+
+fn <impl at src/main.rs:10:1: 10:13>::close(_1: Account) -> u64 {
+    debug self => _1;
+    let mut _0: u64;
+
+    bb0: {
+        _0 = copy (_1.0: u64);
+        return;
+    }
+}
+```
+
+`deposit` accesses `(*_1).0` (through a pointer); `close` accesses `_1.0` (the value itself). No
+`drop(_1)` appears in `close` because `Account` has no destructor. In `main`, method syntax becomes an
+explicit `&mut` for one call and a `move` for the other:
+
+```
+    bb1: {
+        _1 = Account { balance: move _2 };
+        _4 = &mut _1;
+        _5 = std::hint::black_box::<u64>(const 5_u64) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _3 = Account::deposit(move _4, move _5) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _11 = move _1;
+        _10 = Account::close(move _11) -> [return: bb4, unwind continue];
+    }
+```
+
+After `_11 = move _1`, the borrow checker treats `_1` (`a`) as uninitialized; any later use would be
+rejected.
 
 ## In LLVM IR
 
-`self` is just the first parameter, named `%self`. Its *kind* decides the IR type:
-
-`&mut self` -> a pointer; the field is loaded and stored through it. O2:
+`self` is the first parameter, named `%self`; its kind decides the IR type. `&mut self` is a pointer;
+the MIR place `(*_1).0` is a `load`/`store` through it. O2:
 
 ```llvm
-define dso_local void @deposit(ptr noalias nofree noundef align 8 captures(none) dereferenceable(8) %self, i64 noundef %amount) ... {
+define dso_local void @deposit(ptr noalias nofree noundef align 8 captures(none) dereferenceable(8) %self, i64 noundef %amount) unnamed_addr #4 !guid !19 {
 start:
   %0 = load i64, ptr %self, align 8, !noundef !12
   %1 = add i64 %0, %amount
@@ -30,9 +120,10 @@ start:
 }
 ```
 
-(`noalias` = exclusive borrow. O0 additionally has an `icmp ult` overflow check + panic branch.)
+(`noalias` = exclusive borrow. O0 additionally has the MIR `assert` as `icmp ult` + `br` to a panic.)
 
-`self` by value -> the struct itself is passed; this 8-byte struct travels as a plain `i64`:
+`self` by value passes the struct itself; this 8-byte struct travels as a plain `i64`, so `_1.0` is just
+the argument:
 
 ```llvm
 define dso_local noundef i64 @close(i64 noundef returned %self) unnamed_addr #3 !guid !18 {
@@ -41,14 +132,11 @@ start:
 }
 ```
 
-The *move* semantics (`a` unusable after `close`) leave no trace in the IR: ownership is
-enforced by the borrow checker, and `Account` has no `Drop`, so nothing runs when it is consumed.
-The call site in `main.O2.ll` passes the local's address for `&mut self`:
-`call void @deposit(ptr noalias ... %a, i64 noundef %1)`.
+The move leaves no trace in the IR: ownership is a compile-time property. `main.O0.ll` shows both call
+styles: `call void @deposit(ptr align 8 %a, i64 %_5)` (address) and `%0 = call i64 @close(i64 %_11)`
+(value).
 
 ## Build
 
-```sh
-make        # builds ./main, main.O0.ll (unoptimized), main.O2.ll (optimized)
-make run
-```
+    make        # ./main, main.mir, main.O0.ll, main.O2.ll
+    make run
