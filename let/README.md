@@ -72,8 +72,10 @@ numbered local `_N` with a `debug name => _N` line, and the two `aa`s get separa
 
 ## In MIR
 
-MIR (Mid-level IR) is rustc's control-flow-graph form of a function, made of numbered
-locals and basic blocks; borrow checking runs on it, so this is already-checked code.
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks. It is built
+from THIR, and the borrow checker then runs on it; `main.mir` is the final MIR, printed after borrow
+checking and the later MIR passes, i.e. the version rustc turns into LLVM IR. (The MIR the borrow
+checker analyses is in `main.renumber.mir` and `main.nll.mir`.)
 Every `let` becomes a local `_N`; `_0` is the return place, `_1`/`_2` the arguments,
 and `debug name => _N` records which source name maps to which local, per `scope`:
 
