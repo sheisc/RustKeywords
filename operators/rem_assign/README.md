@@ -3,7 +3,10 @@
 `place %= value` replaces `place` with `place % value` in place; the place expression is
 evaluated only once. On integers the result is the remainder with the sign of the dividend: `-17 % 5 == -2` (not a modulo; use `rem_euclid` for that). Integer `%` and `%=` panic
 in **every** build (debug and release) when the divisor is zero, and for signed types also
-for `MIN % -1` (the result `-MIN` does not fit); there is no wrapping mode for these
+for `MIN % -1` (the mathematical remainder is 0, but computing it needs `MIN / -1`, which
+overflows, and the hardware instruction traps; LLVM's `srem` is undefined behaviour for it, so
+Rust checks and panics with "attempt to compute the remainder of `{} % {}`, which would overflow");
+there is no wrapping mode for these
 checks. Floats follow IEEE 754 and never panic. Like `=`, `%=` has type `()`, the
 lowest binary precedence in the Reference's precedence table (shared with `=` and the
 other compound assignments), and is right-associative. It is overloadable through
