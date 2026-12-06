@@ -1,0 +1,36 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `else` gives the alternative branch of an `if`. `else if` chains tests:
+// the first true condition wins, the final `else` catches everything else.
+use std::hint::black_box;
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn classify(n: i32)
+    ->
+        u32 {
+    if n < 0 {
+        0 // negative
+    } else if n == 0 {
+        1 // zero
+    } else {
+        2 // positive
+    }
+}
+
+fn main() {
+    let r =
+        (classify(black_box(-5)), classify(black_box(0)),
+            classify(black_box(9)));
+    {
+        ::std::io::_print({
+                super let args = (&r,);
+                super let args = [format_argument::new_debug(args.0)];
+                unsafe {
+                    format_arguments::new(b"\x15classify(-5, 0, 9) = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
