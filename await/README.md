@@ -101,8 +101,11 @@ below, each `yield` becomes a state of the generated state machine.
 
 ## In MIR
 
-MIR (Mid-level IR) is rustc's control-flow-graph form of each function after type checking and
-desugaring; borrow checking runs on it, and the coroutine (async) transform is a MIR pass. The
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks. It is built
+from THIR, and the borrow checker then runs on it; `main.mir` is the final MIR, printed after borrow
+checking and the later MIR passes, i.e. the version rustc turns into LLVM IR. (The MIR the borrow
+checker analyses is in `main.renumber.mir` and `main.nll.mir`.) The coroutine (async) transform is one of the later
+MIR passes. The
 poll function `add_two::{closure#0}` starts with the computed layout: each `.await` added a
 `Suspend` variant listing the fields saved in it (`_s0` = `b`, `_s1` = `x`, `_s2`/`_s3` = the
 awaited `YieldOnce`s, a.k.a. `__awaitee`):
