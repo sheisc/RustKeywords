@@ -45,6 +45,35 @@ Common boilerplate (see [../README.md](../README.md#common-boilerplate)):
 - `std::hint::black_box(x)` - hides the codes from the optimizer.
 - `println!` - type-checked formatting macro.
 
+## In HIR
+
+HIR (High-level IR) is the program after name resolution and desugaring; type checking runs on it,
+but the inferred types live in side tables, so HIR still looks like untyped Rust. From `main.hir`:
+
+```
+fn http_class(code: u16)
+    ->
+        u32 {
+    match code {
+        200 => 1,
+         // single value
+            301 | 302 => 2,
+         // alternatives
+            404 => 3,
+        500...599 => 4,
+         // inclusive range
+            _ => 0,
+    } // wildcard: everything else
+}
+```
+
+`match` is a primitive in HIR (other constructs such as `for`, `while` and `if let` are desugared *into*
+`match`/`if`), so it stays a list of arms in source order. The pretty-printer is a bit rough here: the
+trailing comments end up on separate, oddly indented lines, and the source range pattern `500..=599`
+is printed as `500...599` (the old inclusive-range syntax; it means the same thing). Exhaustiveness is
+not checked on HIR but on THIR. In MIR below, the arms are compiled into a decision tree of
+`switchInt`s and range comparisons.
+
 ## In MIR
 
 MIR is rustc's control-flow-graph IR; borrowck runs on it, so this is after borrow checking. The match
