@@ -1,0 +1,119 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn classify(_1: i32) -> u32 {
+    debug n => _1;
+    let mut _0: u32;
+    let mut _2: bool;
+    let mut _3: bool;
+
+    bb0: {
+        _2 = Lt(copy _1, const 0_i32);
+        switchInt(move _2) -> [0: bb2, otherwise: bb1];
+    }
+
+    bb1: {
+        _0 = const 0_u32;
+        goto -> bb5;
+    }
+
+    bb2: {
+        _3 = Eq(copy _1, const 0_i32);
+        switchInt(move _3) -> [0: bb4, otherwise: bb3];
+    }
+
+    bb3: {
+        _0 = const 1_u32;
+        goto -> bb5;
+    }
+
+    bb4: {
+        _0 = const 2_u32;
+        goto -> bb5;
+    }
+
+    bb5: {
+        return;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let _1: (u32, u32, u32);
+    let mut _2: u32;
+    let mut _3: i32;
+    let mut _4: u32;
+    let mut _5: i32;
+    let mut _6: u32;
+    let mut _7: i32;
+    let _8: ();
+    let mut _9: std::fmt::Arguments<'_>;
+    let mut _11: &(u32, u32, u32);
+    let mut _13: core::fmt::rt::Argument<'_>;
+    let mut _14: &[u8; 26];
+    let _15: &[core::fmt::rt::Argument<'_>; 1];
+    let mut _16: &(u32, u32, u32);
+    scope 1 {
+        debug r => _1;
+        let _10: (&(u32, u32, u32),);
+        scope 2 {
+            debug args => _10;
+            let _12: [core::fmt::rt::Argument<'_>; 1];
+            scope 3 {
+                debug args => _12;
+            }
+        }
+    }
+
+    bb0: {
+        _3 = std::hint::black_box::<i32>(const -5_i32) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _2 = classify(move _3) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _5 = std::hint::black_box::<i32>(const 0_i32) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _4 = classify(move _5) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _7 = std::hint::black_box::<i32>(const 9_i32) -> [return: bb5, unwind continue];
+    }
+
+    bb5: {
+        _6 = classify(move _7) -> [return: bb6, unwind continue];
+    }
+
+    bb6: {
+        _1 = (move _2, move _4, move _6);
+        _11 = &_1;
+        _10 = (move _11,);
+        _16 = no_retag copy (_10.0: &(u32, u32, u32));
+        _13 = core::fmt::rt::Argument::<'_>::new_debug::<(u32, u32, u32)>(copy _16) -> [return: bb7, unwind continue];
+    }
+
+    bb7: {
+        _12 = [move _13];
+        _14 = const b"\x15classify(-5, 0, 9) = \xc0\x01\n\x00";
+        _15 = &_12;
+        _9 = Arguments::<'_>::new::<26, 1>(move _14, copy _15) -> [return: bb8, unwind continue];
+    }
+
+    bb8: {
+        _8 = std::io::_print(move _9) -> [return: bb9, unwind continue];
+    }
+
+    bb9: {
+        return;
+    }
+}
+
+alloc1 (size: 26, align: 1) {
+    0x00 │ 15 63 6c 61 73 73 69 66 79 28 2d 35 2c 20 30 2c │ .classify(-5, 0,
+    0x10 │ 20 39 29 20 3d 20 c0 01 0a 00                   │  9) = ....
+}
