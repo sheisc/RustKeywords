@@ -1,26 +1,85 @@
 # `type`
 
-`type Name = Existing;` declares a type **alias**: another name for the same type, not a new
-type (for a distinct type use a newtype struct, `struct Meters(u32);`). Aliases may be generic
-(`type Result<T> = std::result::Result<T, MyError>;`). Inside traits, `type Item;` declares an
-associated type, which implementors define with `type Item = ...;`.
+`type Name = Existing;` declares a type **alias**: another name for the same type, like C `typedef`
+or C++ `using Name = Existing;`. It is not a new type (for a distinct type use a newtype struct,
+`struct Meters(u32);`). Aliases may be generic (`type Result<T> = std::result::Result<T, MyError>;`).
+Inside traits, `type Item;` declares an associated type, which each `impl` defines with
+`type Item = ...;`.
 
-## Example
+## Syntax and semantics of the example
 
-`type Meters = u32;` and `fn double(m: Meters) -> Meters`. `main` passes a plain `u32` to it,
-which compiles because `Meters` *is* `u32`.
+```rust
+use std::hint::black_box;
+
+type Meters = u32;                  // alias item: Meters == u32
+
+#[unsafe(no_mangle)]
+#[inline(never)]
+fn double(m: Meters) -> Meters {    // exactly fn double(m: u32) -> u32
+    m * 2                           // tail expression; `2` is inferred as u32
+}
+
+fn main() {
+    let plain: u32 = black_box(21); // explicit type annotation `: u32`
+    let d = double(plain);          // u32 accepted where Meters is expected
+    println!("double(21) = {d}");   // inline format argument
+}
+```
+
+| Syntax | Meaning |
+|---|---|
+| `type Meters = u32;` | Item declaring the alias; usable anywhere a type is expected. |
+| `let plain: u32 = ...;` | Binding with an explicit type annotation (otherwise inferred). |
+| `m * 2` | Integer literals take their type from context, so `2` is `u32`. Overflow panics in debug builds, wraps in release. |
+| `double(plain)` | Compiles because `Meters` and `u32` are the same type; a newtype would be rejected. |
+| `#[unsafe(no_mangle)]`, `#[inline(never)]`, `black_box`, `println!` | Shared boilerplate, see [../README.md#common-boilerplate](../README.md#common-boilerplate). |
+
+## In MIR
+
+MIR (Mid-level IR) is rustc's control-flow graph of each function after type checking and
+desugaring; borrow checking runs on it, so this code is already borrow-checked. Aliases are expanded
+during type checking, so MIR already says `u32`; `Meters` does not occur in `main.mir`:
+
+```
+fn double(_1: u32) -> u32 {
+    debug m => _1;
+    let mut _0: u32;
+    let mut _2: (u32, bool);
+
+    bb0: {
+        _2 = MulWithOverflow(copy _1, const 2_u32);
+        assert(!move (_2.1: bool), "attempt to compute `{} * {}`, which would overflow", copy _1, const 2_u32) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        _0 = move (_2.0: u32);
+        return;
+    }
+}
+```
+
+`_0` is the return place, `_1` the argument `m`, `_2` the `(value, overflowed)` temporary. The literal
+is `const 2_u32` (its inferred type is spelled out). The checked multiply is the `assert` terminator.
+In `main`, the call passes the plain `u32` local without any conversion:
+
+```
+    bb1: {
+        _2 = double(copy _1) -> [return: bb2, unwind continue];
+    }
+```
 
 ## In LLVM IR
 
-Nothing. Aliases are resolved during type checking; the name `Meters` does not occur anywhere
-in either `.ll` file (`grep -c Meters *.ll` gives 0). The function is exactly what you'd get
-writing `u32`:
+Nothing of the alias remains (`grep -c Meters *.ll` gives 0). The MIR `assert` becomes an overflow
+intrinsic and a `br` to a panic call at O0:
 
 ```llvm
 define dso_local i32 @double(i32 %m) unnamed_addr #2 !guid !21 {
 start:
   %0 = call { i32, i1 } @llvm.umul.with.overflow.i32(i32 %m, i32 2)
-  ...
+  %_2.0 = extractvalue { i32, i1 } %0, 0
+  %_2.1 = extractvalue { i32, i1 } %0, 1
+  br i1 %_2.1, label %panic, label %bb1
 ```
 
 O2 (no overflow checks; multiply by 2 becomes a shift):
@@ -37,7 +96,5 @@ start:
 
 ## Build
 
-```sh
-make        # builds ./main, main.O0.ll (unoptimized), main.O2.ll (optimized)
-make run
-```
+    make        # ./main, main.mir, main.O0.ll, main.O2.ll
+    make run

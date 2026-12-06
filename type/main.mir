@@ -1,0 +1,80 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn double(_1: u32) -> u32 {
+    debug m => _1;
+    let mut _0: u32;
+    let mut _2: (u32, bool);
+
+    bb0: {
+        _2 = MulWithOverflow(copy _1, const 2_u32);
+        assert(!move (_2.1: bool), "attempt to compute `{} * {}`, which would overflow", copy _1, const 2_u32) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        _0 = move (_2.0: u32);
+        return;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let _1: u32;
+    let _3: ();
+    let mut _4: std::fmt::Arguments<'_>;
+    let mut _6: &u32;
+    let mut _8: core::fmt::rt::Argument<'_>;
+    let mut _9: &[u8; 18];
+    let _10: &[core::fmt::rt::Argument<'_>; 1];
+    let mut _11: &u32;
+    scope 1 {
+        debug plain => _1;
+        let _2: u32;
+        scope 2 {
+            debug d => _2;
+            let _5: (&u32,);
+            scope 3 {
+                debug args => _5;
+                let _7: [core::fmt::rt::Argument<'_>; 1];
+                scope 4 {
+                    debug args => _7;
+                }
+            }
+        }
+    }
+
+    bb0: {
+        _1 = std::hint::black_box::<u32>(const 21_u32) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _2 = double(copy _1) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _6 = &_2;
+        _5 = (move _6,);
+        _11 = no_retag copy (_5.0: &u32);
+        _8 = core::fmt::rt::Argument::<'_>::new_display::<u32>(copy _11) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _7 = [move _8];
+        _9 = const b"\rdouble(21) = \xc0\x01\n\x00";
+        _10 = &_7;
+        _4 = Arguments::<'_>::new::<18, 1>(move _9, copy _10) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _3 = std::io::_print(move _4) -> [return: bb5, unwind continue];
+    }
+
+    bb5: {
+        return;
+    }
+}
+
+alloc1 (size: 18, align: 1) {
+    0x00 │ 0d 64 6f 75 62 6c 65 28 32 31 29 20 3d 20 c0 01 │ .double(21) = ..
+    0x10 │ 0a 00                                           │ ..
+}
