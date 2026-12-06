@@ -1,0 +1,166 @@
+// MIR for `is_adult` 0 renumber
+
+fn is_adult(_1: u32) -> bool {
+    debug age => _1;
+    let mut _0: bool;
+    let _2: ();
+    let mut _3: bool;
+    let mut _4: u32;
+    let mut _5: !;
+
+    bb0: {
+        StorageLive(_2);
+        StorageLive(_3);
+        StorageLive(_4);
+        _4 = copy _1;
+        _3 = Ge(move _4, const 18_u32);
+        switchInt(move _3) -> [0: bb2, otherwise: bb1];
+    }
+
+    bb1: {
+        StorageDead(_4);
+        _0 = const true;
+        StorageDead(_3);
+        StorageDead(_2);
+        goto -> bb3;
+    }
+
+    bb2: {
+        StorageDead(_4);
+        _2 = const ();
+        StorageDead(_3);
+        StorageDead(_2);
+        _0 = const false;
+        goto -> bb3;
+    }
+
+    bb3: {
+        return;
+    }
+}
+// MIR for `main` 0 renumber
+
+| User Type Annotations
+| 0: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:15:30: 15:33, inferred_ty: for<'a> fn(&'a bool) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<bool>}
+| 1: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:15:48: 15:50, inferred_ty: for<'a> fn(&'a u8) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<u8>}
+| 2: user_ty: Canonical { value: TypeOf(Arguments<'_>::new<^c_BoundConst { var: 1, .. }, ^c_BoundConst { var: 2, .. }> at <impl core::fmt::<{impl#4}> for Arguments<'_>>), max_universe: U0, var_kinds: [Region(U0), Const(U0), Const(U0), Region(U0)] }, span: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61, inferred_ty: unsafe fn(&[u8; 37], &[core::fmt::rt::Argument<'_>; 2]) -> std::fmt::Arguments<'_> {std::fmt::Arguments::<'_>::new::<37, 2>}
+|
+fn main() -> () {
+    let mut _0: ();
+    let _1: bool;
+    let mut _2: u32;
+    let _3: ();
+    let _4: ();
+    let mut _5: std::fmt::Arguments<'_>;
+    let mut _7: &u8;
+    let _8: u8;
+    let mut _9: &bool;
+    let mut _11: core::fmt::rt::Argument<'_>;
+    let mut _12: &bool;
+    let mut _13: core::fmt::rt::Argument<'_>;
+    let mut _14: &u8;
+    let mut _15: &[u8; 37];
+    let _16: &[u8; 37];
+    let mut _17: &[core::fmt::rt::Argument<'_>; 2];
+    let _18: &[core::fmt::rt::Argument<'_>; 2];
+    scope 1 {
+        debug a => _1;
+        let _6: (&u8, &bool);
+        let mut _19: &u8;
+        scope 2 {
+            debug args => _6;
+            let _10: [core::fmt::rt::Argument<'_>; 2];
+            scope 3 {
+                debug args => _10;
+            }
+        }
+    }
+
+    bb0: {
+        StorageLive(_1);
+        StorageLive(_2);
+        _2 = std::hint::black_box::<u32>(const 20_u32) -> [return: bb1, unwind: bb7];
+    }
+
+    bb1: {
+        _1 = is_adult(move _2) -> [return: bb2, unwind: bb7];
+    }
+
+    bb2: {
+        StorageDead(_2);
+        FakeRead(ForLet(None), _1);
+        StorageLive(_3);
+        StorageLive(_4);
+        StorageLive(_5);
+        StorageLive(_6);
+        StorageLive(_7);
+        _19 = const main::promoted[0];
+        _7 = &(*_19);
+        StorageLive(_9);
+        _9 = &_1;
+        _6 = (move _7, move _9);
+        StorageDead(_9);
+        StorageDead(_7);
+        FakeRead(ForLet(None), _6);
+        StorageLive(_10);
+        StorageLive(_11);
+        StorageLive(_12);
+        _12 = &(*(_6.1: &bool));
+        _11 = core::fmt::rt::Argument::<'_>::new_display::<bool>(move _12) -> [return: bb3, unwind: bb7];
+    }
+
+    bb3: {
+        StorageDead(_12);
+        StorageLive(_13);
+        StorageLive(_14);
+        _14 = &(*(_6.0: &u8));
+        _13 = core::fmt::rt::Argument::<'_>::new_display::<u8>(move _14) -> [return: bb4, unwind: bb7];
+    }
+
+    bb4: {
+        StorageDead(_14);
+        _10 = [move _11, move _13];
+        StorageDead(_13);
+        StorageDead(_11);
+        FakeRead(ForLet(None), _10);
+        StorageLive(_15);
+        StorageLive(_16);
+        _16 = const b"\x0fis_adult(20) = \xc0\x0f, true as u8 = \xc0\x01\n\x00";
+        _15 = &(*_16);
+        StorageLive(_17);
+        StorageLive(_18);
+        _18 = &_10;
+        _17 = &(*_18);
+        _5 = Arguments::<'_>::new::<37, 2>(move _15, move _17) -> [return: bb5, unwind: bb7];
+    }
+
+    bb5: {
+        StorageDead(_18);
+        StorageDead(_17);
+        StorageDead(_16);
+        StorageDead(_15);
+        _4 = std::io::_print(move _5) -> [return: bb6, unwind: bb7];
+    }
+
+    bb6: {
+        StorageDead(_5);
+        StorageDead(_10);
+        StorageDead(_6);
+        StorageDead(_4);
+        _3 = const ();
+        StorageDead(_3);
+        _0 = const ();
+        StorageDead(_1);
+        return;
+    }
+
+    bb7 (cleanup): {
+        resume;
+    }
+}
+
+alloc1 (size: 37, align: 1) {
+    0x00 │ 0f 69 73 5f 61 64 75 6c 74 28 32 30 29 20 3d 20 │ .is_adult(20) = 
+    0x10 │ c0 0f 2c 20 74 72 75 65 20 61 73 20 75 38 20 3d │ .., true as u8 =
+    0x20 │ 20 c0 01 0a 00                                  │  ....
+}
