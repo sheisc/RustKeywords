@@ -1,0 +1,143 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn bank::<impl at src/main.rs:9:5: 9:17>::new(_1: &str) -> Account {
+    debug owner => _1;
+    let mut _0: bank::Account;
+
+    bb0: {
+        _0 = Account { owner: copy _1, cents: const 0_u64 };
+        return;
+    }
+}
+
+fn bank::<impl at src/main.rs:9:5: 9:17>::balance(_1: &Account) -> u64 {
+    debug self => _1;
+    let mut _0: u64;
+
+    bb0: {
+        _0 = copy ((*_1).1: u64);
+        return;
+    }
+}
+
+fn deposit(_1: &mut Account, _2: u64) -> () {
+    debug acc => _1;
+    debug cents => _2;
+    let mut _0: ();
+    let mut _3: u64;
+    let mut _4: (u64, bool);
+
+    bb0: {
+        _3 = checked(copy _2) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _4 = AddWithOverflow(copy ((*_1).1: u64), copy _3);
+        assert(!move (_4.1: bool), "attempt to compute `{} + {}`, which would overflow", copy ((*_1).1: u64), move _3) -> [success: bb2, unwind continue];
+    }
+
+    bb2: {
+        ((*_1).1: u64) = move (_4.0: u64);
+        return;
+    }
+}
+
+fn checked(_1: u64) -> u64 {
+    debug c => _1;
+    let mut _0: u64;
+
+    bb0: {
+        _0 = <u64 as Ord>::min(copy _1, const 1000000_u64) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        return;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let mut _1: bank::Account;
+    let _2: ();
+    let mut _3: &mut bank::Account;
+    let mut _4: u64;
+    let _5: ();
+    let mut _6: std::fmt::Arguments<'_>;
+    let mut _8: &&str;
+    let mut _9: &u64;
+    let _10: u64;
+    let mut _11: &bank::Account;
+    let mut _13: core::fmt::rt::Argument<'_>;
+    let mut _14: core::fmt::rt::Argument<'_>;
+    let mut _15: &[u8; 17];
+    let _16: &[core::fmt::rt::Argument<'_>; 2];
+    let mut _17: &&str;
+    let mut _18: &u64;
+    scope 1 {
+        debug acc => _1;
+        let _7: (&&str, &u64);
+        scope 2 {
+            debug args => _7;
+            let _12: [core::fmt::rt::Argument<'_>; 2];
+            scope 3 {
+                debug args => _12;
+            }
+        }
+    }
+
+    bb0: {
+        _1 = Account::new(const "ann") -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _3 = &mut _1;
+        _4 = std::hint::black_box::<u64>(const 250_u64) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _2 = deposit(copy _3, move _4) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _8 = &(_1.0: &str);
+        _11 = &_1;
+        _10 = Account::balance(move _11) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _9 = &_10;
+        _7 = (move _8, move _9);
+        _17 = no_retag copy (_7.0: &&str);
+        _13 = core::fmt::rt::Argument::<'_>::new_display::<&str>(copy _17) -> [return: bb5, unwind continue];
+    }
+
+    bb5: {
+        _18 = no_retag copy (_7.1: &u64);
+        _14 = core::fmt::rt::Argument::<'_>::new_display::<u64>(copy _18) -> [return: bb6, unwind continue];
+    }
+
+    bb6: {
+        _12 = [move _13, move _14];
+        _15 = const b"\xc0\x05 has \xc0\x07 cents\n\x00";
+        _16 = &_12;
+        _6 = Arguments::<'_>::new::<17, 2>(move _15, copy _16) -> [return: bb7, unwind continue];
+    }
+
+    bb7: {
+        _5 = std::io::_print(move _6) -> [return: bb8, unwind continue];
+    }
+
+    bb8: {
+        return;
+    }
+}
+
+alloc2 (size: 17, align: 1) {
+    0x00 │ c0 05 20 68 61 73 20 c0 07 20 63 65 6e 74 73 0a │ .. has .. cents.
+    0x10 │ 00                                              │ .
+}
+
+alloc1 (size: 3, align: 1) {
+    61 6e 6e                                        │ ann
+}
