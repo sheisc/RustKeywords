@@ -5,16 +5,78 @@ constant or enum variant). A `bool` is one byte whose only valid bit patterns ar
 `0x00` (`false`) and `0x01` (`true`); any other value is undefined behavior. `true as u8`
 is `1`. Conditions in `if`/`while` must be `bool` - there's no truthiness for integers.
 
-## Example
+## Syntax and semantics of the example
 
-`is_adult(age)` returns the literal `true` when `age >= 18`, otherwise `false`. `main`
-prints `is_adult(20) = true, true as u8 = 1`.
+```rust
+pub fn is_adult(age: u32) -> bool {
+    if age >= 18 {          // `if` needs a bool; no parentheses, braces mandatory
+        return true;        // early return with the literal `true`
+    }
+    false                   // tail expression: the value when the `if` didn't return
+}
+
+fn main() {
+    let a = is_adult(black_box(20));
+    println!("is_adult(20) = {a}, true as u8 = {}", true as u8);
+}
+```
+
+| Syntax | Meaning |
+|---|---|
+| `fn is_adult(age: u32) -> bool` | function taking a `u32` (`uint32_t`), returning `bool` |
+| `age >= 18` | comparison, type `bool`; `18` is inferred as `u32` |
+| `if cond { .. }` | `if` without `else` has type `()`, so it is used here as a statement |
+| `return true;` | explicit early return (as in C) |
+| `false` (no `;`) | the block's final expression is the function result |
+| `let a = ..` | immutable binding, type `bool` inferred |
+| `true as u8` | primitive cast: `1` |
+| `{a}` / `{}` | format placeholders: captured variable / next positional argument |
+| `#[unsafe(no_mangle)]`, `#[inline(never)]`, `black_box`, `println!` | see [common boilerplate](../README.md#common-boilerplate) |
+
+## In MIR
+
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks
+(borrow checking runs on it, so this is after borrowck). `true` is just the constant
+operand `const true` assigned to the return place `_0`:
+
+```
+fn is_adult(_1: u32) -> bool {
+    debug age => _1;
+    let mut _0: bool;
+    let mut _2: bool;
+
+    bb0: {
+        _2 = Ge(copy _1, const 18_u32);
+        switchInt(move _2) -> [0: bb2, otherwise: bb1];
+    }
+
+    bb1: {
+        _0 = const true;
+        goto -> bb3;
+    }
+
+    bb2: {
+        _0 = const false;
+        goto -> bb3;
+    }
+
+    bb3: {
+        return;
+    }
+}
+```
+
+`_1` is `age`, `_2` a temporary for the condition. `switchInt` on a `bool` treats it as an
+integer: `0` (false) goes to `bb2`, anything else (`otherwise`, i.e. `true`) to `bb1`.
+`return;` and the tail expression `false` both become "write `_0`, then `goto` the single
+`return` block".
 
 ## In LLVM IR
 
 A `bool` value in a register is `i1` (`true` = `1`); in memory it is an `i8` (`1`), and
-it's converted with `trunc nuw` on load. At O0, the returned value goes through a one-byte
-stack slot, so `return true` is literally `store i8 1`:
+it's converted with `trunc nuw` on load. At O0, the MIR return place `_0` becomes a
+one-byte stack slot, so `_0 = const true` is literally `store i8 1`, and `switchInt`
+becomes a `br`:
 
 ```llvm
 define dso_local zeroext i1 @is_adult(i32 %age) unnamed_addr #2 !guid !21 {
@@ -52,5 +114,5 @@ start:
 
 ## Build
 
-    make        # builds ./main, main.O0.ll (unoptimized), main.O2.ll (optimized)
+    make        # ./main, main.mir, main.O0.ll, main.O2.ll
     make run
