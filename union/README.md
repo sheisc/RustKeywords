@@ -40,6 +40,34 @@ Boilerplate (see [../README.md#common-boilerplate](../README.md#common-boilerpla
 `#[unsafe(no_mangle)]` keeps the symbol name `float_bits`; `#[inline(never)]` keeps it a separate
 function; `std::hint::black_box` hides `1.0` from the optimizer; `println!` prints formatted text.
 
+## In HIR
+
+HIR (High-level IR) is the crate after name resolution and desugaring; type checking runs on it,
+but types are kept in side tables, so HIR still looks like untyped Rust. A `union` is an item, and
+HIR keeps items as they are, so it looks the same as in the source:
+
+```text
+#[attr = Repr {reprs: [ReprC]}]
+union FloatBits {
+    f: f32,
+    u: u32,
+}
+...
+    let v = FloatBits { f: x }; // initialize one field
+    // SAFETY: every bit pattern is a valid u32.
+    unsafe { v.u }
+```
+
+- Only `#[repr(C)]` changed, into the parsed form `#[attr = Repr {reprs: [ReprC]}]` (and the
+  pretty-printer omits `pub`).
+- `FloatBits { f: x }` and `v.u` are ordinary struct-literal and field expressions; that they are
+  union accesses is known only from the resolved type. The `unsafe` block is still here, because
+  the "union field read needs `unsafe`" check runs later, on THIR.
+- In MIR (below) the field names are replaced by indices (`copy (_2.1: u32)`) and the `unsafe`
+  block is gone.
+- `println!` is already expanded; `size_of::<FloatBits>()` became a plain argument in
+  `super let args = (&size_of::<FloatBits>(), &b);`.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow-graph form of each function after type checking and
