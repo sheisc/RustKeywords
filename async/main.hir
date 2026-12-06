@@ -1,0 +1,52 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `async fn` / `async {}` do NOT run code when called: they return an anonymous type that
+// implements Future. The compiler turns the body into a state machine (an enum holding the
+// arguments + locals live across .await); it only runs when someone polls it.
+use std::future::Future;
+use std::pin::pin;
+use std::task::{Context,Poll,Waker,};
+
+// Calling this just packs `x` into the future's initial state. Returns `impl Future<Output=u64>`.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+async fn double(x: u64)
+    ->
+        /*impl Trait*/ |mut _task_context: ResumeTy|
+    { let x = x; { let _t = { x * 2 }; _t } }
+
+// Minimal executor: poll until Ready (fine for futures that never truly wait).
+fn block_on<F>(fut: F) -> F::Output where
+    F: Future {
+    let mut fut =
+        // nothing computed yet
+        // polling runs the body
+        {
+            super let mut pinned: ::core::pin::PinMacroHelper<_> =
+                ::core::pin::PinMacroHelper { value: fut };
+            unsafe { ::core::pin::pin_new_unchecked_in_helper(&mut pinned) }
+        };
+    let mut cx = Context::from_waker(Waker::noop());
+    loop { if let Poll::Ready(v) = fut.as_mut().poll(&mut cx) { return v; } }
+}
+fn main() {
+    let fut = double(std::hint::black_box(21));
+    {
+        ::std::io::_print({
+                super let args = (&size_of_val(&fut),);
+                super let args = [format_argument::new_display(args.0)];
+                unsafe {
+                    format_arguments::new(b"\nfuture is \xc0\x07 bytes\n\x00",
+                        &args)
+                }
+            });
+    };
+    {
+        ::std::io::_print({
+                super let args = (&block_on(fut),);
+                super let args = [format_argument::new_display(args.0)];
+                unsafe { format_arguments::new(b"\xc0\x01\n\x00", &args) }
+            });
+    };
+}
