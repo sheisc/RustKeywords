@@ -44,6 +44,43 @@ fn main() {
 | `for s in &shapes` | Calls `IntoIterator::into_iter(&shapes)` and loops on `next()` until `None`. |
 | `#[unsafe(no_mangle)]`, `#[inline(never)]`, `black_box`, `println!` | Shared boilerplate, see [../README.md#common-boilerplate](../README.md#common-boilerplate). |
 
+## In HIR
+
+HIR (High-level IR, `main.hir`) is the program after name resolution and desugaring. Type checking
+runs on HIR, but its results are kept in side tables, so HIR still looks untyped. The `enum` and the `match` on it look
+the same as in the source. HIR keeps items, and tag/discriminant handling only shows up in MIR:
+
+```
+enum Shape { Empty, Square(u32), Rect(u32, u32), }
+...
+fn area(s: &'_ Shape)
+    ->
+        u32 {
+    match s {
+        Shape::Empty => 0,
+        Shape::Square(a) => a * a,
+        Shape::Rect(w, h) => w * h,
+    }
+}
+```
+
+- The elided lifetime is now explicit: `&'_ Shape`. The `match` arms on `s` (a reference) work through
+  default binding modes, so `a`, `w`, `h` bind as `&u32`. This is recorded only in the type-check side
+  tables, not in the HIR text.
+- The `for s in &shapes` loop in `main` has been desugared. Note that `Option`'s variants are printed in
+  struct form:
+
+```
+            match into_iter(&shapes) {
+                mut iter =>
+                    loop {
+                        match next(&mut iter) {
+                            None {} => break,
+                            Some {  0: s } => {
+```
+
+In MIR (next section), the `match` turns into a `discriminant` read and a `switchInt`.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow graph of each function after type checking and
