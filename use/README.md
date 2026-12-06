@@ -76,10 +76,12 @@ and `HashMap` and no `use` at all.
 
 ## In MIR
 
-MIR (Mid-level IR) is rustc's control-flow-graph form of each function after type checking and
-desugaring; borrow checking runs on it, so this is post-borrowck. Name resolution is long done:
-the short names are replaced by the resolved items, `max` shows up as `std::cmp::max::<u32>`
-(with its inferred generic argument) and `Map` as `HashMap`:
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks. It is built
+from THIR, and the borrow checker then runs on it; `main.mir` is the final MIR, printed after borrow
+checking and the later MIR passes, i.e. the version rustc turns into LLVM IR. (The MIR the borrow
+checker analyses is in `main.renumber.mir` and `main.nll.mir`.) Name resolution is long done: the
+short names are replaced by the resolved items, `max` shows up as `std::cmp::max::<u32>` (with its
+inferred generic argument) and `Map` as `HashMap`:
 
 ```mir
 fn biggest(_1: u32, _2: u32) -> u32 {
