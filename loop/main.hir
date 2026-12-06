@@ -1,0 +1,32 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `loop` repeats its body forever; the only ways out are `break`
+// (optionally with a value, which becomes the value of the `loop`
+// expression), `return`, or a panic.
+use std::hint::black_box;
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn next_pow2(n: u32)
+    ->
+        u32 {
+    let mut p = 1;
+
+    // The type of this `loop` expression is u32 because of `break p`.
+    loop { if p >= n { break p; } p *= 2; }
+}
+
+fn main() {
+    let r = next_pow2(black_box(100));
+    {
+        ::std::io::_print({
+                super let args = (&r,);
+                super let args = [format_argument::new_display(args.0)];
+                unsafe {
+                    format_arguments::new(b"\x11next_pow2(100) = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
