@@ -1,8 +1,8 @@
 # Rust operators, down to HIR, MIR and LLVM IR
 
 Each subdirectory demonstrates one Rust operator with the same layout and build as the
-[keyword examples](../README.md): `src/main.rs`, the generated `main.hir`, `main.mir`, `main.O0.ll` and
-`main.O2.ll`, and a `README.md` explaining the syntax, semantics and what each intermediate representation
+[keyword examples](../README.md): `src/main.rs`, the generated `main.hir`, `main.renumber.mir`, `main.nll.mir`,
+`main.mir`, `main.O0.ll` and `main.O2.ll`, and a `README.md` explaining the syntax, semantics and what each intermediate representation
 shows. Build any of them with `make` and run with `make run` (see [Build](../README.md#build)).
 
 Most operators can be overloaded for your own types by implementing a trait from `std::ops` or `std::cmp`.

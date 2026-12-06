@@ -3,12 +3,16 @@
 #   make        build ./main and generate the compiler's intermediate representations:
 #                 main.hir    HIR (High-level IR): the program after name resolution and desugaring
 #                             (for/while let/?/async are rewritten into loop/match/calls)
+#                 main.renumber.mir  MIR as the borrow checker receives it: every lifetime replaced
+#                             by a numbered region variable ('?0, '?1, ...)
+#                 main.nll.mir  the same MIR printed after borrow checking (NLL), with the inferred
+#                             regions and their constraints in a header before each function
 #                 main.mir    MIR (Rust's Mid-level IR) of the unoptimized build: the program after
 #                             type checking, borrow checking and desugaring, just before LLVM IR
 #                 main.O0.ll  unoptimized LLVM IR (-C opt-level=0): a literal translation of the source
 #                 main.O2.ll  optimized   LLVM IR (-C opt-level=2): what actually runs in a release build
 #   make run    run the example
-#   make clean  remove build output (main.hir, main.mir and the .ll files are kept;
+#   make clean  remove build output (main.hir, the .mir and the .ll files are kept;
 #               they are committed on purpose)
 
 # Use the rustup toolchain (edition 2024 needs Rust >= 1.85).
@@ -17,7 +21,7 @@ export PATH := $(HOME)/.cargo/bin:$(PATH)
 # One codegen unit => one .ll file; no debug info => readable IR.
 IR_FLAGS = -C codegen-units=1 -C debuginfo=0
 
-all: main.hir main.mir main.O0.ll main.O2.ll main
+all: main.hir main.renumber.mir main.nll.mir main.mir main.O0.ll main.O2.ll main
 
 main: src/*.rs Cargo.toml
 	cargo build -q --release
@@ -27,6 +31,23 @@ main: src/*.rs Cargo.toml
 # the stable compiler; it is used only to print these files, never for the real build.
 main.hir: src/*.rs Cargo.toml
 	RUSTC_BOOTSTRAP=1 cargo rustc -q --bin main -- -Zunpretty=hir > main.hir
+
+# The borrow checker's MIR is printed with the unstable -Zdump-mir option, which writes one file per
+# function into a directory; they are concatenated here in a fixed (C locale) order. Source spans are left
+# out to keep it readable. The dump uses its own, freshly deleted target directory with incremental
+# compilation off: otherwise Cargo or rustc may reuse earlier results and skip the passes being dumped.
+MIR_DUMP = CARGO_INCREMENTAL=0 RUSTC_BOOTSTRAP=1 cargo rustc -q --bin main --target-dir target/mir_dump \
+           -- -C opt-level=0 -Zmir-include-spans=no
+
+main.renumber.mir: src/*.rs Cargo.toml
+	rm -rf target/mir_dump
+	$(MIR_DUMP) -Zdump-mir=renumber -Zdump-mir-dir=target/mir_dump/out
+	export LC_ALL=C; cat target/mir_dump/out/*.renumber.0.mir > main.renumber.mir
+
+main.nll.mir: src/*.rs Cargo.toml
+	rm -rf target/mir_dump
+	$(MIR_DUMP) -Zdump-mir=nll -Zdump-mir-dir=target/mir_dump/out
+	export LC_ALL=C; cat target/mir_dump/out/*.nll.0.mir > main.nll.mir
 
 main.mir: src/*.rs Cargo.toml
 	cargo rustc -q --bin main -- $(IR_FLAGS) -C opt-level=0 --emit=mir=main.mir
@@ -45,3 +66,6 @@ clean:
 	rm -f main
 
 .PHONY: all run clean
+
+# Don't leave a truncated output file behind when a recipe fails.
+.DELETE_ON_ERROR:

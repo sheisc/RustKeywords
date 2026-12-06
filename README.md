@@ -16,14 +16,34 @@ you can see how the keyword's semantics are implemented:
 | :--- | :--------- |
 | `src/main.rs` | The example |
 | `main.hir` | HIR (High-level IR): the program after name resolution and desugaring (`for`, `while let`, `?`, `async` rewritten into `loop`, `match` and calls) |
-| `main.mir` | MIR (Mid-level IR) of the unoptimized build: the program after type checking and desugaring, the form the borrow checker works on, just before LLVM IR |
+| `main.renumber.mir` | MIR (Mid-level IR) as the borrow checker receives it: a control-flow graph in which every lifetime is replaced by a numbered region variable (`'?0`, `'?1`, …) |
+| `main.nll.mir` | The same MIR printed after borrow checking (NLL, non-lexical lifetimes), with a header before each function listing the inferred regions and the constraints between them |
+| `main.mir` | The final MIR of the unoptimized build, after borrow checking and the later MIR passes (drop elaboration, lifetime erasure, cleanups): what rustc turns into LLVM IR |
 | `main.O0.ll` | Unoptimized LLVM IR (`-C opt-level=0`): a near-literal translation of the source |
 | `main.O2.ll` | Optimized LLVM IR (`-C opt-level=2`): what a release build actually runs |
 | `README.md` | The syntax and semantics of the example, with excerpts from the MIR and LLVM IR |
 
 The `.hir`, `.mir` and `.ll` files are committed, so you can read them without building.
 
-The compiler pipeline is: source → AST → **HIR** → **THIR** → **MIR** → **LLVM IR** → machine code.
+The compiler pipeline, and where each file comes from:
+
+```
+source → AST
+          ↓
+         HIR ─────────────────────────────► main.hir
+          ↓
+         THIR
+          ↓
+         MIR (built) → … → renumber ──────► main.renumber.mir
+                             ↓
+                     borrow check (NLL) ──► main.nll.mir
+                             ↓
+                     later MIR passes ────► main.mir
+                             ↓
+                          LLVM IR ────────► main.O0.ll, main.O2.ll
+                             ↓
+                       machine code
+```
 
 ## Installing Rust on Ubuntu 26.04
 
@@ -58,14 +78,15 @@ Requires Rust >= 1.85 (edition 2024); the examples were generated with Rust 1.10
 
 ```sh
 cd mut
-make        # builds ./main and generates main.hir, main.mir, main.O0.ll, main.O2.ll
+make        # builds ./main and generates main.hir, main.renumber.mir, main.nll.mir,
+            # main.mir, main.O0.ll and main.O2.ll
 make run    # runs the example
 make clean  # removes build output (keeps the generated .hir, .mir and .ll files)
 ```
 
-HIR can only be printed with the unstable `-Zunpretty` option, so `Makefile.common` sets
-`RUSTC_BOOTSTRAP=1` for that command only. That unlocks unstable options on the stable compiler;
-it is used just to print these files, never for the real build.
+HIR and the borrow checker's MIR can only be printed with unstable options (`-Zunpretty=hir` and
+`-Zdump-mir`), so `Makefile.common` sets `RUSTC_BOOTSTRAP=1` for those commands only. That unlocks
+unstable options on the stable compiler; it is used just to print these files, never for the real build.
 
 Note: the unoptimized build uses Cargo's dev profile, which has integer overflow checks enabled, so
 `main.mir` and `main.O0.ll` contain overflow checks (`AddWithOverflow` + `assert` in MIR,
@@ -221,7 +242,15 @@ example.
   `s += x` when `x` is a `&i32`) and automatic borrows are explicit. The exhaustiveness check for `match`
   and the `unsafe` check run on THIR. It is not generated here because its dump is very large; to see it,
   run `RUSTC_BOOTSTRAP=1 cargo rustc --bin main -- -Zunpretty=thir-tree` in a subproject.
-- **MIR** is a control-flow graph per function. `_0` is the return value, `_1`, `_2`, … are the
+- **`main.renumber.mir` and `main.nll.mir`** show the MIR the borrow checker analyses. It still has
+  `StorageLive`/`StorageDead` markers (where each local's storage is valid) and explicit cleanup blocks,
+  and every lifetime is a region variable `'?N`. In `main.nll.mir`, the lines starting with `|` before
+  each function are the borrow checker's results: "Inferred Region Values" lists the program points
+  (e.g. `bb0[0..=3]`) where each region must be valid, and "Inference Constraints" lists the outlives
+  relations (`'?1: '?3`) it derived. A borrow error means these constraints can't all be satisfied.
+  `main` is long in these files because of the `println!` expansion; look at the demo function.
+- **MIR** is a control-flow graph per function. `main.mir` is the final MIR, after the later passes
+  have removed storage markers, redundant copies and trivial cleanup blocks. `_0` is the return value, `_1`, `_2`, … are the
   arguments and then the locals. Code is split into basic blocks `bb0`, `bb1`, …, each ending in a
   terminator such as `goto`, `switchInt`, `return`, a call `-> [return: bbN, unwind ...]`, or an
   `assert(...)` that panics if a runtime check fails. Operands are marked `copy` or `move`.
