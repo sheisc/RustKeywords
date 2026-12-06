@@ -1,0 +1,217 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn check(_1: u32) -> bool {
+    debug x => _1;
+    let mut _0: bool;
+    let mut _2: u32;
+    let mut _3: bool;
+
+    bb0: {
+        _3 = Eq(const 2_u32, const 0_u32);
+        assert(!move _3, "attempt to calculate the remainder of `{}` with a divisor of zero", copy _1) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        _2 = Rem(copy _1, const 2_u32);
+        _0 = Eq(move _2, const 0_u32);
+        return;
+    }
+}
+
+fn and_demo(_1: bool, _2: u32) -> bool {
+    debug a => _1;
+    debug x => _2;
+    let mut _0: bool;
+
+    bb0: {
+        switchInt(copy _1) -> [0: bb2, otherwise: bb1];
+    }
+
+    bb1: {
+        _0 = check(copy _2) -> [return: bb3, unwind continue];
+    }
+
+    bb2: {
+        _0 = const false;
+        goto -> bb3;
+    }
+
+    bb3: {
+        return;
+    }
+}
+
+fn and_guard(_1: &[u32], _2: usize) -> bool {
+    debug v => _1;
+    debug i => _2;
+    let mut _0: bool;
+    let mut _3: bool;
+    let mut _4: usize;
+    let mut _5: u32;
+    let mut _6: usize;
+    let mut _7: bool;
+
+    bb0: {
+        _4 = PtrMetadata(copy _1);
+        _3 = Lt(copy _2, move _4);
+        switchInt(move _3) -> [0: bb2, otherwise: bb1];
+    }
+
+    bb1: {
+        _6 = PtrMetadata(copy _1);
+        _7 = Lt(copy _2, copy _6);
+        assert(move _7, "index out of bounds: the length is {} but the index is {}", move _6, copy _2) -> [success: bb3, unwind continue];
+    }
+
+    bb2: {
+        _0 = const false;
+        goto -> bb4;
+    }
+
+    bb3: {
+        _5 = copy (*_1)[_2];
+        _0 = Eq(move _5, const 0_u32);
+        goto -> bb4;
+    }
+
+    bb4: {
+        return;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let _1: bool;
+    let mut _2: bool;
+    let mut _3: u32;
+    let mut _5: bool;
+    let mut _6: u32;
+    let _8: &[u32];
+    let mut _9: &[u32];
+    let _10: &[u32; 3];
+    let mut _11: usize;
+    let _12: ();
+    let mut _13: std::fmt::Arguments<'_>;
+    let mut _15: &bool;
+    let mut _16: &bool;
+    let mut _17: &bool;
+    let mut _19: core::fmt::rt::Argument<'_>;
+    let mut _20: core::fmt::rt::Argument<'_>;
+    let mut _21: core::fmt::rt::Argument<'_>;
+    let mut _22: &[u8; 67];
+    let _23: &[core::fmt::rt::Argument<'_>; 3];
+    let mut _24: &bool;
+    let mut _25: &bool;
+    let mut _26: &bool;
+    scope 1 {
+        debug a => _1;
+        let _4: bool;
+        scope 2 {
+            debug b => _4;
+            let _7: bool;
+            scope 3 {
+                debug g => _7;
+                let _14: (&bool, &bool, &bool);
+                scope 4 {
+                    debug args => _14;
+                    let _18: [core::fmt::rt::Argument<'_>; 3];
+                    scope 5 {
+                        debug args => _18;
+                    }
+                }
+            }
+        }
+    }
+
+    bb0: {
+        _2 = std::hint::black_box::<bool>(const true) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _3 = std::hint::black_box::<u32>(const 4_u32) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _1 = and_demo(move _2, move _3) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _5 = std::hint::black_box::<bool>(const false) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _6 = std::hint::black_box::<u32>(const 4_u32) -> [return: bb5, unwind continue];
+    }
+
+    bb5: {
+        _4 = and_demo(move _5, move _6) -> [return: bb6, unwind continue];
+    }
+
+    bb6: {
+        _10 = const main::promoted[0];
+        _9 = copy _10 as &[u32] (PointerCoercion(Unsize, Implicit));
+        _8 = std::hint::black_box::<&[u32]>(move _9) -> [return: bb7, unwind continue];
+    }
+
+    bb7: {
+        _11 = std::hint::black_box::<usize>(const 7_usize) -> [return: bb8, unwind continue];
+    }
+
+    bb8: {
+        _7 = and_guard(copy _8, move _11) -> [return: bb9, unwind continue];
+    }
+
+    bb9: {
+        _15 = &_1;
+        _16 = &_4;
+        _17 = &_7;
+        _14 = (move _15, move _16, move _17);
+        _24 = no_retag copy (_14.0: &bool);
+        _19 = core::fmt::rt::Argument::<'_>::new_display::<bool>(copy _24) -> [return: bb10, unwind continue];
+    }
+
+    bb10: {
+        _25 = no_retag copy (_14.1: &bool);
+        _20 = core::fmt::rt::Argument::<'_>::new_display::<bool>(copy _25) -> [return: bb11, unwind continue];
+    }
+
+    bb11: {
+        _26 = no_retag copy (_14.2: &bool);
+        _21 = core::fmt::rt::Argument::<'_>::new_display::<bool>(copy _26) -> [return: bb12, unwind continue];
+    }
+
+    bb12: {
+        _18 = [move _19, move _20, move _21];
+        _22 = const b"\x13true && check(4) = \xc0\x16, false && check(4) = \xc0\x11, guard(i = 7) = \xc0\x01\n\x00";
+        _23 = &_18;
+        _13 = Arguments::<'_>::new::<67, 3>(move _22, copy _23) -> [return: bb13, unwind continue];
+    }
+
+    bb13: {
+        _12 = std::io::_print(move _13) -> [return: bb14, unwind continue];
+    }
+
+    bb14: {
+        return;
+    }
+}
+
+alloc1 (size: 67, align: 1) {
+    0x00 │ 13 74 72 75 65 20 26 26 20 63 68 65 63 6b 28 34 │ .true && check(4
+    0x10 │ 29 20 3d 20 c0 16 2c 20 66 61 6c 73 65 20 26 26 │ ) = .., false &&
+    0x20 │ 20 63 68 65 63 6b 28 34 29 20 3d 20 c0 11 2c 20 │  check(4) = .., 
+    0x30 │ 67 75 61 72 64 28 69 20 3d 20 37 29 20 3d 20 c0 │ guard(i = 7) = .
+    0x40 │ 01 0a 00                                        │ ...
+}
+
+const main::promoted[0]: &[u32; 3] = {
+    let mut _0: &[u32; 3];
+    let mut _1: [u32; 3];
+
+    bb0: {
+        _1 = [const 1_u32, const 0_u32, const 3_u32];
+        _0 = &_1;
+        return;
+    }
+}
