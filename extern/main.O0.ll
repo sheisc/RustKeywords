@@ -10,7 +10,7 @@ target triple = "x86_64-unknown-linux-gnu"
 @alloc_cfef0d20f280171c1ceed9d775a486b2 = private unnamed_addr constant [6 x i8] c"hello\00", align 1, !guid !1
 @alloc_61247b90e1706a3f65e71312b599d3d1 = private unnamed_addr constant [4 x i8] c"\C0\01\0A\00", align 1, !guid !2
 @alloc_806c13c7682962bbd029107620e823a9 = private unnamed_addr constant [12 x i8] c"src/main.rs\00", align 1, !guid !3
-@alloc_d04f8fae866a2f9542a46d8c3087c685 = private unnamed_addr constant <{ ptr, [16 x i8] }> <{ ptr @alloc_806c13c7682962bbd029107620e823a9, [16 x i8] c"\0B\00\00\00\00\00\00\00\13\00\00\00\05\00\00\00" }>, align 8, !guid !4
+@alloc_863518b7994660dc8718d145a1586a63 = private unnamed_addr constant <{ ptr, [16 x i8] }> <{ ptr @alloc_806c13c7682962bbd029107620e823a9, [16 x i8] c"\0B\00\00\00\00\00\00\00\14\00\00\00\05\00\00\00" }>, align 8, !guid !4
 
 ; <core::fmt::rt::Argument>::new_display::<usize>
 ; Function Attrs: inlinehint nonlazybind uwtable
@@ -55,15 +55,15 @@ start:
   ret ptr %0
 }
 
-; core::hint::black_box::<i32>
+; core::hint::black_box::<f64>
 ; Function Attrs: inlinehint nonlazybind uwtable
-define internal i32 @_RINvNtCsiNekjdl96nZ_4core4hint9black_boxlECsf2ppikAkBMk_4main(i32 %dummy) unnamed_addr #0 !guid !15 {
+define internal double @_RINvNtCsiNekjdl96nZ_4core4hint9black_boxdECsf2ppikAkBMk_4main(double %dummy) unnamed_addr #0 !guid !15 {
 start:
-  %_0 = alloca [4 x i8], align 4
-  store i32 %dummy, ptr %_0, align 4
+  %_0 = alloca [8 x i8], align 8
+  store double %dummy, ptr %_0, align 8
   call void asm sideeffect "", "r,~{memory}"(ptr %_0), !srcloc !14
-  %0 = load i32, ptr %_0, align 4
-  ret i32 %0
+  %0 = load double, ptr %_0, align 8
+  ret double %0
 }
 
 ; std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()>
@@ -108,13 +108,13 @@ start:
   %_11 = alloca [16 x i8], align 8
   %args = alloca [16 x i8], align 8
   %_9 = alloca [8 x i8], align 8
-; call core::hint::black_box::<i32>
-  %x = call i32 @_RINvNtCsiNekjdl96nZ_4core4hint9black_boxlECsf2ppikAkBMk_4main(i32 -5)
+; call core::hint::black_box::<f64>
+  %x = call double @_RINvNtCsiNekjdl96nZ_4core4hint9black_boxdECsf2ppikAkBMk_4main(double -5.000000e+00)
 ; call <core::ffi::c_str::CStr>::as_ptr
   %_3 = call ptr @_RNvMs3_NtNtCsiNekjdl96nZ_4core3ffi5c_strNtB5_4CStr6as_ptrCsf2ppikAkBMk_4main(ptr @alloc_cfef0d20f280171c1ceed9d775a486b2, i64 6)
 ; call core::hint::black_box::<*const i8>
   %s = call ptr @_RINvNtCsiNekjdl96nZ_4core4hint9black_boxPaECsf2ppikAkBMk_4main(ptr %_3)
-  %0 = call i64 @c_magnitude(i32 %x, ptr %s) #9
+  %0 = call i64 @c_magnitude(double %x, ptr %s) #10
   store i64 %0, ptr %_9, align 8
 ; call <core::fmt::rt::Argument>::new_display::<usize>
   call void @_RINvMNtNtCsiNekjdl96nZ_4core3fmt2rtNtB3_8Argument11new_displayjECsf2ppikAkBMk_4main(ptr sret([16 x i8]) align 8 %_11, ptr align 8 %_9)
@@ -174,11 +174,11 @@ bb4:                                              ; No predecessors!
 }
 
 ; Function Attrs: noinline nounwind nonlazybind uwtable
-define dso_local i64 @c_magnitude(i32 %x, ptr %s) unnamed_addr #3 personality ptr @rust_eh_personality !guid !24 {
+define dso_local i64 @c_magnitude(double %x, ptr %s) unnamed_addr #3 personality ptr @rust_eh_personality !guid !24 {
 start:
-  %len = call i64 @strlen(ptr %s) #9
-  %_5 = call i32 @abs(i32 %x) #9
-  %_4 = sext i32 %_5 to i64
+  %len = call i64 @strlen(ptr %s) #10
+  %_5 = call double @fabs(double %x) #10
+  %_4 = call i64 @llvm.fptoui.sat.i64.f64(double %_5)
   %_6.0 = add i64 %_4, %len
   %_6.1 = icmp ult i64 %_6.0, %_4
   br i1 %_6.1, label %panic, label %bb3
@@ -188,14 +188,14 @@ bb3:                                              ; preds = %start
 
 panic:                                            ; preds = %start
 ; invoke core::panicking::panic_const::panic_const_add_overflow
-  invoke void @_RNvNtNtCsiNekjdl96nZ_4core9panicking11panic_const24panic_const_add_overflow(ptr align 8 @alloc_d04f8fae866a2f9542a46d8c3087c685) #10
+  invoke void @_RNvNtNtCsiNekjdl96nZ_4core9panicking11panic_const24panic_const_add_overflow(ptr align 8 @alloc_863518b7994660dc8718d145a1586a63) #11
           to label %unreachable unwind label %terminate
 
 terminate:                                        ; preds = %panic
   %0 = landingpad { ptr, i32 }
           filter [0 x ptr] zeroinitializer
 ; call core::panicking::panic_cannot_unwind
-  call void @_RNvNtCsiNekjdl96nZ_4core9panicking19panic_cannot_unwind() #11
+  call void @_RNvNtCsiNekjdl96nZ_4core9panicking19panic_cannot_unwind() #12
   unreachable
 
 unreachable:                                      ; preds = %panic
@@ -224,18 +224,21 @@ declare i32 @rust_eh_personality(i32, i32, i64, ptr, ptr) unnamed_addr #5
 declare i64 @strlen(ptr) unnamed_addr #5
 
 ; Function Attrs: nounwind nonlazybind uwtable
-declare i32 @abs(i32) unnamed_addr #5
+declare double @fabs(double) unnamed_addr #5
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare i64 @llvm.fptoui.sat.i64.f64(double) #6
 
 ; core::panicking::panic_const::panic_const_add_overflow
 ; Function Attrs: cold noinline noreturn nonlazybind uwtable
-declare void @_RNvNtNtCsiNekjdl96nZ_4core9panicking11panic_const24panic_const_add_overflow(ptr align 8) unnamed_addr #6
+declare void @_RNvNtNtCsiNekjdl96nZ_4core9panicking11panic_const24panic_const_add_overflow(ptr align 8) unnamed_addr #7
 
 ; core::panicking::panic_cannot_unwind
 ; Function Attrs: cold minsize noinline noreturn nounwind nonlazybind optsize uwtable
-declare void @_RNvNtCsiNekjdl96nZ_4core9panicking19panic_cannot_unwind() unnamed_addr #7
+declare void @_RNvNtCsiNekjdl96nZ_4core9panicking19panic_cannot_unwind() unnamed_addr #8
 
 ; Function Attrs: nonlazybind
-define i32 @main(i32 %0, ptr %1) unnamed_addr #8 !guid !25 {
+define i32 @main(i32 %0, ptr %1) unnamed_addr #9 !guid !25 {
 top:
   %2 = sext i32 %0 to i64
 ; call std::rt::lang_start::<()>
@@ -250,12 +253,13 @@ attributes #2 = { noinline nonlazybind uwtable "probe-stack"="inline-asm" "targe
 attributes #3 = { noinline nounwind nonlazybind uwtable "probe-stack"="inline-asm" "target-cpu"="x86-64" }
 attributes #4 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 attributes #5 = { nounwind nonlazybind uwtable "probe-stack"="inline-asm" "target-cpu"="x86-64" }
-attributes #6 = { cold noinline noreturn nonlazybind uwtable "probe-stack"="inline-asm" "target-cpu"="x86-64" }
-attributes #7 = { cold minsize noinline noreturn nounwind nonlazybind optsize uwtable "probe-stack"="inline-asm" "target-cpu"="x86-64" }
-attributes #8 = { nonlazybind "target-cpu"="x86-64" }
-attributes #9 = { nounwind }
-attributes #10 = { noreturn }
-attributes #11 = { cold noreturn nounwind }
+attributes #6 = { nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }
+attributes #7 = { cold noinline noreturn nonlazybind uwtable "probe-stack"="inline-asm" "target-cpu"="x86-64" }
+attributes #8 = { cold minsize noinline noreturn nounwind nonlazybind optsize uwtable "probe-stack"="inline-asm" "target-cpu"="x86-64" }
+attributes #9 = { nonlazybind "target-cpu"="x86-64" }
+attributes #10 = { nounwind }
+attributes #11 = { noreturn }
+attributes #12 = { cold noreturn nounwind }
 
 !llvm.module.flags = !{!5, !6, !7, !8}
 !llvm.ident = !{!9}
@@ -264,7 +268,7 @@ attributes #11 = { cold noreturn nounwind }
 !1 = !{i64 2239995427071920818}
 !2 = !{i64 -5709673271956666421}
 !3 = !{i64 3188804814847470228}
-!4 = !{i64 -2430611495500349665}
+!4 = !{i64 -2392367952905838758}
 !5 = !{i32 8, !"PIC Level", i32 2}
 !6 = !{i32 7, !"PIE Level", i32 2}
 !7 = !{i32 2, !"RtLibUseGOT", i32 1}
@@ -274,8 +278,8 @@ attributes #11 = { cold noreturn nounwind }
 !11 = !{i64 -1083097220401419527}
 !12 = !{i64 1557947301595871054}
 !13 = !{i64 4628833492780658019}
-!14 = !{i64 1729952697689407}
-!15 = !{i64 3867889346354434707}
+!14 = !{i64 1730300590040464}
+!15 = !{i64 6849223013115624945}
 !16 = !{i64 -6991996302056891376}
 !17 = !{i64 1244484281882921936}
 !18 = !{i64 -1593768741308533237}

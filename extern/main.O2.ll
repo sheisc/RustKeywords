@@ -25,7 +25,7 @@ start:
 define internal fastcc void @_RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEuuECs8wEgV7gniDi_4main(ptr nofree noundef nonnull readonly captures(none) %f) unnamed_addr #1 !guid !9 {
 start:
   tail call void %f(), !inline_history !10
-  tail call void asm sideeffect "", "~{memory}"() #9, !srcloc !11
+  tail call void asm sideeffect "", "~{memory}"() #10, !srcloc !11
   ret void
 }
 
@@ -56,17 +56,17 @@ start:
   %args = alloca [16 x i8], align 8
   %_8 = alloca [8 x i8], align 8
   %s = alloca [8 x i8], align 8
-  %x = alloca [4 x i8], align 4
+  %x = alloca [8 x i8], align 8
   call void @llvm.lifetime.start.p0(ptr nonnull %x)
-  store i32 -5, ptr %x, align 4
-  call void asm sideeffect "", "r,~{memory}"(ptr nonnull %x) #9, !srcloc !11
+  store double -5.000000e+00, ptr %x, align 8
+  call void asm sideeffect "", "r,~{memory}"(ptr nonnull %x) #10, !srcloc !11
   call void @llvm.lifetime.start.p0(ptr nonnull %s)
   store ptr @alloc_cfef0d20f280171c1ceed9d775a486b2, ptr %s, align 8
-  call void asm sideeffect "", "r,~{memory}"(ptr nonnull %s) #9, !srcloc !11
+  call void asm sideeffect "", "r,~{memory}"(ptr nonnull %s) #10, !srcloc !11
   call void @llvm.lifetime.start.p0(ptr nonnull %_8)
-  %0 = load i32, ptr %x, align 4, !noundef !13
+  %0 = load double, ptr %x, align 8, !noundef !13
   %1 = load ptr, ptr %s, align 8, !noundef !13
-  %2 = call noundef i64 @c_magnitude(i32 noundef %0, ptr noundef %1) #9
+  %2 = call noundef i64 @c_magnitude(double noundef %0, ptr noundef %1) #10
   store i64 %2, ptr %_8, align 8
   call void @llvm.lifetime.start.p0(ptr nonnull %args)
   store ptr %_8, ptr %args, align 8
@@ -82,11 +82,11 @@ start:
 }
 
 ; Function Attrs: mustprogress nofree noinline norecurse nosync nounwind nonlazybind willreturn memory(argmem: read) uwtable
-define dso_local noundef i64 @c_magnitude(i32 noundef %x, ptr nofree noundef readonly captures(none) %s) unnamed_addr #3 !guid !19 {
+define dso_local noundef i64 @c_magnitude(double noundef %x, ptr nofree noundef readonly captures(none) %s) unnamed_addr #3 !guid !19 {
 start:
-  %len = tail call noundef i64 @strlen(ptr noundef nonnull dereferenceable(1) %s) #9
-  %_5 = tail call i32 @llvm.abs.i32(i32 %x, i1 true)
-  %_4 = zext nneg i32 %_5 to i64
+  %len = tail call noundef i64 @strlen(ptr noundef nonnull dereferenceable(1) %s) #10
+  %_5 = tail call double @llvm.fabs.f64(double %x)
+  %_4 = tail call i64 @llvm.fptoui.sat.i64.f64(double %_5)
   %_0 = add i64 %len, %_4
   ret i64 %_0
 }
@@ -115,8 +115,11 @@ declare noundef range(i32 0, 10) i32 @rust_eh_personality(i32 noundef, i32 nound
 ; Function Attrs: mustprogress nocallback nofree nosync nounwind nonlazybind willreturn memory(argmem: read) uwtable
 declare noundef i64 @strlen(ptr noundef captures(none)) unnamed_addr #6
 
+; Function Attrs: mustprogress nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare i64 @llvm.fptoui.sat.i64.f64(double) #7
+
 ; Function Attrs: nonlazybind
-define noundef i32 @main(i32 %0, ptr %1) unnamed_addr #7 !guid !20 {
+define noundef i32 @main(i32 %0, ptr %1) unnamed_addr #8 !guid !20 {
 top:
   %_7.i = alloca [8 x i8], align 8
   %2 = sext i32 %0 to i64
@@ -129,8 +132,8 @@ top:
   ret i32 %3
 }
 
-; Function Attrs: nocallback nofree nosync nounwind speculatable willreturn memory(none)
-declare i32 @llvm.abs.i32(i32, i1 immarg) #8
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare double @llvm.fabs.f64(double) #9
 
 attributes #0 = { nonlazybind uwtable "probe-stack"="inline-asm" "target-cpu"="x86-64" }
 attributes #1 = { noinline nonlazybind uwtable "probe-stack"="inline-asm" "target-cpu"="x86-64" }
@@ -139,9 +142,10 @@ attributes #3 = { mustprogress nofree noinline norecurse nosync nounwind nonlazy
 attributes #4 = { mustprogress nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 attributes #5 = { nounwind nonlazybind uwtable "probe-stack"="inline-asm" "target-cpu"="x86-64" }
 attributes #6 = { mustprogress nocallback nofree nosync nounwind nonlazybind willreturn memory(argmem: read) uwtable "probe-stack"="inline-asm" "target-cpu"="x86-64" }
-attributes #7 = { nonlazybind "probe-stack"="inline-asm" "target-cpu"="x86-64" }
-attributes #8 = { nocallback nofree nosync nounwind speculatable willreturn memory(none) }
-attributes #9 = { nounwind }
+attributes #7 = { mustprogress nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }
+attributes #8 = { nonlazybind "probe-stack"="inline-asm" "target-cpu"="x86-64" }
+attributes #9 = { nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }
+attributes #10 = { nounwind }
 
 !llvm.module.flags = !{!3, !4, !5, !6}
 !llvm.ident = !{!7}
@@ -157,7 +161,7 @@ attributes #9 = { nounwind }
 !8 = !{i64 8083229160733926061}
 !9 = !{i64 -7038285990178572253}
 !10 = distinct !{null}
-!11 = !{i64 1729944107754813}
+!11 = !{i64 1730300590040464}
 !12 = !{i64 4816117925054249541}
 !13 = !{}
 !14 = !{i64 -7905163638301363891}

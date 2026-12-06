@@ -1,0 +1,111 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn c_magnitude(_1: f64, _2: *const i8) -> usize {
+    debug x => _1;
+    debug s => _2;
+    let mut _0: usize;
+    let _3: usize;
+    let mut _4: usize;
+    let mut _5: f64;
+    let mut _6: (usize, bool);
+    scope 1 {
+        debug len => _3;
+    }
+
+    bb0: {
+        _3 = strlen(copy _2) -> [return: bb1, unwind unreachable];
+    }
+
+    bb1: {
+        _5 = fabs(copy _1) -> [return: bb2, unwind unreachable];
+    }
+
+    bb2: {
+        _4 = move _5 as usize (FloatToInt);
+        _6 = AddWithOverflow(copy _4, copy _3);
+        assert(!move (_6.1: bool), "attempt to compute `{} + {}`, which would overflow", move _4, copy _3) -> [success: bb3, unwind terminate(abi)];
+    }
+
+    bb3: {
+        _0 = move (_6.0: usize);
+        return;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let _1: f64;
+    let mut _3: *const i8;
+    let mut _4: &std::ffi::CStr;
+    let _5: ();
+    let mut _6: std::fmt::Arguments<'_>;
+    let mut _8: &usize;
+    let _9: usize;
+    let mut _11: core::fmt::rt::Argument<'_>;
+    let mut _12: &[u8; 4];
+    let _13: &[core::fmt::rt::Argument<'_>; 1];
+    let mut _14: &usize;
+    scope 1 {
+        debug x => _1;
+        let _2: *const i8;
+        scope 2 {
+            debug s => _2;
+            let _7: (&usize,);
+            scope 3 {
+                debug args => _7;
+                let _10: [core::fmt::rt::Argument<'_>; 1];
+                scope 4 {
+                    debug args => _10;
+                }
+            }
+        }
+    }
+
+    bb0: {
+        _1 = std::hint::black_box::<f64>(const -5f64) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _4 = const Slice { alloc_id: alloc1, meta: 6 }: &CStr;
+        _3 = CStr::as_ptr(move _4) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _2 = std::hint::black_box::<*const i8>(move _3) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _9 = c_magnitude(copy _1, copy _2) -> [return: bb4, unwind unreachable];
+    }
+
+    bb4: {
+        _8 = &_9;
+        _7 = (move _8,);
+        _14 = no_retag copy (_7.0: &usize);
+        _11 = core::fmt::rt::Argument::<'_>::new_display::<usize>(copy _14) -> [return: bb5, unwind continue];
+    }
+
+    bb5: {
+        _10 = [move _11];
+        _12 = const b"\xc0\x01\n\x00";
+        _13 = &_10;
+        _6 = Arguments::<'_>::new::<4, 1>(move _12, copy _13) -> [return: bb6, unwind continue];
+    }
+
+    bb6: {
+        _5 = std::io::_print(move _6) -> [return: bb7, unwind continue];
+    }
+
+    bb7: {
+        return;
+    }
+}
+
+alloc2 (size: 4, align: 1) {
+    c0 01 0a 00                                     │ ....
+}
+
+alloc1 (size: 6, align: 1) {
+    68 65 6c 6c 6f 00                               │ hello.
+}
