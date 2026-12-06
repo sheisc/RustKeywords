@@ -54,6 +54,27 @@ Shared boilerplate (see [../README.md#common-boilerplate](../README.md#common-bo
 `#[unsafe(no_mangle)]` names the *constructor* `double`; `#[inline(never)]` keeps it a separate
 function; `std::hint::black_box` hides values from the optimizer; `println!` prints a formatted line.
 
+## In HIR
+
+HIR (High-level IR) is the crate after macro expansion, name resolution and desugaring; type
+checking runs on it, but the inferred types live in side tables, so `main.hir` still looks like
+untyped Rust source. `async fn` is already desugared: its return type is printed as
+`/*impl Trait*/` (an `impl Future<Output = u64>`) and its body became a coroutine closure taking the
+task context:
+
+```hir
+async fn double(x: u64)
+    ->
+        /*impl Trait*/ |mut _task_context: ResumeTy|
+    { let x = x; { let _t = { x * 2 }; _t } }
+```
+
+`let x = x;` moves the argument into the coroutine, so calling `double` only stores `x`; the body
+`x * 2` runs when the future is polled. There is no `.await` here, so there is no suspension point
+(no `yield`). Also visible: `pin!(fut)` expanded into `super let mut pinned: ...PinMacroHelper<_>`
+plus `pin_new_unchecked_in_helper`, and `println!` expanded into `format_arguments::new(...)`. The
+coroutine is turned into a state machine only later, in MIR, below.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow-graph form of each function after type checking and
