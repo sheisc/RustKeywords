@@ -1,0 +1,358 @@
+// MIR for `main` 0 renumber
+
+| User Type Annotations
+| 0: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:35:24: 35:27, inferred_ty: for<'a> fn(&'a u32) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<u32>}
+| 1: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:35:39: 35:42, inferred_ty: for<'a> fn(&'a u32) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<u32>}
+| 2: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_debug<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:35:54: 35:59, inferred_ty: for<'a> fn(&'a Bits) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_debug::<Bits>}
+| 3: user_ty: Canonical { value: TypeOf(Arguments<'_>::new<^c_BoundConst { var: 1, .. }, ^c_BoundConst { var: 2, .. }> at <impl core::fmt::<{impl#4}> for Arguments<'_>>), max_universe: U0, var_kinds: [Region(U0), Const(U0), Const(U0), Region(U0)] }, span: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61, inferred_ty: unsafe fn(&[u8; 42], &[core::fmt::rt::Argument<'_>; 3]) -> std::fmt::Arguments<'_> {std::fmt::Arguments::<'_>::new::<42, 3>}
+|
+fn main() -> () {
+    let mut _0: ();
+    let _1: u32;
+    let mut _2: u32;
+    let mut _3: u32;
+    let mut _5: u32;
+    let mut _6: u32;
+    let mut _8: Bits;
+    let mut _9: Bits;
+    let mut _10: u32;
+    let _11: ();
+    let _12: ();
+    let mut _13: std::fmt::Arguments<'_>;
+    let mut _15: &u32;
+    let mut _16: &u32;
+    let mut _17: &Bits;
+    let mut _19: core::fmt::rt::Argument<'_>;
+    let mut _20: &u32;
+    let mut _21: core::fmt::rt::Argument<'_>;
+    let mut _22: &u32;
+    let mut _23: core::fmt::rt::Argument<'_>;
+    let mut _24: &Bits;
+    let mut _25: &[u8; 42];
+    let _26: &[u8; 42];
+    let mut _27: &[core::fmt::rt::Argument<'_>; 3];
+    let _28: &[core::fmt::rt::Argument<'_>; 3];
+    scope 1 {
+        debug r => _1;
+        let _4: u32;
+        scope 2 {
+            debug m => _4;
+            let _7: Bits;
+            scope 3 {
+                debug b => _7;
+                let _14: (&u32, &u32, &Bits);
+                scope 4 {
+                    debug args => _14;
+                    let _18: [core::fmt::rt::Argument<'_>; 3];
+                    scope 5 {
+                        debug args => _18;
+                    }
+                }
+            }
+        }
+    }
+
+    bb0: {
+        StorageLive(_1);
+        StorageLive(_2);
+        _2 = std::hint::black_box::<u32>(const 1_u32) -> [return: bb1, unwind: bb15];
+    }
+
+    bb1: {
+        StorageLive(_3);
+        _3 = std::hint::black_box::<u32>(const 4_u32) -> [return: bb2, unwind: bb15];
+    }
+
+    bb2: {
+        _1 = shl_u32(move _2, move _3) -> [return: bb3, unwind: bb15];
+    }
+
+    bb3: {
+        StorageDead(_3);
+        StorageDead(_2);
+        FakeRead(ForLet(None), _1);
+        StorageLive(_4);
+        StorageLive(_5);
+        _5 = std::hint::black_box::<u32>(const 1_u32) -> [return: bb4, unwind: bb15];
+    }
+
+    bb4: {
+        StorageLive(_6);
+        _6 = std::hint::black_box::<u32>(const 33_u32) -> [return: bb5, unwind: bb15];
+    }
+
+    bb5: {
+        _4 = shl_u32(move _5, move _6) -> [return: bb6, unwind: bb15];
+    }
+
+    bb6: {
+        StorageDead(_6);
+        StorageDead(_5);
+        FakeRead(ForLet(None), _4);
+        StorageLive(_7);
+        StorageLive(_8);
+        StorageLive(_9);
+        _9 = Bits(const 1_u8);
+        _8 = std::hint::black_box::<Bits>(move _9) -> [return: bb7, unwind: bb15];
+    }
+
+    bb7: {
+        StorageDead(_9);
+        StorageLive(_10);
+        _10 = std::hint::black_box::<u32>(const 3_u32) -> [return: bb8, unwind: bb15];
+    }
+
+    bb8: {
+        _7 = shl_bits(move _8, move _10) -> [return: bb9, unwind: bb15];
+    }
+
+    bb9: {
+        StorageDead(_10);
+        StorageDead(_8);
+        FakeRead(ForLet(None), _7);
+        StorageLive(_11);
+        StorageLive(_12);
+        StorageLive(_13);
+        StorageLive(_14);
+        StorageLive(_15);
+        _15 = &_1;
+        StorageLive(_16);
+        _16 = &_4;
+        StorageLive(_17);
+        _17 = &_7;
+        _14 = (move _15, move _16, move _17);
+        StorageDead(_17);
+        StorageDead(_16);
+        StorageDead(_15);
+        FakeRead(ForLet(None), _14);
+        StorageLive(_18);
+        StorageLive(_19);
+        StorageLive(_20);
+        _20 = &(*(_14.0: &u32));
+        _19 = core::fmt::rt::Argument::<'_>::new_display::<u32>(move _20) -> [return: bb10, unwind: bb15];
+    }
+
+    bb10: {
+        StorageDead(_20);
+        StorageLive(_21);
+        StorageLive(_22);
+        _22 = &(*(_14.1: &u32));
+        _21 = core::fmt::rt::Argument::<'_>::new_display::<u32>(move _22) -> [return: bb11, unwind: bb15];
+    }
+
+    bb11: {
+        StorageDead(_22);
+        StorageLive(_23);
+        StorageLive(_24);
+        _24 = &(*(_14.2: &Bits));
+        _23 = core::fmt::rt::Argument::<'_>::new_debug::<Bits>(move _24) -> [return: bb12, unwind: bb15];
+    }
+
+    bb12: {
+        StorageDead(_24);
+        _18 = [move _19, move _21, move _23];
+        StorageDead(_23);
+        StorageDead(_21);
+        StorageDead(_19);
+        FakeRead(ForLet(None), _18);
+        StorageLive(_25);
+        StorageLive(_26);
+        _26 = const b"\t1 << 4 = \xc0\x0c, 1 << 33 = \xc0\x0c (release), \xc0\x01\n\x00";
+        _25 = &(*_26);
+        StorageLive(_27);
+        StorageLive(_28);
+        _28 = &_18;
+        _27 = &(*_28);
+        _13 = Arguments::<'_>::new::<42, 3>(move _25, move _27) -> [return: bb13, unwind: bb15];
+    }
+
+    bb13: {
+        StorageDead(_28);
+        StorageDead(_27);
+        StorageDead(_26);
+        StorageDead(_25);
+        _12 = std::io::_print(move _13) -> [return: bb14, unwind: bb15];
+    }
+
+    bb14: {
+        StorageDead(_13);
+        StorageDead(_18);
+        StorageDead(_14);
+        StorageDead(_12);
+        _11 = const ();
+        StorageDead(_11);
+        _0 = const ();
+        StorageDead(_7);
+        StorageDead(_4);
+        StorageDead(_1);
+        return;
+    }
+
+    bb15 (cleanup): {
+        resume;
+    }
+}
+
+alloc2 (size: 42, align: 1) {
+    0x00 │ 09 31 20 3c 3c 20 34 20 3d 20 c0 0c 2c 20 31 20 │ .1 << 4 = .., 1 
+    0x10 │ 3c 3c 20 33 33 20 3d 20 c0 0c 20 28 72 65 6c 65 │ << 33 = .. (rele
+    0x20 │ 61 73 65 29 2c 20 c0 01 0a 00                   │ ase), ....
+}
+// MIR for `shl_bits` 0 renumber
+
+fn shl_bits(_1: Bits, _2: u32) -> Bits {
+    debug a => _1;
+    debug n => _2;
+    let mut _0: Bits;
+    let mut _3: Bits;
+    let mut _4: u32;
+
+    bb0: {
+        StorageLive(_3);
+        _3 = copy _1;
+        StorageLive(_4);
+        _4 = copy _2;
+        _0 = <Bits as Shl<u32>>::shl(move _3, move _4) -> [return: bb1, unwind: bb2];
+    }
+
+    bb1: {
+        StorageDead(_4);
+        StorageDead(_3);
+        return;
+    }
+
+    bb2 (cleanup): {
+        resume;
+    }
+}
+// MIR for `shl_u32` 0 renumber
+
+fn shl_u32(_1: u32, _2: u32) -> u32 {
+    debug a => _1;
+    debug n => _2;
+    let mut _0: u32;
+    let mut _3: u32;
+    let mut _4: u32;
+    let mut _5: bool;
+
+    bb0: {
+        StorageLive(_3);
+        _3 = copy _1;
+        StorageLive(_4);
+        _4 = copy _2;
+        _5 = Lt(copy _4, const 32_u32);
+        assert(move _5, "attempt to shift left by `{}`, which would overflow", copy _4) -> [success: bb1, unwind: bb2];
+    }
+
+    bb1: {
+        _0 = Shl(move _3, move _4);
+        StorageDead(_4);
+        StorageDead(_3);
+        return;
+    }
+
+    bb2 (cleanup): {
+        resume;
+    }
+}
+// MIR for `<impl at src/main.rs:18:1: 18:23>::shl` 0 renumber
+
+fn <impl at src/main.rs:18:1: 18:23>::shl(_1: Bits, _2: u32) -> Bits {
+    debug self => _1;
+    debug n => _2;
+    let mut _0: Bits;
+    let mut _3: u8;
+    let mut _4: u8;
+    let mut _5: u32;
+
+    bb0: {
+        StorageLive(_3);
+        StorageLive(_4);
+        _4 = copy (_1.0: u8);
+        StorageLive(_5);
+        _5 = copy _2;
+        _3 = core::num::<impl u8>::wrapping_shl(move _4, move _5) -> [return: bb1, unwind: bb2];
+    }
+
+    bb1: {
+        StorageDead(_5);
+        StorageDead(_4);
+        _0 = Bits(move _3);
+        StorageDead(_3);
+        return;
+    }
+
+    bb2 (cleanup): {
+        resume;
+    }
+}
+// MIR for `<impl at src/main.rs:15:10: 15:15>::clone` 0 renumber
+
+| User Type Annotations
+| 0: user_ty: Canonical { value: Ty(std::clone::AssertParamIsClone<u8>), max_universe: U0, var_kinds: [] }, span: src/main.rs:16:17: 16:19, inferred_ty: std::clone::AssertParamIsClone<u8>
+|
+fn <impl at src/main.rs:15:10: 15:15>::clone(_1: &Bits) -> Bits {
+    debug self => _1;
+    let mut _0: Bits;
+    scope 1 {
+    }
+
+    bb0: {
+        _0 = copy (*_1);
+        return;
+    }
+}
+// MIR for `<impl at src/main.rs:15:23: 15:28>::fmt` 0 renumber
+
+| User Type Annotations
+| 0: user_ty: Canonical { value: TypeOf(Formatter<'_>::debug_tuple_field1_finish at <impl core::fmt::<{impl#12}> for Formatter<'_>>), max_universe: U0, var_kinds: [Region(U0), Region(U0)] }, span: src/main.rs:15:23: 15:28, inferred_ty: for<'b, 'a, 'c> fn(&'b mut std::fmt::Formatter<'_>, &'a str, &'c (dyn std::fmt::Debug + 'c)) -> std::result::Result<(), std::fmt::Error> {std::fmt::Formatter::<'_>::debug_tuple_field1_finish}
+|
+fn <impl at src/main.rs:15:23: 15:28>::fmt(_1: &Bits, _2: &mut Formatter<'_>) -> Result<(), std::fmt::Error> {
+    debug self => _1;
+    debug f => _2;
+    let mut _0: std::result::Result<(), std::fmt::Error>;
+    let mut _3: &mut std::fmt::Formatter<'_>;
+    let mut _4: &str;
+    let _5: &str;
+    let mut _6: &dyn std::fmt::Debug;
+    let mut _7: &&u8;
+    let _8: &&u8;
+    let _9: &u8;
+
+    bb0: {
+        StorageLive(_3);
+        _3 = &mut (*_2);
+        StorageLive(_4);
+        StorageLive(_5);
+        _5 = const "Bits";
+        _4 = &(*_5);
+        StorageLive(_6);
+        StorageLive(_7);
+        StorageLive(_8);
+        StorageLive(_9);
+        _9 = &((*_1).0: u8);
+        _8 = &_9;
+        _7 = &(*_8);
+        _6 = move _7 as &dyn std::fmt::Debug (PointerCoercion(Unsize, Implicit));
+        StorageDead(_7);
+        _0 = Formatter::<'_>::debug_tuple_field1_finish(move _3, move _4, move _6) -> [return: bb1, unwind: bb2];
+    }
+
+    bb1: {
+        StorageDead(_9);
+        StorageDead(_8);
+        StorageDead(_6);
+        StorageDead(_5);
+        StorageDead(_4);
+        StorageDead(_3);
+        return;
+    }
+
+    bb2 (cleanup): {
+        resume;
+    }
+}
+
+alloc1 (size: 4, align: 1) {
+    42 69 74 73                                     │ Bits
+}
