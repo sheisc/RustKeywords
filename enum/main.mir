@@ -1,0 +1,199 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn area(_1: &Shape) -> u32 {
+    debug s => _1;
+    let mut _0: u32;
+    let mut _2: isize;
+    let _3: &u32;
+    let _4: &u32;
+    let _5: &u32;
+    scope 1 {
+        debug a => _3;
+    }
+    scope 2 {
+        debug w => _4;
+        debug h => _5;
+    }
+
+    bb0: {
+        _2 = discriminant((*_1));
+        switchInt(move _2) -> [0: bb4, 1: bb3, 2: bb2, otherwise: bb1];
+    }
+
+    bb1: {
+        unreachable;
+    }
+
+    bb2: {
+        _4 = &(((*_1) as Rect).0: u32);
+        _5 = &(((*_1) as Rect).1: u32);
+        _0 = <&u32 as Mul>::mul(copy _4, copy _5) -> [return: bb5, unwind continue];
+    }
+
+    bb3: {
+        _3 = &(((*_1) as Square).0: u32);
+        _0 = <&u32 as Mul>::mul(copy _3, copy _3) -> [return: bb5, unwind continue];
+    }
+
+    bb4: {
+        _0 = const 0_u32;
+        goto -> bb5;
+    }
+
+    bb5: {
+        return;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let _1: [Shape; 3];
+    let mut _2: Shape;
+    let mut _3: Shape;
+    let mut _4: u32;
+    let mut _5: Shape;
+    let mut _6: u32;
+    let mut _7: std::slice::Iter<'_, Shape>;
+    let mut _8: &[Shape; 3];
+    let mut _10: std::option::Option<&Shape>;
+    let mut _11: &mut std::slice::Iter<'_, Shape>;
+    let mut _12: isize;
+    let _14: ();
+    let mut _15: std::fmt::Arguments<'_>;
+    let mut _17: &u32;
+    let _18: u32;
+    let _19: &Shape;
+    let mut _21: core::fmt::rt::Argument<'_>;
+    let mut _22: &[u8; 12];
+    let _23: &[core::fmt::rt::Argument<'_>; 1];
+    let mut _24: &u32;
+    scope 1 {
+        debug shapes => _1;
+        let mut _9: std::slice::Iter<'_, Shape>;
+        scope 2 {
+            debug iter => _9;
+            let _13: &Shape;
+            scope 3 {
+                debug s => _13;
+                let _16: (&u32,);
+                scope 4 {
+                    debug args => _16;
+                    let _20: [core::fmt::rt::Argument<'_>; 1];
+                    scope 5 {
+                        debug args => _20;
+                    }
+                }
+            }
+        }
+    }
+
+    bb0: {
+        _2 = Shape::Empty;
+        _4 = std::hint::black_box::<u32>(const 3_u32) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _3 = Shape::Square(move _4);
+        _6 = std::hint::black_box::<u32>(const 4_u32) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _5 = Shape::Rect(move _6, const 5_u32);
+        _1 = [move _2, move _3, move _5];
+        _8 = &_1;
+        _7 = <&[Shape; 3] as IntoIterator>::into_iter(move _8) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _9 = move _7;
+        goto -> bb4;
+    }
+
+    bb4: {
+        _11 = &mut _9;
+        _10 = <std::slice::Iter<'_, Shape> as Iterator>::next(copy _11) -> [return: bb5, unwind continue];
+    }
+
+    bb5: {
+        _12 = discriminant(_10);
+        switchInt(move _12) -> [0: bb8, 1: bb7, otherwise: bb6];
+    }
+
+    bb6: {
+        unreachable;
+    }
+
+    bb7: {
+        _13 = copy ((_10 as Some).0: &Shape);
+        _19 = std::hint::black_box::<&Shape>(copy _13) -> [return: bb9, unwind continue];
+    }
+
+    bb8: {
+        return;
+    }
+
+    bb9: {
+        _18 = area(copy _19) -> [return: bb10, unwind continue];
+    }
+
+    bb10: {
+        _17 = &_18;
+        _16 = (move _17,);
+        _24 = no_retag copy (_16.0: &u32);
+        _21 = core::fmt::rt::Argument::<'_>::new_display::<u32>(copy _24) -> [return: bb11, unwind continue];
+    }
+
+    bb11: {
+        _20 = [move _21];
+        _22 = const b"\x07area = \xc0\x01\n\x00";
+        _23 = &_20;
+        _15 = Arguments::<'_>::new::<12, 1>(move _22, copy _23) -> [return: bb12, unwind continue];
+    }
+
+    bb12: {
+        _14 = std::io::_print(move _15) -> [return: bb4, unwind continue];
+    }
+}
+
+alloc1 (size: 12, align: 1) {
+    07 61 72 65 61 20 3d 20 c0 01 0a 00             │ .area = ....
+}
+
+fn Shape::Square(_1: u32) -> Shape {
+    let mut _0: Shape;
+
+    bb0: {
+        _0 = Shape::Square(move _1);
+        return;
+    }
+}
+
+// MIR FOR CTFE
+fn Shape::Square(_1: u32) -> Shape {
+    let mut _0: Shape;
+
+    bb0: {
+        _0 = Shape::Square(move _1);
+        return;
+    }
+}
+
+fn Shape::Rect(_1: u32, _2: u32) -> Shape {
+    let mut _0: Shape;
+
+    bb0: {
+        _0 = Shape::Rect(move _1, move _2);
+        return;
+    }
+}
+
+// MIR FOR CTFE
+fn Shape::Rect(_1: u32, _2: u32) -> Shape {
+    let mut _0: Shape;
+
+    bb0: {
+        _0 = Shape::Rect(move _1, move _2);
+        return;
+    }
+}
