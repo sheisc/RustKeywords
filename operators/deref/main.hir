@@ -1,0 +1,51 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// Unary `*` dereferences: built-in for references/raw pointers/Box,
+// and `*x` on any other type means `*Deref::deref(&x)`.
+use std::hint::black_box;
+use std::ops::Deref;
+
+// Built-in deref of a reference: just a load from the pointer.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn load(r: &'_ i32) -> i32 { *r }
+
+// A user smart pointer: `*w` calls `<Wrapper as Deref>::deref(&w)` and then derefs the result.
+struct Wrapper(i32);
+
+impl Deref for Wrapper {
+    type
+    Target
+    =
+    i32;
+    fn deref(&self) -> &'_ i32 { &self.0 }
+}
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn load_wrapper(w: &'_ Wrapper, b: Box<i32>)
+    ->
+        i32 {
+    **w +
+        *b // `**w`: built-in `*` on &Wrapper, then `*` via Deref; `*b`: Box deref is built in
+}
+
+fn main() {
+    let x = black_box(7);
+    let a = load(&x);
+    let w = Wrapper(black_box(30));
+    let b = load_wrapper(&w, Box::new(black_box(5)));
+    {
+        ::std::io::_print({
+                super let args = (&a, &b);
+                super let args =
+                    [format_argument::new_display(args.0),
+                            format_argument::new_display(args.1)];
+                unsafe {
+                    format_arguments::new(b"\x0bload(&7) = \xc0\x11, load_wrapper = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}

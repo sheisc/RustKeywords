@@ -1,0 +1,215 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn load(_1: &i32) -> i32 {
+    debug r => _1;
+    let mut _0: i32;
+
+    bb0: {
+        _0 = copy (*_1);
+        return;
+    }
+}
+
+fn <impl at src/main.rs:16:1: 16:23>::deref(_1: &Wrapper) -> &i32 {
+    debug self => _1;
+    let mut _0: &i32;
+
+    bb0: {
+        _0 = &((*_1).0: i32);
+        return;
+    }
+}
+
+fn load_wrapper(_1: &Wrapper, _2: Box<i32>) -> i32 {
+    debug w => _1;
+    debug b => _2;
+    let mut _0: i32;
+    let mut _3: i32;
+    let mut _4: &i32;
+    let mut _5: i32;
+    let mut _6: (i32, bool);
+    let mut _7: *const i32;
+    let mut _8: *const ();
+    let mut _9: usize;
+    let mut _10: usize;
+    let mut _11: usize;
+    let mut _12: bool;
+    let mut _13: *const ();
+    let mut _14: usize;
+    let mut _15: bool;
+    let mut _16: bool;
+    let mut _17: bool;
+    let mut _18: bool;
+
+    bb0: {
+        _4 = <Wrapper as Deref>::deref(copy _1) -> [return: bb1, unwind: bb4];
+    }
+
+    bb1: {
+        _3 = copy (*_4);
+        _7 = copy (_2.0: std::ptr::Unique<i32>) as *const i32 (BoxDerefTransmute);
+        _8 = copy _7 as *const () (PtrToPtr);
+        _9 = copy _8 as usize (Transmute);
+        _10 = Sub(const <i32 as std::mem::SizedTypeProperties>::ALIGN, const 1_usize);
+        _11 = BitAnd(copy _9, copy _10);
+        _12 = Eq(copy _11, const 0_usize);
+        assert(copy _12, "misaligned pointer dereference: address must be a multiple of {} but is {}", const <i32 as std::mem::SizedTypeProperties>::ALIGN, copy _9) -> [success: bb6, unwind unreachable];
+    }
+
+    bb2: {
+        _0 = move (_6.0: i32);
+        drop(_2) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        return;
+    }
+
+    bb4 (cleanup): {
+        drop(_2) -> [return: bb5, unwind terminate(cleanup)];
+    }
+
+    bb5 (cleanup): {
+        resume;
+    }
+
+    bb6: {
+        _13 = copy _7 as *const () (PtrToPtr);
+        _14 = copy _13 as usize (Transmute);
+        _15 = Ne(const <i32 as std::mem::SizedTypeProperties>::SIZE, const 0_usize);
+        _16 = Eq(copy _14, const 0_usize);
+        _17 = BitAnd(copy _16, copy _15);
+        _18 = Not(copy _17);
+        assert(copy _18, "null pointer dereference occurred") -> [success: bb7, unwind unreachable];
+    }
+
+    bb7: {
+        _5 = copy (*_7);
+        _6 = AddWithOverflow(copy _3, copy _5);
+        assert(!move (_6.1: bool), "attempt to compute `{} + {}`, which would overflow", move _3, move _5) -> [success: bb2, unwind: bb4];
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let _1: i32;
+    let _3: &i32;
+    let mut _5: i32;
+    let _7: &Wrapper;
+    let mut _8: std::boxed::Box<i32>;
+    let mut _9: i32;
+    let _10: ();
+    let mut _11: std::fmt::Arguments<'_>;
+    let mut _13: &i32;
+    let mut _14: &i32;
+    let mut _16: core::fmt::rt::Argument<'_>;
+    let mut _17: core::fmt::rt::Argument<'_>;
+    let mut _18: &[u8; 35];
+    let _19: &[core::fmt::rt::Argument<'_>; 2];
+    let mut _20: &i32;
+    let mut _21: &i32;
+    scope 1 {
+        debug x => _1;
+        let _2: i32;
+        scope 2 {
+            debug a => _2;
+            let _4: Wrapper;
+            scope 3 {
+                debug w => _4;
+                let _6: i32;
+                scope 4 {
+                    debug b => _6;
+                    let _12: (&i32, &i32);
+                    scope 5 {
+                        debug args => _12;
+                        let _15: [core::fmt::rt::Argument<'_>; 2];
+                        scope 6 {
+                            debug args => _15;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    bb0: {
+        _1 = std::hint::black_box::<i32>(const 7_i32) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _3 = &_1;
+        _2 = load(copy _3) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _5 = std::hint::black_box::<i32>(const 30_i32) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _4 = Wrapper(move _5);
+        _7 = &_4;
+        _9 = std::hint::black_box::<i32>(const 5_i32) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _8 = Box::<i32>::new(move _9) -> [return: bb5, unwind continue];
+    }
+
+    bb5: {
+        _6 = load_wrapper(copy _7, move _8) -> [return: bb6, unwind continue];
+    }
+
+    bb6: {
+        _13 = &_2;
+        _14 = &_6;
+        _12 = (move _13, move _14);
+        _20 = no_retag copy (_12.0: &i32);
+        _16 = core::fmt::rt::Argument::<'_>::new_display::<i32>(copy _20) -> [return: bb7, unwind continue];
+    }
+
+    bb7: {
+        _21 = no_retag copy (_12.1: &i32);
+        _17 = core::fmt::rt::Argument::<'_>::new_display::<i32>(copy _21) -> [return: bb8, unwind continue];
+    }
+
+    bb8: {
+        _15 = [move _16, move _17];
+        _18 = const b"\x0bload(&7) = \xc0\x11, load_wrapper = \xc0\x01\n\x00";
+        _19 = &_15;
+        _11 = Arguments::<'_>::new::<35, 2>(move _18, copy _19) -> [return: bb9, unwind continue];
+    }
+
+    bb9: {
+        _10 = std::io::_print(move _11) -> [return: bb10, unwind continue];
+    }
+
+    bb10: {
+        return;
+    }
+}
+
+alloc1 (size: 35, align: 1) {
+    0x00 │ 0b 6c 6f 61 64 28 26 37 29 20 3d 20 c0 11 2c 20 │ .load(&7) = .., 
+    0x10 │ 6c 6f 61 64 5f 77 72 61 70 70 65 72 20 3d 20 c0 │ load_wrapper = .
+    0x20 │ 01 0a 00                                        │ ...
+}
+
+fn Wrapper(_1: i32) -> Wrapper {
+    let mut _0: Wrapper;
+
+    bb0: {
+        _0 = Wrapper(move _1);
+        return;
+    }
+}
+
+// MIR FOR CTFE
+fn Wrapper(_1: i32) -> Wrapper {
+    let mut _0: Wrapper;
+
+    bb0: {
+        _0 = Wrapper(move _1);
+        return;
+    }
+}
