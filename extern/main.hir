@@ -1,0 +1,40 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `extern` deals with foreign (non-Rust) ABIs and linkage.
+//  * `unsafe extern "C" { ... }` declares functions defined elsewhere (here: libc, which std
+//    already links). Edition 2024 requires the block to be marked `unsafe`; items can then be
+//    marked `safe` (callable without `unsafe`) or default to `unsafe`.
+//  * `extern "C" fn` defines a Rust function using the C calling convention.
+
+use std::ffi::c_char;
+
+extern "C" {
+    fn fabs(x: f64) -> f64;
+    // declared safe: fabs is defined for every input
+    // (C's `abs` would NOT qualify: abs(INT_MIN) is undefined behavior)
+    unsafe fn strlen(s: *const c_char)
+        -> usize; // unsafe: needs a valid NUL-terminated pointer
+}
+
+// Callable from C as `size_t c_magnitude(double, const char*)`.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+extern "C" fn c_magnitude(x: f64, s: *const c_char)
+    ->
+        usize {
+    let len = unsafe { strlen(s) }; // caller must uphold strlen's contract
+    fabs(x) as usize + len
+}
+
+fn main() {
+    let x = std::hint::black_box(-5.0);
+    let s = std::hint::black_box(c"hello\x00".as_ptr());
+    {
+        ::std::io::_print({
+                super let args = (&c_magnitude(x, s),);
+                super let args = [format_argument::new_display(args.0)];
+                unsafe { format_arguments::new(b"\xc0\x01\n\x00", &args) }
+            });
+    };
+}
