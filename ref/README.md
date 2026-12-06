@@ -132,5 +132,5 @@ At O2 `name_len` is inlined down to one load of the String's length field (offse
 
 ## Build
 
-    make        # ./main, main.mir, main.O0.ll, main.O2.ll
+    make        # ./main, main.hir, main.mir, main.O0.ll, main.O2.ll
     make run
