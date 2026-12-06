@@ -65,10 +65,12 @@ changes visible in HIR are the usual ones: `#[attr = ...]` attributes and `print
 
 ## In MIR
 
-MIR (Mid-level IR) is rustc's control-flow-graph form of each function after type checking and
-desugaring; borrow checking runs on it (that is where E0373/E0382 are detected), so this MIR is
-already proven valid. The closure is an aggregate whose field is the captured `name`, built with
-`move _1` - the `String` itself, not `&_1`:
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks. It is built
+from THIR, and the borrow checker then runs on it; `main.mir` is the final MIR, printed after borrow
+checking and the later MIR passes, i.e. the version rustc turns into LLVM IR. (The MIR the borrow
+checker analyses is in `main.renumber.mir` and `main.nll.mir`.) E0373/E0382 are detected there. The
+closure is an aggregate whose field is the captured `name`, built with `move _1` - the `String`
+itself, not `&_1`:
 
 ```mir
 fn make_counter(_1: String) -> Box<dyn Fn(u32) -> usize> {
