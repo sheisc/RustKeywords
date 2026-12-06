@@ -1,0 +1,54 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `dyn Trait` is a trait object: a value of unknown concrete type, used via
+// a fat pointer (data ptr + vtable ptr). Method calls go through the vtable
+// at run time (dynamic dispatch).
+use std::hint::black_box;
+
+trait Shape {
+    fn area(&self)
+    -> u32;
+}
+struct Square(u32);
+struct Rect(u32, u32);
+impl Shape for Square {
+    fn area(&self) -> u32 { self.0 * self.0 }
+}
+impl Shape for Rect {
+    fn area(&self) -> u32 { self.0 * self.1 }
+}
+
+// One compiled function for every Shape: it cannot know which `area` to call.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn describe(s: &'_ dyn Shape) -> u32 { s.area() + 1 }
+
+fn main() {
+    let shapes: [&dyn Shape; 2] =
+        [&Square(black_box(3)), &Rect(black_box(4), 5)];
+    {
+        let _t =
+            match into_iter(shapes) {
+                mut iter =>
+                    loop {
+                        match next(&mut iter) {
+                            None {} => break,
+                            Some {  0: s } => {
+                                {
+                                    ::std::io::_print({
+                                            super let args = (&describe(black_box(s)),);
+                                            super let args = [format_argument::new_display(args.0)];
+                                            unsafe {
+                                                format_arguments::new(b"\x0bdescribe = \xc0\x01\n\x00",
+                                                    &args)
+                                            }
+                                        });
+                                };
+                            }
+                        }
+                    },
+            };
+        _t
+    }
+}
