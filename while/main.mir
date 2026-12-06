@@ -1,0 +1,112 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn gcd(_1: u32, _2: u32) -> u32 {
+    debug a => _1;
+    debug b => _2;
+    let mut _0: u32;
+    let mut _3: bool;
+    let mut _4: u32;
+    let _5: u32;
+    let mut _6: u32;
+    let mut _7: u32;
+    let mut _8: bool;
+    let mut _9: u32;
+    scope 1 {
+        debug t => _5;
+    }
+
+    bb0: {
+        goto -> bb1;
+    }
+
+    bb1: {
+        _4 = copy _2;
+        _3 = Ne(move _4, const 0_u32);
+        switchInt(move _3) -> [0: bb4, otherwise: bb2];
+    }
+
+    bb2: {
+        _6 = copy _1;
+        _7 = copy _2;
+        _8 = Eq(copy _7, const 0_u32);
+        assert(!move _8, "attempt to calculate the remainder of `{}` with a divisor of zero", copy _6) -> [success: bb3, unwind continue];
+    }
+
+    bb3: {
+        _5 = Rem(move _6, move _7);
+        _9 = copy _2;
+        _1 = move _9;
+        _2 = copy _5;
+        goto -> bb1;
+    }
+
+    bb4: {
+        _0 = copy _1;
+        return;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let _1: u32;
+    let mut _2: u32;
+    let mut _3: u32;
+    let _4: ();
+    let mut _5: std::fmt::Arguments<'_>;
+    let mut _7: &u32;
+    let mut _9: core::fmt::rt::Argument<'_>;
+    let mut _10: &[u8; 19];
+    let _11: &[core::fmt::rt::Argument<'_>; 1];
+    let mut _12: &u32;
+    scope 1 {
+        debug r => _1;
+        let _6: (&u32,);
+        scope 2 {
+            debug args => _6;
+            let _8: [core::fmt::rt::Argument<'_>; 1];
+            scope 3 {
+                debug args => _8;
+            }
+        }
+    }
+
+    bb0: {
+        _2 = std::hint::black_box::<u32>(const 48_u32) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _3 = std::hint::black_box::<u32>(const 18_u32) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _1 = gcd(move _2, move _3) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _7 = &_1;
+        _6 = (move _7,);
+        _12 = no_retag copy (_6.0: &u32);
+        _9 = core::fmt::rt::Argument::<'_>::new_display::<u32>(copy _12) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _8 = [move _9];
+        _10 = const b"\x0egcd(48, 18) = \xc0\x01\n\x00";
+        _11 = &_8;
+        _5 = Arguments::<'_>::new::<19, 1>(move _10, copy _11) -> [return: bb5, unwind continue];
+    }
+
+    bb5: {
+        _4 = std::io::_print(move _5) -> [return: bb6, unwind continue];
+    }
+
+    bb6: {
+        return;
+    }
+}
+
+alloc1 (size: 19, align: 1) {
+    0x00 │ 0e 67 63 64 28 34 38 2c 20 31 38 29 20 3d 20 c0 │ .gcd(48, 18) = .
+    0x10 │ 01 0a 00                                        │ ...
+}
