@@ -47,6 +47,33 @@ Shared boilerplate (see [../README.md#common-boilerplate](../README.md#common-bo
 `#[unsafe(no_mangle)]` keeps the symbol name `biggest`; `#[inline(never)]` keeps it a separate
 function; `std::hint::black_box` hides values from the optimizer; `println!` prints a formatted line.
 
+## In HIR
+
+HIR (High-level IR) is the crate after macro expansion, name resolution and desugaring; type
+checking runs on it, but the inferred types live in side tables, so `main.hir` still looks like
+untyped Rust source. `use` items are kept as written, including the renaming `as` and the
+implicit prelude import that every module gets:
+
+```hir
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+...
+use std::cmp::max;
+use std::collections::HashMap as Map;
+...
+use shapes::perimeter;
+...
+    max(a, b) + perimeter(a, b)
+...
+    let mut m = Map::new();
+```
+
+The printed call sites still use the short names (`max`, `Map::new`), although each path has
+already been resolved to its definition (`std::cmp::max`, `HashMap::new`) behind the scenes. Type
+checking then infers the generic arguments, which is why MIR, below, shows `std::cmp::max::<u32>`
+and `HashMap` and no `use` at all.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow-graph form of each function after type checking and
