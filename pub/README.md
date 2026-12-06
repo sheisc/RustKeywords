@@ -88,9 +88,12 @@ trace in generated code either.
 
 ## In MIR
 
-MIR (Mid-level IR) is rustc's control-flow-graph form of each function after type checking and
-desugaring; borrow checking (and privacy checking, even earlier) has already run, so MIR has no
-notion of `pub` at all. Fields are just numbered by declaration order (`owner` = `.0`, `cents` = `.1`):
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks. It is built
+from THIR, and the borrow checker then runs on it; `main.mir` is the final MIR, printed after borrow
+checking and the later MIR passes, i.e. the version rustc turns into LLVM IR. (The MIR the borrow
+checker analyses is in `main.renumber.mir` and `main.nll.mir`.) Privacy checking ran even earlier,
+so MIR has no notion of `pub` at all. Fields are just numbered by declaration order (`owner` = `.0`,
+`cents` = `.1`):
 
 ```mir
 fn deposit(_1: &mut Account, _2: u64) -> () {
