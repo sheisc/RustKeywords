@@ -1,0 +1,201 @@
+// MIR for `SECS_PER_HOUR` 0 renumber
+
+const SECS_PER_HOUR: u64 = {
+    let mut _0: u64;
+
+    bb0: {
+        _0 = minutes(const 60_u64) -> [return: bb1, unwind: bb2];
+    }
+
+    bb1: {
+        return;
+    }
+
+    bb2 (cleanup): {
+        resume;
+    }
+}
+// MIR for `main` 0 renumber
+
+| User Type Annotations
+| 0: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:20:23: 20:26, inferred_ty: for<'a> fn(&'a u64) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<u64>}
+| 1: user_ty: Canonical { value: TypeOf(Arguments<'_>::new<^c_BoundConst { var: 1, .. }, ^c_BoundConst { var: 2, .. }> at <impl core::fmt::<{impl#4}> for Arguments<'_>>), max_universe: U0, var_kinds: [Region(U0), Const(U0), Const(U0), Region(U0)] }, span: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61, inferred_ty: unsafe fn(&[u8; 15], &[core::fmt::rt::Argument<'_>; 1]) -> std::fmt::Arguments<'_> {std::fmt::Arguments::<'_>::new::<15, 1>}
+|
+fn main() -> () {
+    let mut _0: ();
+    let _1: u64;
+    let mut _2: u64;
+    let mut _3: u64;
+    let _4: ();
+    let _5: ();
+    let mut _6: std::fmt::Arguments<'_>;
+    let mut _8: &u64;
+    let mut _10: core::fmt::rt::Argument<'_>;
+    let mut _11: &u64;
+    let mut _12: &[u8; 15];
+    let _13: &[u8; 15];
+    let mut _14: &[core::fmt::rt::Argument<'_>; 1];
+    let _15: &[core::fmt::rt::Argument<'_>; 1];
+    scope 1 {
+        debug s => _1;
+        let _7: (&u64,);
+        scope 2 {
+            debug args => _7;
+            let _9: [core::fmt::rt::Argument<'_>; 1];
+            scope 3 {
+                debug args => _9;
+            }
+        }
+    }
+
+    bb0: {
+        StorageLive(_1);
+        StorageLive(_2);
+        _2 = std::hint::black_box::<u64>(const 2_u64) -> [return: bb1, unwind: bb7];
+    }
+
+    bb1: {
+        StorageLive(_3);
+        _3 = std::hint::black_box::<u64>(const 30_u64) -> [return: bb2, unwind: bb7];
+    }
+
+    bb2: {
+        _1 = to_secs(move _2, move _3) -> [return: bb3, unwind: bb7];
+    }
+
+    bb3: {
+        StorageDead(_3);
+        StorageDead(_2);
+        FakeRead(ForLet(None), _1);
+        StorageLive(_4);
+        StorageLive(_5);
+        StorageLive(_6);
+        StorageLive(_7);
+        StorageLive(_8);
+        _8 = &_1;
+        _7 = (move _8,);
+        StorageDead(_8);
+        FakeRead(ForLet(None), _7);
+        StorageLive(_9);
+        StorageLive(_10);
+        StorageLive(_11);
+        _11 = &(*(_7.0: &u64));
+        _10 = core::fmt::rt::Argument::<'_>::new_display::<u64>(move _11) -> [return: bb4, unwind: bb7];
+    }
+
+    bb4: {
+        StorageDead(_11);
+        _9 = [move _10];
+        StorageDead(_10);
+        FakeRead(ForLet(None), _9);
+        StorageLive(_12);
+        StorageLive(_13);
+        _13 = const b"\x082h30m = \xc0\x03 s\n\x00";
+        _12 = &(*_13);
+        StorageLive(_14);
+        StorageLive(_15);
+        _15 = &_9;
+        _14 = &(*_15);
+        _6 = Arguments::<'_>::new::<15, 1>(move _12, move _14) -> [return: bb5, unwind: bb7];
+    }
+
+    bb5: {
+        StorageDead(_15);
+        StorageDead(_14);
+        StorageDead(_13);
+        StorageDead(_12);
+        _5 = std::io::_print(move _6) -> [return: bb6, unwind: bb7];
+    }
+
+    bb6: {
+        StorageDead(_6);
+        StorageDead(_9);
+        StorageDead(_7);
+        StorageDead(_5);
+        _4 = const ();
+        StorageDead(_4);
+        _0 = const ();
+        StorageDead(_1);
+        return;
+    }
+
+    bb7 (cleanup): {
+        resume;
+    }
+}
+
+alloc2 (size: 15, align: 1) {
+    08 32 68 33 30 6d 20 3d 20 c0 03 20 73 0a 00    │ .2h30m = .. s..
+}
+// MIR for `minutes` 0 renumber
+
+fn minutes(_1: u64) -> u64 {
+    debug m => _1;
+    let mut _0: u64;
+    let mut _2: u64;
+    let mut _3: (u64, bool);
+
+    bb0: {
+        StorageLive(_2);
+        _2 = copy _1;
+        _3 = MulWithOverflow(copy _2, const SECS_PER_MIN);
+        assert(!move (_3.1: bool), "attempt to compute `{} * {}`, which would overflow", move _2, const SECS_PER_MIN) -> [success: bb1, unwind: bb2];
+    }
+
+    bb1: {
+        _0 = move (_3.0: u64);
+        StorageDead(_2);
+        return;
+    }
+
+    bb2 (cleanup): {
+        resume;
+    }
+}
+// MIR for `to_secs` 0 renumber
+
+fn to_secs(_1: u64, _2: u64) -> u64 {
+    debug h => _1;
+    debug m => _2;
+    let mut _0: u64;
+    let mut _3: u64;
+    let mut _4: u64;
+    let mut _5: (u64, bool);
+    let mut _6: u64;
+    let mut _7: u64;
+    let mut _8: (u64, bool);
+
+    bb0: {
+        StorageLive(_3);
+        StorageLive(_4);
+        _4 = copy _1;
+        _5 = MulWithOverflow(copy _4, const SECS_PER_HOUR);
+        assert(!move (_5.1: bool), "attempt to compute `{} * {}`, which would overflow", move _4, const SECS_PER_HOUR) -> [success: bb1, unwind: bb4];
+    }
+
+    bb1: {
+        _3 = move (_5.0: u64);
+        StorageDead(_4);
+        StorageLive(_6);
+        StorageLive(_7);
+        _7 = copy _2;
+        _6 = minutes(move _7) -> [return: bb2, unwind: bb4];
+    }
+
+    bb2: {
+        StorageDead(_7);
+        _8 = AddWithOverflow(copy _3, copy _6);
+        assert(!move (_8.1: bool), "attempt to compute `{} + {}`, which would overflow", move _3, move _6) -> [success: bb3, unwind: bb4];
+    }
+
+    bb3: {
+        _0 = move (_8.0: u64);
+        StorageDead(_6);
+        StorageDead(_3);
+        return;
+    }
+
+    bb4 (cleanup): {
+        resume;
+    }
+}
