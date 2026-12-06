@@ -1,0 +1,42 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `trait` declares a set of methods that types can implement (an interface).
+// Used as a generic bound, calls are resolved at compile time (static dispatch).
+use std::hint::black_box;
+
+trait Area {
+    fn area(&self)
+    -> u32;
+}
+
+struct Square(u32);
+
+impl Area for Square {
+    fn area(&self) -> u32 { self.0 * self.0 }
+}
+
+// Generic over any `T: Area`; monomorphized per T, so `x.area()` is a direct call.
+fn twice<T>(x: &'_ T) -> u32 where T: Area { x.area() * 2 }
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn square_twice(s: &'_ Square)
+    ->
+        u32 {
+    twice(s) // instantiates twice::<Square>
+}
+
+fn main() {
+    let s = Square(black_box(3));
+    {
+        ::std::io::_print({
+                super let args = (&square_twice(&s),);
+                super let args = [format_argument::new_display(args.0)];
+                unsafe {
+                    format_arguments::new(b"\rtwice area = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
