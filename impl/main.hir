@@ -1,0 +1,32 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `impl` attaches functions (methods / associated functions) to a type,
+// or implements a trait for a type. Methods are ordinary functions whose
+// first parameter is the receiver (`self`).
+use std::hint::black_box;
+
+struct Counter {
+    n: u32,
+}
+
+impl Counter {
+    // A method: `c.bump(k)` is sugar for `Counter::bump(&mut c, k)`.
+    #[attr = NoMangle]
+    #[attr = Inline(Never)]
+    fn bump(&mut self, k: u32) { self.n += k; }
+}
+
+fn main() {
+    let mut c = Counter { n: black_box(1) };
+    c.bump(black_box(41));
+    {
+        ::std::io::_print({
+                super let args = (&c.n,);
+                super let args = [format_argument::new_display(args.0)];
+                unsafe {
+                    format_arguments::new(b"\x04n = \xc0\x01\n\x00", &args)
+                }
+            });
+    };
+}
