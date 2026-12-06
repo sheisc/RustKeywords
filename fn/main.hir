@@ -1,0 +1,28 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `fn` declares a function: a named block of code with typed parameters
+// and a return type. The last expression (no `;`) is the return value.
+use std::hint::black_box;
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn add(a: i32, b: i32)
+    ->
+        i32 {
+    a + b // tail expression = return value (overflow-checked in debug builds)
+}
+
+fn main() {
+    let r = add(black_box(40), black_box(2));
+    {
+        ::std::io::_print({
+                super let args = (&r,);
+                super let args = [format_argument::new_display(args.0)];
+                unsafe {
+                    format_arguments::new(b"\radd(40, 2) = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
