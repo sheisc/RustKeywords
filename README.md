@@ -1,4 +1,4 @@
-# RustKeywords: Rust keywords, down to MIR and LLVM IR
+# RustKeywords: Rust keywords, down to HIR, MIR and LLVM IR
 
 Each subdirectory is a small, self-contained Cargo project that demonstrates one Rust keyword with the
 simplest possible example. Building it also generates the compiler's intermediate representations, so
@@ -7,12 +7,15 @@ you can see how the keyword's semantics are implemented:
 | File | What it is |
 | :--- | :--------- |
 | `src/main.rs` | The example |
+| `main.hir` | HIR (High-level IR): the program after name resolution and desugaring (`for`, `while let`, `?`, `async` rewritten into `loop`, `match` and calls) |
 | `main.mir` | MIR (Mid-level IR) of the unoptimized build: the program after type checking and desugaring, the form the borrow checker works on, just before LLVM IR |
 | `main.O0.ll` | Unoptimized LLVM IR (`-C opt-level=0`): a near-literal translation of the source |
 | `main.O2.ll` | Optimized LLVM IR (`-C opt-level=2`): what a release build actually runs |
-| `README.md` | The syntax and semantics of the example, with excerpts from the MIR and IR |
+| `README.md` | The syntax and semantics of the example, with excerpts from the MIR and LLVM IR |
 
-The `.mir` and `.ll` files are committed, so you can read them without building.
+The `.hir`, `.mir` and `.ll` files are committed, so you can read them without building.
+
+The compiler pipeline is: source → AST → **HIR** → **THIR** → **MIR** → **LLVM IR** → machine code.
 
 ## Build
 
@@ -21,10 +24,14 @@ Requires Rust >= 1.85 (edition 2024); the examples were generated with Rust 1.10
 
 ```sh
 cd mut
-make        # builds ./main and generates main.mir, main.O0.ll, main.O2.ll
+make        # builds ./main and generates main.hir, main.mir, main.O0.ll, main.O2.ll
 make run    # runs the example
-make clean  # removes build output (keeps main.mir and the .ll files)
+make clean  # removes build output (keeps the generated .hir, .mir and .ll files)
 ```
+
+HIR can only be printed with the unstable `-Zunpretty` option, so `Makefile.common` sets
+`RUSTC_BOOTSTRAP=1` for that command only. That unlocks unstable options on the stable compiler;
+it is used just to print these files, never for the real build.
 
 Note: the unoptimized build uses Cargo's dev profile, which has integer overflow checks enabled, so
 `main.mir` and `main.O0.ll` contain overflow checks (`AddWithOverflow` + `assert` in MIR,
@@ -113,8 +120,17 @@ error, so they have no example here:
 
 The keyword list follows [The Rust Reference: Keywords](https://doc.rust-lang.org/reference/keywords.html).
 
-## Reading MIR and LLVM IR
+## Reading HIR, THIR, MIR and LLVM IR
 
+- **HIR** looks like Rust source, but desugared: e.g. a `for` loop appears as
+  `match into_iter(v) { mut iter => loop { match next(&mut iter) { None {} => break, Some { 0: x } => ... } } }`,
+  and attributes appear as `#[attr = ...]`. Type checking runs on HIR; its results are kept in side
+  tables, so the HIR itself still looks untyped.
+- **THIR** (Typed HIR) is the stage between HIR and MIR: a tree per function body in which every
+  expression has its type, and method calls, overloaded operators (e.g. `AddAssign::add_assign` for
+  `s += x` when `x` is a `&i32`) and automatic borrows are explicit. The exhaustiveness check for `match`
+  and the `unsafe` check run on THIR. It is not generated here because its dump is very large; to see it,
+  run `RUSTC_BOOTSTRAP=1 cargo rustc --bin main -- -Zunpretty=thir-tree` in a subproject.
 - **MIR** is a control-flow graph per function. `_0` is the return value, `_1`, `_2`, … are the
   arguments and then the locals. Code is split into basic blocks `bb0`, `bb1`, …, each ending in a
   terminator such as `goto`, `switchInt`, `return`, a call `-> [return: bbN, unwind ...]`, or an

@@ -1,12 +1,15 @@
 # Shared build rules for every keyword subproject (included by <keyword>/Makefile).
 #
-#   make        build ./main and generate the MIR and the LLVM IR:
+#   make        build ./main and generate the compiler's intermediate representations:
+#                 main.hir    HIR (High-level IR): the program after name resolution and desugaring
+#                             (for/while let/?/async are rewritten into loop/match/calls)
 #                 main.mir    MIR (Rust's Mid-level IR) of the unoptimized build: the program after
 #                             type checking, borrow checking and desugaring, just before LLVM IR
 #                 main.O0.ll  unoptimized LLVM IR (-C opt-level=0): a literal translation of the source
 #                 main.O2.ll  optimized   LLVM IR (-C opt-level=2): what actually runs in a release build
 #   make run    run the example
-#   make clean  remove build output (main.mir and the .ll files are kept; they are committed on purpose)
+#   make clean  remove build output (main.hir, main.mir and the .ll files are kept;
+#               they are committed on purpose)
 
 # Use the rustup toolchain (edition 2024 needs Rust >= 1.85).
 export PATH := $(HOME)/.cargo/bin:$(PATH)
@@ -14,11 +17,16 @@ export PATH := $(HOME)/.cargo/bin:$(PATH)
 # One codegen unit => one .ll file; no debug info => readable IR.
 IR_FLAGS = -C codegen-units=1 -C debuginfo=0
 
-all: main.mir main.O0.ll main.O2.ll main
+all: main.hir main.mir main.O0.ll main.O2.ll main
 
 main: src/*.rs Cargo.toml
 	cargo build -q --release
 	cp target/release/main ./main
+
+# HIR can only be printed with the unstable -Zunpretty option. RUSTC_BOOTSTRAP=1 allows it on
+# the stable compiler; it is used only to print these files, never for the real build.
+main.hir: src/*.rs Cargo.toml
+	RUSTC_BOOTSTRAP=1 cargo rustc -q --bin main -- -Zunpretty=hir > main.hir
 
 main.mir: src/*.rs Cargo.toml
 	cargo rustc -q --bin main -- $(IR_FLAGS) -C opt-level=0 --emit=mir=main.mir
