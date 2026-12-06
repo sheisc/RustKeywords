@@ -4,15 +4,95 @@
 byte; `false` is the bit pattern `0x00` (and `true` is `0x01`; other patterns are
 undefined behavior). `false as u8` is `0`, and `bool::default()` is `false`.
 
-## Example
+## Syntax and semantics of the example
 
-`has_zero(xs)` starts with `let mut found = false;` and sets it to `true` if any element
-is zero. `main` prints `has_zero([3,1,4]) = false, false as u8 = 0`.
+```rust
+pub fn has_zero(xs: &[i32]) -> bool {
+    let mut found = false;     // mutable binding initialized with the literal
+    for &x in xs {             // iterate the slice; pattern `&x` copies each i32 out
+        if x == 0 {
+            found = true;      // reassignment (needs `mut`)
+        }
+    }
+    found                      // tail expression = return value
+}
+
+fn main() {
+    let r = has_zero(black_box(&[3, 1, 4]));
+    println!("has_zero([3,1,4]) = {r}, false as u8 = {}", false as u8);
+}
+```
+
+| Syntax | Meaning |
+|---|---|
+| `&[i32]` | slice reference: a fat pointer (data pointer + length), like `std::span<const int32_t>` |
+| `let mut found = false;` | reassignable `bool` binding |
+| `for PAT in EXPR { .. }` | loop over an iterator; `xs` (a `&[i32]`) yields `&i32` items |
+| `&x` | reference pattern: matches `&i32` and binds `x: i32` (a copy) |
+| `x == 0` | comparison giving `bool` |
+| `&[3, 1, 4]` | reference to an array literal `[i32; 3]`, coerced to `&[i32]` |
+| `false as u8` | primitive cast: `0` |
+| `#[unsafe(no_mangle)]`, `#[inline(never)]`, `black_box`, `println!` | see [common boilerplate](../README.md#common-boilerplate) |
+
+## In MIR
+
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks
+(borrow checking runs on it, so this is after borrowck). `false` is the constant operand
+`const false`. `found` is `let mut _2`; the `for` loop is desugared into explicit
+`IntoIterator::into_iter` / `Iterator::next` calls and a `match` on the returned
+`Option<&i32>`:
+
+```
+fn has_zero(_1: &[i32]) -> bool {
+    debug xs => _1;
+    let mut _0: bool;
+    let mut _2: bool;
+    ...
+    bb0: {
+        _2 = const false;
+        _3 = <&[i32] as IntoIterator>::into_iter(copy _1) -> [return: bb1, unwind continue];
+    }
+    ...
+    bb2: {
+        _6 = &mut _4;
+        _5 = <std::slice::Iter<'_, i32> as Iterator>::next(copy _6) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _7 = discriminant(_5);
+        switchInt(move _7) -> [0: bb6, 1: bb5, otherwise: bb4];
+    }
+    ...
+    bb5: {
+        _10 = no_retag copy ((_5 as Some).0: &i32);
+        _8 = copy (*_10);
+        _9 = Eq(copy _8, const 0_i32);
+        switchInt(move _9) -> [0: bb2, otherwise: bb7];
+    }
+
+    bb6: {
+        _0 = copy _2;
+        return;
+    }
+
+    bb7: {
+        _2 = const true;
+        goto -> bb2;
+    }
+}
+```
+
+- Calls end a block: `-> [return: bb1, unwind continue]`.
+- `&mut _4` borrows the iterator for `next`.
+- `discriminant(_5)` reads the `Option` tag: `0` = `None` -> `bb6` (return `found`),
+  `1` = `Some` -> `bb5`.
+- `(*_10)` copies the `i32` out (the `&x` pattern); `switchInt` on the `bool` `_9`
+  treats `0` as `false`.
 
 ## In LLVM IR
 
-At O0, `found` is a one-byte stack slot; initializing it with `false` is `store i8 0`, and
-reading it back is a load plus `trunc nuw` to `i1`:
+At O0, the MIR local `found` is a one-byte stack slot; `_2 = const false` is `store i8 0`,
+and reading it back is a load plus `trunc nuw` to `i1`:
 
 ```llvm
 define dso_local zeroext i1 @has_zero(ptr align 4 %xs.0, i64 %xs.1) unnamed_addr #2 !guid !24 {
@@ -32,9 +112,10 @@ bb7:                                              ; preds = %bb5
   br label %bb2
 ```
 
-At O2 the slot is promoted to SSA and `false` appears directly as the `i1` constant
-`false` - as the initial value of the loop `phi`s and as the result for an empty slice
-(the loop is also vectorized; trimmed here):
+The slice `&[i32]` is passed as two arguments (`%xs.0` pointer, `%xs.1` length). At O2
+the slot is promoted to SSA and `false` appears directly as the `i1` constant `false` - as
+the initial value of the loop `phi`s and as the result for an empty slice (the loop is
+also vectorized; trimmed here):
 
 ```llvm
 bb5.preheader6:                                   ; preds = %bb5.preheader, %middle.block
@@ -52,5 +133,5 @@ bb4:                                              ; preds = %bb5, %middle.block,
 
 ## Build
 
-    make        # builds ./main, main.O0.ll (unoptimized), main.O2.ll (optimized)
+    make        # ./main, main.mir, main.O0.ll, main.O2.ll
     make run
