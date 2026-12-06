@@ -56,6 +56,40 @@ would let safe Rust code trigger UB - unsound. LLVM even exploits it: at O2 a ca
 defined for every `double`, including NaN and infinities; `strlen` does not, because it reads
 memory through a pointer that must be valid and NUL-terminated.
 
+## In HIR
+
+HIR (High-level IR) is the crate after name resolution and desugaring; type checking runs on it,
+but types are kept in side tables, so HIR still looks like untyped Rust. Here the HIR
+pretty-printer is misleading - it drops both `unsafe` on the block and `safe` on `fabs`:
+
+```text
+extern "C" {
+    fn fabs(x: f64) -> f64;
+    // safe to call
+    unsafe fn strlen(s: *const c_char) -> usize; // needs unsafe { }
+}
+...
+fn distance(a: f64, b: f64)
+    ->
+        f64 {
+    fabs(a - b) // no `unsafe` block needed
+}
+```
+
+- The safety of each foreign item is still recorded in HIR (as part of the function's header),
+  it just is not printed: an item with no qualifier is shown without one even though it would
+  default to `unsafe`. Only an explicit `unsafe fn` is printed.
+- The call `fabs(a - b)` needs no `unsafe` block, while `strlen(s)` stays inside `unsafe { }`:
+
+```text
+    let n = unsafe { strlen(s) };
+```
+
+- The check that `strlen` is only called inside `unsafe` runs later, on THIR. After that, MIR
+  (below) has no trace of either `safe` or `unsafe`.
+- Also visible: `c"hello"` printed as `c"hello\x00"` (the NUL is explicit), `#[attr = NoMangle]`,
+  and `println!` already expanded into `::std::io::_print(...)`.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow-graph form of each function after type checking and
