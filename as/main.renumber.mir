@@ -1,0 +1,221 @@
+// MIR for `main` 0 renumber
+
+| User Type Annotations
+| 0: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:26:27: 26:30, inferred_ty: for<'a> fn(&'a u8) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<u8>}
+| 1: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:26:46: 26:49, inferred_ty: for<'a> fn(&'a i64) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<i64>}
+| 2: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:26:65: 26:68, inferred_ty: for<'a> fn(&'a i32) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<i32>}
+| 3: user_ty: Canonical { value: TypeOf(Arguments<'_>::new<^c_BoundConst { var: 1, .. }, ^c_BoundConst { var: 2, .. }> at <impl core::fmt::<{impl#4}> for Arguments<'_>>), max_universe: U0, var_kinds: [Region(U0), Const(U0), Const(U0), Region(U0)] }, span: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61, inferred_ty: unsafe fn(&[u8; 53], &[core::fmt::rt::Argument<'_>; 3]) -> std::fmt::Arguments<'_> {std::fmt::Arguments::<'_>::new::<53, 3>}
+|
+fn main() -> () {
+    let mut _0: ();
+    let _1: u8;
+    let mut _2: i32;
+    let mut _4: i8;
+    let mut _6: f64;
+    let _7: ();
+    let _8: ();
+    let mut _9: std::fmt::Arguments<'_>;
+    let mut _11: &u8;
+    let mut _12: &i64;
+    let mut _13: &i32;
+    let mut _15: core::fmt::rt::Argument<'_>;
+    let mut _16: &u8;
+    let mut _17: core::fmt::rt::Argument<'_>;
+    let mut _18: &i64;
+    let mut _19: core::fmt::rt::Argument<'_>;
+    let mut _20: &i32;
+    let mut _21: &[u8; 53];
+    let _22: &[u8; 53];
+    let mut _23: &[core::fmt::rt::Argument<'_>; 3];
+    let _24: &[core::fmt::rt::Argument<'_>; 3];
+    scope 1 {
+        debug a => _1;
+        let _3: i64;
+        scope 2 {
+            debug b => _3;
+            let _5: i32;
+            scope 3 {
+                debug c => _5;
+                let _10: (&u8, &i64, &i32);
+                scope 4 {
+                    debug args => _10;
+                    let _14: [core::fmt::rt::Argument<'_>; 3];
+                    scope 5 {
+                        debug args => _14;
+                    }
+                }
+            }
+        }
+    }
+
+    bb0: {
+        StorageLive(_1);
+        StorageLive(_2);
+        _2 = std::hint::black_box::<i32>(const 300_i32) -> [return: bb1, unwind: bb12];
+    }
+
+    bb1: {
+        _1 = narrow(move _2) -> [return: bb2, unwind: bb12];
+    }
+
+    bb2: {
+        StorageDead(_2);
+        FakeRead(ForLet(None), _1);
+        StorageLive(_3);
+        StorageLive(_4);
+        _4 = std::hint::black_box::<i8>(const -5_i8) -> [return: bb3, unwind: bb12];
+    }
+
+    bb3: {
+        _3 = widen(move _4) -> [return: bb4, unwind: bb12];
+    }
+
+    bb4: {
+        StorageDead(_4);
+        FakeRead(ForLet(None), _3);
+        StorageLive(_5);
+        StorageLive(_6);
+        _6 = std::hint::black_box::<f64>(const 1.0E+10f64) -> [return: bb5, unwind: bb12];
+    }
+
+    bb5: {
+        _5 = to_int(move _6) -> [return: bb6, unwind: bb12];
+    }
+
+    bb6: {
+        StorageDead(_6);
+        FakeRead(ForLet(None), _5);
+        StorageLive(_7);
+        StorageLive(_8);
+        StorageLive(_9);
+        StorageLive(_10);
+        StorageLive(_11);
+        _11 = &_1;
+        StorageLive(_12);
+        _12 = &_3;
+        StorageLive(_13);
+        _13 = &_5;
+        _10 = (move _11, move _12, move _13);
+        StorageDead(_13);
+        StorageDead(_12);
+        StorageDead(_11);
+        FakeRead(ForLet(None), _10);
+        StorageLive(_14);
+        StorageLive(_15);
+        StorageLive(_16);
+        _16 = &(*(_10.0: &u8));
+        _15 = core::fmt::rt::Argument::<'_>::new_display::<u8>(move _16) -> [return: bb7, unwind: bb12];
+    }
+
+    bb7: {
+        StorageDead(_16);
+        StorageLive(_17);
+        StorageLive(_18);
+        _18 = &(*(_10.1: &i64));
+        _17 = core::fmt::rt::Argument::<'_>::new_display::<i64>(move _18) -> [return: bb8, unwind: bb12];
+    }
+
+    bb8: {
+        StorageDead(_18);
+        StorageLive(_19);
+        StorageLive(_20);
+        _20 = &(*(_10.2: &i32));
+        _19 = core::fmt::rt::Argument::<'_>::new_display::<i32>(move _20) -> [return: bb9, unwind: bb12];
+    }
+
+    bb9: {
+        StorageDead(_20);
+        _14 = [move _15, move _17, move _19];
+        StorageDead(_19);
+        StorageDead(_17);
+        StorageDead(_15);
+        FakeRead(ForLet(None), _14);
+        StorageLive(_21);
+        StorageLive(_22);
+        _22 = const b"\x0c300 as u8 = \xc0\x10, -5i8 as i64 = \xc0\x10, 1e10 as i32 = \xc0\x01\n\x00";
+        _21 = &(*_22);
+        StorageLive(_23);
+        StorageLive(_24);
+        _24 = &_14;
+        _23 = &(*_24);
+        _9 = Arguments::<'_>::new::<53, 3>(move _21, move _23) -> [return: bb10, unwind: bb12];
+    }
+
+    bb10: {
+        StorageDead(_24);
+        StorageDead(_23);
+        StorageDead(_22);
+        StorageDead(_21);
+        _8 = std::io::_print(move _9) -> [return: bb11, unwind: bb12];
+    }
+
+    bb11: {
+        StorageDead(_9);
+        StorageDead(_14);
+        StorageDead(_10);
+        StorageDead(_8);
+        _7 = const ();
+        StorageDead(_7);
+        _0 = const ();
+        StorageDead(_5);
+        StorageDead(_3);
+        StorageDead(_1);
+        return;
+    }
+
+    bb12 (cleanup): {
+        resume;
+    }
+}
+
+alloc1 (size: 53, align: 1) {
+    0x00 │ 0c 33 30 30 20 61 73 20 75 38 20 3d 20 c0 10 2c │ .300 as u8 = ..,
+    0x10 │ 20 2d 35 69 38 20 61 73 20 69 36 34 20 3d 20 c0 │  -5i8 as i64 = .
+    0x20 │ 10 2c 20 31 65 31 30 20 61 73 20 69 33 32 20 3d │ ., 1e10 as i32 =
+    0x30 │ 20 c0 01 0a 00                                  │  ....
+}
+// MIR for `narrow` 0 renumber
+
+fn narrow(_1: i32) -> u8 {
+    debug x => _1;
+    let mut _0: u8;
+    let mut _2: i32;
+
+    bb0: {
+        StorageLive(_2);
+        _2 = copy _1;
+        _0 = move _2 as u8 (IntToInt);
+        StorageDead(_2);
+        return;
+    }
+}
+// MIR for `to_int` 0 renumber
+
+fn to_int(_1: f64) -> i32 {
+    debug f => _1;
+    let mut _0: i32;
+    let mut _2: f64;
+
+    bb0: {
+        StorageLive(_2);
+        _2 = copy _1;
+        _0 = move _2 as i32 (FloatToInt);
+        StorageDead(_2);
+        return;
+    }
+}
+// MIR for `widen` 0 renumber
+
+fn widen(_1: i8) -> i64 {
+    debug x => _1;
+    let mut _0: i64;
+    let mut _2: i8;
+
+    bb0: {
+        StorageLive(_2);
+        _2 = copy _1;
+        _0 = move _2 as i64 (IntToInt);
+        StorageDead(_2);
+        return;
+    }
+}
