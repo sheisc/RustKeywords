@@ -81,10 +81,11 @@ already checked). In MIR, below, the module structure disappears entirely.
 
 ## In MIR
 
-MIR (Mid-level IR) is rustc's simplified, control-flow-graph form of a function after type
-checking and desugaring; borrow checking runs on it, so `main.mir` is already borrow-checked.
-Modules leave no trace: functions are printed by bare name (`fn area`, `fn cm_to_mm`), as if
-they were in one namespace:
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks. It is built
+from THIR, and the borrow checker then runs on it; `main.mir` is the final MIR, printed after borrow
+checking and the later MIR passes, i.e. the version rustc turns into LLVM IR. (The MIR the borrow
+checker analyses is in `main.renumber.mir` and `main.nll.mir`.) Modules leave no trace: functions
+are printed by bare name (`fn area`, `fn cm_to_mm`), as if they were in one namespace:
 
 ```mir
 fn area(_1: u32, _2: u32) -> u32 {
