@@ -79,7 +79,10 @@ returned by `next`.
 
 ## In MIR
 
-MIR is rustc's control-flow-graph IR; borrowck runs on it, so this is after borrow checking:
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks. It is built
+from THIR, and the borrow checker then runs on it; `main.mir` is the final MIR, printed after borrow
+checking and the later MIR passes, i.e. the version rustc turns into LLVM IR. (The MIR the borrow
+checker analyses is in `main.renumber.mir` and `main.nll.mir`.) From `main.mir`:
 
 ```
 fn sum_slice(_1: &[i32]) -> i32 {
