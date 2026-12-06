@@ -1,0 +1,234 @@
+// MIR for `bank::checked` 0 renumber
+
+fn checked(_1: u64) -> u64 {
+    debug c => _1;
+    let mut _0: u64;
+    let mut _2: u64;
+
+    bb0: {
+        StorageLive(_2);
+        _2 = copy _1;
+        _0 = <u64 as Ord>::min(move _2, const 1000000_u64) -> [return: bb1, unwind: bb2];
+    }
+
+    bb1: {
+        StorageDead(_2);
+        return;
+    }
+
+    bb2 (cleanup): {
+        resume;
+    }
+}
+// MIR for `bank::deposit` 0 renumber
+
+fn deposit(_1: &mut Account, _2: u64) -> () {
+    debug acc => _1;
+    debug cents => _2;
+    let mut _0: ();
+    let mut _3: u64;
+    let mut _4: u64;
+    let mut _5: (u64, bool);
+
+    bb0: {
+        StorageLive(_3);
+        StorageLive(_4);
+        _4 = copy _2;
+        _3 = checked(move _4) -> [return: bb1, unwind: bb3];
+    }
+
+    bb1: {
+        StorageDead(_4);
+        _5 = AddWithOverflow(copy ((*_1).1: u64), copy _3);
+        assert(!move (_5.1: bool), "attempt to compute `{} + {}`, which would overflow", copy ((*_1).1: u64), move _3) -> [success: bb2, unwind: bb3];
+    }
+
+    bb2: {
+        ((*_1).1: u64) = move (_5.0: u64);
+        StorageDead(_3);
+        _0 = const ();
+        return;
+    }
+
+    bb3 (cleanup): {
+        resume;
+    }
+}
+// MIR for `bank::<impl at src/main.rs:9:5: 9:17>::balance` 0 renumber
+
+fn bank::<impl at src/main.rs:9:5: 9:17>::balance(_1: &Account) -> u64 {
+    debug self => _1;
+    let mut _0: u64;
+
+    bb0: {
+        _0 = copy ((*_1).1: u64);
+        return;
+    }
+}
+// MIR for `bank::<impl at src/main.rs:9:5: 9:17>::new` 0 renumber
+
+fn bank::<impl at src/main.rs:9:5: 9:17>::new(_1: &str) -> Account {
+    debug owner => _1;
+    let mut _0: bank::Account;
+    let mut _2: &str;
+
+    bb0: {
+        StorageLive(_2);
+        _2 = copy _1;
+        _0 = Account { owner: move _2, cents: const 0_u64 };
+        StorageDead(_2);
+        return;
+    }
+}
+// MIR for `main` 0 renumber
+
+| User Type Annotations
+| 0: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:35:15: 35:17, inferred_ty: for<'a> fn(&'a &str) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<&str>}
+| 1: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:35:22: 35:24, inferred_ty: for<'a> fn(&'a u64) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<u64>}
+| 2: user_ty: Canonical { value: TypeOf(Arguments<'_>::new<^c_BoundConst { var: 1, .. }, ^c_BoundConst { var: 2, .. }> at <impl core::fmt::<{impl#4}> for Arguments<'_>>), max_universe: U0, var_kinds: [Region(U0), Const(U0), Const(U0), Region(U0)] }, span: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61, inferred_ty: unsafe fn(&[u8; 17], &[core::fmt::rt::Argument<'_>; 2]) -> std::fmt::Arguments<'_> {std::fmt::Arguments::<'_>::new::<17, 2>}
+|
+fn main() -> () {
+    let mut _0: ();
+    let mut _1: bank::Account;
+    let _2: ();
+    let mut _3: &mut bank::Account;
+    let mut _4: &mut bank::Account;
+    let mut _5: u64;
+    let _6: ();
+    let _7: ();
+    let mut _8: std::fmt::Arguments<'_>;
+    let mut _10: &&str;
+    let mut _11: &u64;
+    let _12: u64;
+    let mut _13: &bank::Account;
+    let mut _15: core::fmt::rt::Argument<'_>;
+    let mut _16: &&str;
+    let mut _17: core::fmt::rt::Argument<'_>;
+    let mut _18: &u64;
+    let mut _19: &[u8; 17];
+    let _20: &[u8; 17];
+    let mut _21: &[core::fmt::rt::Argument<'_>; 2];
+    let _22: &[core::fmt::rt::Argument<'_>; 2];
+    scope 1 {
+        debug acc => _1;
+        let _9: (&&str, &u64);
+        scope 2 {
+            debug args => _9;
+            let _14: [core::fmt::rt::Argument<'_>; 2];
+            scope 3 {
+                debug args => _14;
+            }
+        }
+    }
+
+    bb0: {
+        StorageLive(_1);
+        _1 = Account::new(const "ann") -> [return: bb1, unwind: bb9];
+    }
+
+    bb1: {
+        FakeRead(ForLet(None), _1);
+        StorageLive(_2);
+        StorageLive(_3);
+        StorageLive(_4);
+        _4 = &mut _1;
+        _3 = &mut (*_4);
+        StorageLive(_5);
+        _5 = std::hint::black_box::<u64>(const 250_u64) -> [return: bb2, unwind: bb9];
+    }
+
+    bb2: {
+        _2 = deposit(move _3, move _5) -> [return: bb3, unwind: bb9];
+    }
+
+    bb3: {
+        StorageDead(_5);
+        StorageDead(_3);
+        StorageDead(_4);
+        StorageDead(_2);
+        StorageLive(_6);
+        StorageLive(_7);
+        StorageLive(_8);
+        StorageLive(_9);
+        StorageLive(_10);
+        _10 = &(_1.0: &str);
+        StorageLive(_11);
+        StorageLive(_12);
+        StorageLive(_13);
+        _13 = &_1;
+        _12 = Account::balance(move _13) -> [return: bb4, unwind: bb9];
+    }
+
+    bb4: {
+        StorageDead(_13);
+        _11 = &_12;
+        _9 = (move _10, move _11);
+        StorageDead(_11);
+        StorageDead(_10);
+        FakeRead(ForLet(None), _9);
+        StorageLive(_14);
+        StorageLive(_15);
+        StorageLive(_16);
+        _16 = &(*(_9.0: &&str));
+        _15 = core::fmt::rt::Argument::<'_>::new_display::<&str>(move _16) -> [return: bb5, unwind: bb9];
+    }
+
+    bb5: {
+        StorageDead(_16);
+        StorageLive(_17);
+        StorageLive(_18);
+        _18 = &(*(_9.1: &u64));
+        _17 = core::fmt::rt::Argument::<'_>::new_display::<u64>(move _18) -> [return: bb6, unwind: bb9];
+    }
+
+    bb6: {
+        StorageDead(_18);
+        _14 = [move _15, move _17];
+        StorageDead(_17);
+        StorageDead(_15);
+        FakeRead(ForLet(None), _14);
+        StorageLive(_19);
+        StorageLive(_20);
+        _20 = const b"\xc0\x05 has \xc0\x07 cents\n\x00";
+        _19 = &(*_20);
+        StorageLive(_21);
+        StorageLive(_22);
+        _22 = &_14;
+        _21 = &(*_22);
+        _8 = Arguments::<'_>::new::<17, 2>(move _19, move _21) -> [return: bb7, unwind: bb9];
+    }
+
+    bb7: {
+        StorageDead(_22);
+        StorageDead(_21);
+        StorageDead(_20);
+        StorageDead(_19);
+        _7 = std::io::_print(move _8) -> [return: bb8, unwind: bb9];
+    }
+
+    bb8: {
+        StorageDead(_8);
+        StorageDead(_14);
+        StorageDead(_12);
+        StorageDead(_9);
+        StorageDead(_7);
+        _6 = const ();
+        StorageDead(_6);
+        _0 = const ();
+        StorageDead(_1);
+        return;
+    }
+
+    bb9 (cleanup): {
+        resume;
+    }
+}
+
+alloc2 (size: 17, align: 1) {
+    0x00 │ c0 05 20 68 61 73 20 c0 07 20 63 65 6e 74 73 0a │ .. has .. cents.
+    0x10 │ 00                                              │ .
+}
+
+alloc1 (size: 3, align: 1) {
+    61 6e 6e                                        │ ann
+}
