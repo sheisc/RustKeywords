@@ -1,0 +1,79 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `a >> n` shifts `a` right by `n` bits: arithmetic (sign-filling) for signed
+// integers, logical (zero-filling) for unsigned. A shift amount >= the bit width
+// panics in debug builds and is masked in release. Overloadable via std::ops::Shr.
+use std::hint::black_box;
+use std::ops::Shr;
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn shr_i32(a: i32, n: u32)
+    ->
+        i32 {
+    a >> n // signed: copies of the sign bit come in on the left (LLVM `ashr`)
+}
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn shr_u32(a: u32, n: u32)
+    ->
+        u32 {
+    a >> n // unsigned: zeros come in on the left (LLVM `lshr`)
+}
+
+// A user type: `>>` becomes a call to `<Bits as Shr<u32>>::shr`.
+struct Bits(u8);
+#[attr = AutomaticallyDerived]
+#[attr = Doc(DocAttribute {aliases: [], inline: [], cfg: [], auto_cfg: [],
+auto_cfg_change: [], test_attrs: []})]
+unsafe impl ::core::clone::TrivialClone for Bits { }
+#[attr = AutomaticallyDerived]
+impl ::core::clone::Clone for Bits {
+    #[attr = Inline(Hint)]
+    fn clone(&self)
+        -> Self { let _: ::core::clone::AssertParamIsClone<u8>; *self }
+}
+#[attr = AutomaticallyDerived]
+impl ::core::marker::Copy for Bits { }
+#[attr = AutomaticallyDerived]
+impl ::core::fmt::Debug for Bits {
+    #[attr = Inline(Hint)]
+    fn fmt(&self, f: &'_ mut ::core::fmt::Formatter<'_>)
+        ->
+            ::core::fmt::Result {
+        ::core::fmt::Formatter::debug_tuple_field1_finish(f, "Bits", &&self.0)
+    }
+}
+
+impl Shr<u32> for Bits {
+    type
+    Output
+    =
+    Bits;
+    fn shr(self, n: u32) -> Bits { Bits(self.0.wrapping_shr(n)) }
+}
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn shr_bits(a: Bits, n: u32) -> Bits { a >> n }
+
+fn main() {
+    let s = shr_i32(black_box(-16), black_box(2));
+    let u = shr_u32(black_box(4294967280), black_box(2));
+    let b = shr_bits(black_box(Bits(8)), black_box(3));
+    {
+        ::std::io::_print({
+                super let args = (&s, &u, &b);
+                super let args =
+                    [format_argument::new_display(args.0),
+                            format_argument::new_lower_hex(args.1),
+                            format_argument::new_debug(args.2)];
+                unsafe {
+                    format_arguments::new(b"\x0b-16 >> 2 = \xc0\x14, 0xFFFFFFF0 >> 2 = \xc1 \x00\x80`\x02, \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}

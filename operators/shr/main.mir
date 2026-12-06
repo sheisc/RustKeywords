@@ -1,0 +1,246 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn shr_i32(_1: i32, _2: u32) -> i32 {
+    debug a => _1;
+    debug n => _2;
+    let mut _0: i32;
+    let mut _3: bool;
+
+    bb0: {
+        _3 = Lt(copy _2, const 32_u32);
+        assert(move _3, "attempt to shift right by `{}`, which would overflow", copy _2) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        _0 = Shr(copy _1, copy _2);
+        return;
+    }
+}
+
+fn shr_u32(_1: u32, _2: u32) -> u32 {
+    debug a => _1;
+    debug n => _2;
+    let mut _0: u32;
+    let mut _3: bool;
+
+    bb0: {
+        _3 = Lt(copy _2, const 32_u32);
+        assert(move _3, "attempt to shift right by `{}`, which would overflow", copy _2) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        _0 = Shr(copy _1, copy _2);
+        return;
+    }
+}
+
+fn <impl at src/main.rs:20:10: 20:15>::clone(_1: &Bits) -> Bits {
+    debug self => _1;
+    let mut _0: Bits;
+    scope 1 {
+    }
+
+    bb0: {
+        _0 = copy (*_1);
+        return;
+    }
+}
+
+fn <impl at src/main.rs:20:23: 20:28>::fmt(_1: &Bits, _2: &mut Formatter<'_>) -> Result<(), std::fmt::Error> {
+    debug self => _1;
+    debug f => _2;
+    let mut _0: std::result::Result<(), std::fmt::Error>;
+    let mut _3: &str;
+    let mut _4: &dyn std::fmt::Debug;
+    let _5: &&u8;
+    let _6: &u8;
+
+    bb0: {
+        _3 = const "Bits";
+        _6 = &((*_1).0: u8);
+        _5 = &_6;
+        _4 = copy _5 as &dyn std::fmt::Debug (PointerCoercion(Unsize, Implicit));
+        _0 = Formatter::<'_>::debug_tuple_field1_finish(copy _2, move _3, move _4) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        return;
+    }
+}
+
+alloc1 (size: 4, align: 1) {
+    42 69 74 73                                     │ Bits
+}
+
+fn <impl at src/main.rs:23:1: 23:23>::shr(_1: Bits, _2: u32) -> Bits {
+    debug self => _1;
+    debug n => _2;
+    let mut _0: Bits;
+    let mut _3: u8;
+    let mut _4: u8;
+
+    bb0: {
+        _4 = copy (_1.0: u8);
+        _3 = core::num::<impl u8>::wrapping_shr(move _4, copy _2) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _0 = Bits(move _3);
+        return;
+    }
+}
+
+fn shr_bits(_1: Bits, _2: u32) -> Bits {
+    debug a => _1;
+    debug n => _2;
+    let mut _0: Bits;
+
+    bb0: {
+        _0 = <Bits as Shr<u32>>::shr(copy _1, copy _2) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        return;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let _1: i32;
+    let mut _2: i32;
+    let mut _3: u32;
+    let mut _5: u32;
+    let mut _6: u32;
+    let mut _8: Bits;
+    let mut _9: Bits;
+    let mut _10: u32;
+    let _11: ();
+    let mut _12: std::fmt::Arguments<'_>;
+    let mut _14: &i32;
+    let mut _15: &u32;
+    let mut _16: &Bits;
+    let mut _18: core::fmt::rt::Argument<'_>;
+    let mut _19: core::fmt::rt::Argument<'_>;
+    let mut _20: core::fmt::rt::Argument<'_>;
+    let mut _21: &[u8; 46];
+    let _22: &[core::fmt::rt::Argument<'_>; 3];
+    let mut _23: &i32;
+    let mut _24: &u32;
+    let mut _25: &Bits;
+    scope 1 {
+        debug s => _1;
+        let _4: u32;
+        scope 2 {
+            debug u => _4;
+            let _7: Bits;
+            scope 3 {
+                debug b => _7;
+                let _13: (&i32, &u32, &Bits);
+                scope 4 {
+                    debug args => _13;
+                    let _17: [core::fmt::rt::Argument<'_>; 3];
+                    scope 5 {
+                        debug args => _17;
+                    }
+                }
+            }
+        }
+    }
+
+    bb0: {
+        _2 = std::hint::black_box::<i32>(const -16_i32) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _3 = std::hint::black_box::<u32>(const 2_u32) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _1 = shr_i32(move _2, move _3) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _5 = std::hint::black_box::<u32>(const 4294967280_u32) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _6 = std::hint::black_box::<u32>(const 2_u32) -> [return: bb5, unwind continue];
+    }
+
+    bb5: {
+        _4 = shr_u32(move _5, move _6) -> [return: bb6, unwind continue];
+    }
+
+    bb6: {
+        _9 = Bits(const 8_u8);
+        _8 = std::hint::black_box::<Bits>(move _9) -> [return: bb7, unwind continue];
+    }
+
+    bb7: {
+        _10 = std::hint::black_box::<u32>(const 3_u32) -> [return: bb8, unwind continue];
+    }
+
+    bb8: {
+        _7 = shr_bits(move _8, move _10) -> [return: bb9, unwind continue];
+    }
+
+    bb9: {
+        _14 = &_1;
+        _15 = &_4;
+        _16 = &_7;
+        _13 = (move _14, move _15, move _16);
+        _23 = no_retag copy (_13.0: &i32);
+        _18 = core::fmt::rt::Argument::<'_>::new_display::<i32>(copy _23) -> [return: bb10, unwind continue];
+    }
+
+    bb10: {
+        _24 = no_retag copy (_13.1: &u32);
+        _19 = core::fmt::rt::Argument::<'_>::new_lower_hex::<u32>(copy _24) -> [return: bb11, unwind continue];
+    }
+
+    bb11: {
+        _25 = no_retag copy (_13.2: &Bits);
+        _20 = core::fmt::rt::Argument::<'_>::new_debug::<Bits>(copy _25) -> [return: bb12, unwind continue];
+    }
+
+    bb12: {
+        _17 = [move _18, move _19, move _20];
+        _21 = const b"\x0b-16 >> 2 = \xc0\x14, 0xFFFFFFF0 >> 2 = \xc1 \x00\x80`\x02, \xc0\x01\n\x00";
+        _22 = &_17;
+        _12 = Arguments::<'_>::new::<46, 3>(move _21, copy _22) -> [return: bb13, unwind continue];
+    }
+
+    bb13: {
+        _11 = std::io::_print(move _12) -> [return: bb14, unwind continue];
+    }
+
+    bb14: {
+        return;
+    }
+}
+
+alloc2 (size: 46, align: 1) {
+    0x00 │ 0b 2d 31 36 20 3e 3e 20 32 20 3d 20 c0 14 2c 20 │ .-16 >> 2 = .., 
+    0x10 │ 30 78 46 46 46 46 46 46 46 30 20 3e 3e 20 32 20 │ 0xFFFFFFF0 >> 2 
+    0x20 │ 3d 20 c1 20 00 80 60 02 2c 20 c0 01 0a 00       │ = . ..`., ....
+}
+
+fn Bits(_1: u8) -> Bits {
+    let mut _0: Bits;
+
+    bb0: {
+        _0 = Bits(move _1);
+        return;
+    }
+}
+
+// MIR FOR CTFE
+fn Bits(_1: u8) -> Bits {
+    let mut _0: Bits;
+
+    bb0: {
+        _0 = Bits(move _1);
+        return;
+    }
+}
