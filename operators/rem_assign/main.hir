@@ -1,0 +1,64 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `place %= value` is compound assignment: remainder in place. The place is
+// evaluated once. For non-primitive types it calls `RemAssign::rem_assign(&mut place, value)`.
+use std::hint::black_box;
+use std::ops::RemAssign;
+
+// Primitive: panics if y == 0 or if x == i32::MIN && y == -1 (in every build).
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn rem_assign_int(x: &'_ mut i32, y: i32) { *x %= y; }
+
+struct Meters(i32);
+#[attr = AutomaticallyDerived]
+impl ::core::fmt::Debug for Meters {
+    #[attr = Inline(Hint)]
+    fn fmt(&self, f: &'_ mut ::core::fmt::Formatter<'_>)
+        ->
+            ::core::fmt::Result {
+        ::core::fmt::Formatter::debug_tuple_field1_finish(f, "Meters",
+            &&self.0)
+    }
+}
+#[attr = AutomaticallyDerived]
+#[attr = Doc(DocAttribute {aliases: [], inline: [], cfg: [], auto_cfg: [],
+auto_cfg_change: [], test_attrs: []})]
+unsafe impl ::core::clone::TrivialClone for Meters { }
+#[attr = AutomaticallyDerived]
+impl ::core::clone::Clone for Meters {
+    #[attr = Inline(Hint)]
+    fn clone(&self)
+        -> Self { let _: ::core::clone::AssertParamIsClone<i32>; *self }
+}
+#[attr = AutomaticallyDerived]
+impl ::core::marker::Copy for Meters { }
+
+impl RemAssign for Meters {
+    fn rem_assign(&mut self, rhs: Meters) { self.0 %= rhs.0; }
+}
+
+// User type: `%=` is a call to `<Meters as RemAssign>::rem_assign`.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn rem_assign_meters(a: &'_ mut Meters, b: Meters) { *a %= b; }
+
+fn main() {
+    let mut x = -17;
+    rem_assign_int(&mut x, black_box(5));
+    let mut m = Meters(17);
+    rem_assign_meters(&mut m, black_box(Meters(5)));
+    {
+        ::std::io::_print({
+                super let args = (&x, &m);
+                super let args =
+                    [format_argument::new_display(args.0),
+                            format_argument::new_debug(args.1)];
+                unsafe {
+                    format_arguments::new(b"\x04x = \xc0\x06, m = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
