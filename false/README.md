@@ -34,6 +34,36 @@ fn main() {
 | `false as u8` | primitive cast: `0` |
 | `#[unsafe(no_mangle)]`, `#[inline(never)]`, `black_box`, `println!` | see [common boilerplate](../README.md#common-boilerplate) |
 
+## In HIR
+
+HIR (High-level IR) is the source after name resolution and desugaring (macros expanded,
+`for`/`while`/`if let` lowered); type checking runs on it, but the inferred types live in
+side tables, so the HIR printout still looks untyped. `false` itself is unchanged, but the `for` loop around it is desugared:
+
+```
+    let mut found = false; // start with the literal `false`
+    {
+        let _t =
+            match into_iter(xs) {
+                mut iter =>
+                    loop {
+                        match next(&mut iter) {
+                            None {} => break,
+                            Some {  0: &x } => { if x == 0 { found = true; } }
+                        }
+                    },
+            };
+        _t
+    };
+    found
+```
+
+The literals `false` / `true` look exactly as in the source. The `for &x in xs` loop has
+become `match into_iter(xs) { mut iter => loop { match next(&mut iter) { .. } } }`, and the
+pattern `&x` is now the payload of `Some {  0: &x }`. The parameter type is printed as
+`&'_ [i32]` (elided lifetime made explicit). In MIR below, `false` is `const false` and
+`into_iter`/`next` are real calls with their own basic blocks.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks
