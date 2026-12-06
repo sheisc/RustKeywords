@@ -40,6 +40,33 @@ fn main() {
 
 `v` owns heap memory and is freed automatically at the end of `main` (RAII).
 
+## In HIR
+
+HIR (High-level IR) is the source after name resolution and desugaring (macros expanded,
+`for`/`while`/`if let` lowered); type checking runs on it, but the inferred types live in
+side tables, so the HIR printout still looks untyped. `_` survives in patterns and types:
+
+```
+    match p {
+        (0, 0) => 0,
+        (0, _) | (_, 0) => 1,
+         // `_`: "any value here, I don't care"
+            _ => 2,
+    } // catch-all arm
+...
+    let _ =
+        black_box(1000); // `let _ =` does not bind: the value is dropped immediately
+    let v: Vec<_> =
+        Range { start: 0, end: 3
+                    }.map(|i| classify(black_box((i, 1 - i)))).collect();
+```
+
+Wildcard patterns `_` and the inferred type `Vec<_>` are kept as written; the inferred
+`u32` is stored in side tables, not printed. The digit separator is gone: `1_000` was
+only lexical, so HIR prints the literal as `1000`. The range `0..3` is desugared into the
+struct literal `Range { start: 0, end: 3 }`. In MIR below, a `_` arm produces no test at
+all - it is just the `otherwise` edge of a `switchInt`.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks;
