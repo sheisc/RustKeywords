@@ -46,6 +46,30 @@ fn main() {
 | `for s in shapes` | Consumes the array by value via `IntoIterator` (`array::IntoIter`); `&dyn Shape` is `Copy`. |
 | `#[unsafe(no_mangle)]`, `#[inline(never)]`, `black_box`, `println!` | Shared boilerplate, see [../README.md#common-boilerplate](../README.md#common-boilerplate). |
 
+## In HIR
+
+HIR (High-level IR, `main.hir`) is the program after name resolution and desugaring. Type checking
+runs on HIR, but its results are kept in side tables, so HIR still looks untyped. `dyn` stays as it is in the source:
+
+```
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn describe(s: &'_ dyn Shape) -> u32 { s.area() + 1 }
+
+fn main() {
+    let shapes: [&dyn Shape; 2] =
+        [&Square(black_box(3)), &Rect(black_box(4), 5)];
+```
+
+- `&dyn Shape` in the parameter gets an explicit `'_` lifetime, while the annotation in `main` is shown
+  as written. A full trait object type also has an object lifetime bound (`dyn Shape + '_`), but it is
+  not printed in HIR.
+- `s.area()` is still a plain method call. Nothing here says "virtual call".
+- The coercions `&Square -> &dyn Shape` and `&Rect -> &dyn Shape` in the array literal are not visible.
+  The type checker records them as adjustments in side tables. In MIR (next section), they become
+  explicit `PointerCoercion(Unsize, Implicit)` casts, and the call becomes `<dyn Shape as Shape>::area`.
+- `for s in shapes` is desugared to `match into_iter(shapes) { mut iter => loop { match next(&mut iter) { ... } } }`.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow graph of each function after type checking and
