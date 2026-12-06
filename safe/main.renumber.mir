@@ -1,0 +1,205 @@
+// MIR for `distance` 0 renumber
+
+fn distance(_1: f64, _2: f64) -> f64 {
+    debug a => _1;
+    debug b => _2;
+    let mut _0: f64;
+    let mut _3: f64;
+    let mut _4: f64;
+    let mut _5: f64;
+
+    bb0: {
+        StorageLive(_3);
+        StorageLive(_4);
+        _4 = copy _1;
+        StorageLive(_5);
+        _5 = copy _2;
+        _3 = Sub(move _4, move _5);
+        StorageDead(_5);
+        StorageDead(_4);
+        _0 = fabs(move _3) -> [return: bb1, unwind: bb2];
+    }
+
+    bb1: {
+        StorageDead(_3);
+        return;
+    }
+
+    bb2 (cleanup): {
+        resume;
+    }
+}
+// MIR for `main` 0 renumber
+
+| User Type Annotations
+| 0: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:26:26: 26:29, inferred_ty: for<'a> fn(&'a f64) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<f64>}
+| 1: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:26:40: 26:43, inferred_ty: for<'a> fn(&'a usize) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<usize>}
+| 2: user_ty: Canonical { value: TypeOf(Arguments<'_>::new<^c_BoundConst { var: 1, .. }, ^c_BoundConst { var: 2, .. }> at <impl core::fmt::<{impl#4}> for Arguments<'_>>), max_universe: U0, var_kinds: [Region(U0), Const(U0), Const(U0), Region(U0)] }, span: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61, inferred_ty: unsafe fn(&[u8; 29], &[core::fmt::rt::Argument<'_>; 2]) -> std::fmt::Arguments<'_> {std::fmt::Arguments::<'_>::new::<29, 2>}
+|
+fn main() -> () {
+    let mut _0: ();
+    let _1: f64;
+    let mut _2: f64;
+    let mut _3: f64;
+    let mut _5: *const i8;
+    let mut _6: &std::ffi::CStr;
+    let _7: &std::ffi::CStr;
+    let mut _9: *const i8;
+    let _10: ();
+    let _11: ();
+    let mut _12: std::fmt::Arguments<'_>;
+    let mut _14: &f64;
+    let mut _15: &usize;
+    let mut _17: core::fmt::rt::Argument<'_>;
+    let mut _18: &f64;
+    let mut _19: core::fmt::rt::Argument<'_>;
+    let mut _20: &usize;
+    let mut _21: &[u8; 29];
+    let _22: &[u8; 29];
+    let mut _23: &[core::fmt::rt::Argument<'_>; 2];
+    let _24: &[core::fmt::rt::Argument<'_>; 2];
+    scope 1 {
+        debug d => _1;
+        let _4: *const i8;
+        scope 2 {
+            debug s => _4;
+            let _8: usize;
+            scope 3 {
+                debug n => _8;
+                let _13: (&f64, &usize);
+                scope 4 {
+                    debug args => _13;
+                    let _16: [core::fmt::rt::Argument<'_>; 2];
+                    scope 5 {
+                        debug args => _16;
+                    }
+                }
+            }
+        }
+    }
+
+    bb0: {
+        StorageLive(_1);
+        StorageLive(_2);
+        _2 = std::hint::black_box::<f64>(const 3f64) -> [return: bb1, unwind: bb11];
+    }
+
+    bb1: {
+        StorageLive(_3);
+        _3 = std::hint::black_box::<f64>(const 10.5f64) -> [return: bb2, unwind: bb11];
+    }
+
+    bb2: {
+        _1 = distance(move _2, move _3) -> [return: bb3, unwind: bb11];
+    }
+
+    bb3: {
+        StorageDead(_3);
+        StorageDead(_2);
+        FakeRead(ForLet(None), _1);
+        StorageLive(_4);
+        StorageLive(_5);
+        StorageLive(_6);
+        StorageLive(_7);
+        _7 = const Slice { alloc_id: alloc1, meta: 6 }: &CStr;
+        _6 = &(*_7);
+        _5 = CStr::as_ptr(move _6) -> [return: bb4, unwind: bb11];
+    }
+
+    bb4: {
+        StorageDead(_6);
+        _4 = std::hint::black_box::<*const i8>(move _5) -> [return: bb5, unwind: bb11];
+    }
+
+    bb5: {
+        StorageDead(_5);
+        FakeRead(ForLet(None), _4);
+        StorageDead(_7);
+        StorageLive(_8);
+        StorageLive(_9);
+        _9 = copy _4;
+        _8 = strlen(move _9) -> [return: bb6, unwind: bb11];
+    }
+
+    bb6: {
+        StorageDead(_9);
+        FakeRead(ForLet(None), _8);
+        StorageLive(_10);
+        StorageLive(_11);
+        StorageLive(_12);
+        StorageLive(_13);
+        StorageLive(_14);
+        _14 = &_1;
+        StorageLive(_15);
+        _15 = &_8;
+        _13 = (move _14, move _15);
+        StorageDead(_15);
+        StorageDead(_14);
+        FakeRead(ForLet(None), _13);
+        StorageLive(_16);
+        StorageLive(_17);
+        StorageLive(_18);
+        _18 = &(*(_13.0: &f64));
+        _17 = core::fmt::rt::Argument::<'_>::new_display::<f64>(move _18) -> [return: bb7, unwind: bb11];
+    }
+
+    bb7: {
+        StorageDead(_18);
+        StorageLive(_19);
+        StorageLive(_20);
+        _20 = &(*(_13.1: &usize));
+        _19 = core::fmt::rt::Argument::<'_>::new_display::<usize>(move _20) -> [return: bb8, unwind: bb11];
+    }
+
+    bb8: {
+        StorageDead(_20);
+        _16 = [move _17, move _19];
+        StorageDead(_19);
+        StorageDead(_17);
+        FakeRead(ForLet(None), _16);
+        StorageLive(_21);
+        StorageLive(_22);
+        _22 = const b"\x0bdistance = \xc0\x0b, strlen = \xc0\x01\n\x00";
+        _21 = &(*_22);
+        StorageLive(_23);
+        StorageLive(_24);
+        _24 = &_16;
+        _23 = &(*_24);
+        _12 = Arguments::<'_>::new::<29, 2>(move _21, move _23) -> [return: bb9, unwind: bb11];
+    }
+
+    bb9: {
+        StorageDead(_24);
+        StorageDead(_23);
+        StorageDead(_22);
+        StorageDead(_21);
+        _11 = std::io::_print(move _12) -> [return: bb10, unwind: bb11];
+    }
+
+    bb10: {
+        StorageDead(_12);
+        StorageDead(_16);
+        StorageDead(_13);
+        StorageDead(_11);
+        _10 = const ();
+        StorageDead(_10);
+        _0 = const ();
+        StorageDead(_8);
+        StorageDead(_4);
+        StorageDead(_1);
+        return;
+    }
+
+    bb11 (cleanup): {
+        resume;
+    }
+}
+
+alloc2 (size: 29, align: 1) {
+    0x00 │ 0b 64 69 73 74 61 6e 63 65 20 3d 20 c0 0b 2c 20 │ .distance = .., 
+    0x10 │ 73 74 72 6c 65 6e 20 3d 20 c0 01 0a 00          │ strlen = ....
+}
+
+alloc1 (size: 6, align: 1) {
+    68 65 6c 6c 6f 00                               │ hello.
+}
