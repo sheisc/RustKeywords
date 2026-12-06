@@ -81,9 +81,11 @@ In MIR (next section), `self` becomes local `_1` with an explicit type.
 
 ## In MIR
 
-MIR (Mid-level IR) is rustc's control-flow graph of each function after type checking and
-desugaring; borrow checking runs on it, so the move of `a` has already been checked here. `self` is
-just local `_1`, and its type shows the receiver kind:
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks. It is built
+from THIR, and the borrow checker then runs on it; `main.mir` is the final MIR, printed after borrow
+checking and the later MIR passes, i.e. the version rustc turns into LLVM IR. (The MIR the borrow
+checker analyses is in `main.renumber.mir` and `main.nll.mir`.) `self` is just local `_1`, and its
+type shows the receiver kind:
 
 ```
 fn <impl at src/main.rs:10:1: 10:13>::deposit(_1: &mut Account, _2: u64) -> () {
