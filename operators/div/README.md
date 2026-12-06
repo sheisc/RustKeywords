@@ -86,8 +86,10 @@ Unchanged from the source: the decision "built-in `/` or `Div::div`" is made by 
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow graph of numbered locals (`_0` = return value,
-`_1`.. = arguments) and basic blocks. `main.mir` is the unoptimized (debug) build, so it contains
-the debug-mode checks. For `i32 / i32` rustc emits **two** `assert`s before the plain `Div` rvalue:
+`_1`.. = arguments) and basic blocks. It is built from THIR, and the borrow checker then runs on it;
+`main.mir` is the final MIR, printed after borrow checking and the later MIR passes, i.e. the version
+rustc turns into LLVM IR. (The MIR the borrow checker analyses is in `main.renumber.mir` and
+`main.nll.mir`.) It is the unoptimized (debug) build, so it contains the debug-mode checks. For `i32 / i32` rustc emits **two** `assert`s before the plain `Div` rvalue:
 divisor `== 0`, then `divisor == -1 && dividend == i32::MIN` (computed with a non-short-circuit
 `BitAnd` on the two `bool`s):
 
