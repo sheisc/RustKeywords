@@ -1,0 +1,150 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn set_int(_1: &mut i32, _2: i32) -> () {
+    debug x => _1;
+    debug v => _2;
+    let mut _0: ();
+
+    bb0: {
+        (*_1) = copy _2;
+        return;
+    }
+}
+
+fn set_string(_1: &mut String, _2: String) -> () {
+    debug s => _1;
+    debug v => _2;
+    let mut _0: ();
+
+    bb0: {
+        drop((*_1)) -> [return: bb1, unwind: bb2];
+    }
+
+    bb1: {
+        (*_1) = copy _2;
+        return;
+    }
+
+    bb2 (cleanup): {
+        (*_1) = copy _2;
+        resume;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let mut _1: i32;
+    let _2: ();
+    let mut _3: &mut i32;
+    let mut _4: i32;
+    let _6: ();
+    let mut _7: &mut std::string::String;
+    let mut _8: std::string::String;
+    let mut _9: std::string::String;
+    let _10: ();
+    let mut _11: std::fmt::Arguments<'_>;
+    let mut _13: &i32;
+    let mut _14: &std::string::String;
+    let mut _16: core::fmt::rt::Argument<'_>;
+    let mut _17: core::fmt::rt::Argument<'_>;
+    let mut _18: &[u8; 17];
+    let _19: &[core::fmt::rt::Argument<'_>; 2];
+    let mut _20: &i32;
+    let mut _21: &std::string::String;
+    scope 1 {
+        debug x => _1;
+        let mut _5: std::string::String;
+        scope 2 {
+            debug s => _5;
+            let _12: (&i32, &std::string::String);
+            scope 3 {
+                debug args => _12;
+                let _15: [core::fmt::rt::Argument<'_>; 2];
+                scope 4 {
+                    debug args => _15;
+                }
+            }
+        }
+    }
+
+    bb0: {
+        _1 = const 1_i32;
+        _3 = &mut _1;
+        _4 = std::hint::black_box::<i32>(const 42_i32) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _2 = set_int(copy _3, move _4) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _5 = <String as From<&str>>::from(const "old") -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _7 = &mut _5;
+        _9 = <String as From<&str>>::from(const "new") -> [return: bb4, unwind: bb12];
+    }
+
+    bb4: {
+        _8 = std::hint::black_box::<String>(move _9) -> [return: bb5, unwind: bb12];
+    }
+
+    bb5: {
+        _6 = set_string(copy _7, move _8) -> [return: bb6, unwind: bb12];
+    }
+
+    bb6: {
+        _13 = &_1;
+        _14 = &_5;
+        _12 = (move _13, move _14);
+        _20 = no_retag copy (_12.0: &i32);
+        _16 = core::fmt::rt::Argument::<'_>::new_display::<i32>(copy _20) -> [return: bb7, unwind: bb12];
+    }
+
+    bb7: {
+        _21 = no_retag copy (_12.1: &std::string::String);
+        _17 = core::fmt::rt::Argument::<'_>::new_display::<String>(copy _21) -> [return: bb8, unwind: bb12];
+    }
+
+    bb8: {
+        _15 = [move _16, move _17];
+        _18 = const b"\x04x = \xc0\x06, s = \xc0\x01\n\x00";
+        _19 = &_15;
+        _11 = Arguments::<'_>::new::<17, 2>(move _18, copy _19) -> [return: bb9, unwind: bb12];
+    }
+
+    bb9: {
+        _10 = std::io::_print(move _11) -> [return: bb10, unwind: bb12];
+    }
+
+    bb10: {
+        drop(_5) -> [return: bb11, unwind continue];
+    }
+
+    bb11: {
+        return;
+    }
+
+    bb12 (cleanup): {
+        drop(_5) -> [return: bb13, unwind terminate(cleanup)];
+    }
+
+    bb13 (cleanup): {
+        resume;
+    }
+}
+
+alloc6 (size: 17, align: 1) {
+    0x00 │ 04 78 20 3d 20 c0 06 2c 20 73 20 3d 20 c0 01 0a │ .x = .., s = ...
+    0x10 │ 00                                              │ .
+}
+
+alloc5 (size: 3, align: 1) {
+    6e 65 77                                        │ new
+}
+
+alloc4 (size: 3, align: 1) {
+    6f 6c 64                                        │ old
+}

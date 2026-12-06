@@ -1,0 +1,35 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `place = value` stores `value` into `place`. The old value is dropped first
+// (if its type has drop glue); the expression itself has type `()`.
+use std::hint::black_box;
+
+// Primitive: a plain store, nothing to drop.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn set_int(x: &'_ mut i32, v: i32) { *x = v; }
+
+// String owns heap memory: `=` drops the old String, then moves `v` in.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn set_string(s: &'_ mut String, v: String) { *s = v; }
+
+fn main() {
+    let mut x = 1;
+    set_int(&mut x, black_box(42));
+    let mut s = String::from("old");
+    set_string(&mut s, black_box(String::from("new")));
+    {
+        ::std::io::_print({
+                super let args = (&x, &s);
+                super let args =
+                    [format_argument::new_display(args.0),
+                            format_argument::new_display(args.1)];
+                unsafe {
+                    format_arguments::new(b"\x04x = \xc0\x06, s = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
