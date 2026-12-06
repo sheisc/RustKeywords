@@ -1,0 +1,48 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `break` immediately exits the innermost loop (or a labelled one).
+// Inside `loop` it may carry a value; in `for`/`while` it may not.
+use std::hint::black_box;
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn first_neg(xs: &'_ [i32])
+    ->
+        usize {
+    let mut idx = xs.len(); // "not found"
+    {
+        let _t =
+            match into_iter(xs.iter().enumerate()) {
+                mut iter =>
+                    loop {
+                        match next(&mut iter) {
+                            None {} => break,
+                            Some {  0: (i, &x) } => {
+                                if x < 0 {
+                                    idx = i;
+                                    break; // stop scanning at the first match
+                                }
+                            }
+                        }
+                    },
+            };
+        _t
+    };
+    idx
+}
+
+fn main() {
+    let data = [4, 8, -1, 7, -3];
+    let r = first_neg(black_box(&data));
+    {
+        ::std::io::_print({
+                super let args = (&r,);
+                super let args = [format_argument::new_display(args.0)];
+                unsafe {
+                    format_arguments::new(b"\x0cfirst_neg = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
