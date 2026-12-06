@@ -80,9 +80,11 @@ type checking on HIR, but the result is stored in side tables, so a pattern like
 
 ## In MIR
 
-MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks;
-borrow checking runs on it, so these borrows are already proven valid. `ref` simply
-turns the binding into a borrow rvalue `&place`:
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks. It is built
+from THIR, and the borrow checker then runs on it; `main.mir` is the final MIR, printed after borrow
+checking and the later MIR passes, i.e. the version rustc turns into LLVM IR. (The MIR the borrow
+checker analyses is in `main.renumber.mir` and `main.nll.mir`.) `ref` simply turns the binding into
+a borrow rvalue `&place`:
 
 ```
 fn name_len(_1: &(String, u32)) -> usize {
