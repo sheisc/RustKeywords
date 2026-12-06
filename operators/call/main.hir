@@ -1,0 +1,44 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `f(args)` calls a function. Callee may be a fn item (static call), a fn pointer
+// (indirect call), or a closure / any `impl Fn*` (calls Fn::call / FnMut::call_mut / FnOnce::call_once).
+use std::hint::black_box;
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn double(x: i32) -> i32 { x * 2 }
+
+// Fn pointer: the target is only known at run time -> indirect call.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn call_ptr(f: fn(i32) -> i32, x: i32) -> i32 { f(x) }
+
+// Closure: a struct of its captures; `add(x)` is `Fn::call(&add, (x,))`.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn call_closure(k: i32, x: i32)
+    ->
+        i32 {
+    let add = |y: i32| y + k; // captures `k` by reference
+    add(x) + double(x) // closure call + direct call of a fn item
+}
+
+fn main() {
+    let f: fn(i32) -> i32 =
+        black_box(double); // fn item coerced to a fn pointer
+    let a = call_ptr(f, black_box(5));
+    let b = call_closure(black_box(1), black_box(5));
+    {
+        ::std::io::_print({
+                super let args = (&a, &b);
+                super let args =
+                    [format_argument::new_display(args.0),
+                            format_argument::new_display(args.1)];
+                unsafe {
+                    format_arguments::new(b"\x0bcall_ptr = \xc0\x11, call_closure = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
