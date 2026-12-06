@@ -1,0 +1,359 @@
+// MIR for `describe` 0 renumber
+
+fn describe(_1: &dyn Shape) -> u32 {
+    debug s => _1;
+    let mut _0: u32;
+    let mut _2: u32;
+    let mut _3: &dyn Shape;
+    let mut _4: (u32, bool);
+
+    bb0: {
+        StorageLive(_2);
+        StorageLive(_3);
+        _3 = &(*_1);
+        _2 = <dyn Shape as Shape>::area(move _3) -> [return: bb1, unwind: bb3];
+    }
+
+    bb1: {
+        StorageDead(_3);
+        _4 = AddWithOverflow(copy _2, const 1_u32);
+        assert(!move (_4.1: bool), "attempt to compute `{} + {}`, which would overflow", move _2, const 1_u32) -> [success: bb2, unwind: bb3];
+    }
+
+    bb2: {
+        _0 = move (_4.0: u32);
+        StorageDead(_2);
+        return;
+    }
+
+    bb3 (cleanup): {
+        resume;
+    }
+}
+// MIR for `main` 0 renumber
+
+| User Type Annotations
+| 0: user_ty: Canonical { value: Ty([&dyn Shape; 2]), max_universe: U0, var_kinds: [Region(U0), Region(U0)] }, span: src/main.rs:26:17: 26:32, inferred_ty: [&dyn Shape; 2]
+| 1: user_ty: Canonical { value: Ty([&dyn Shape; 2]), max_universe: U0, var_kinds: [Region(U0), Region(U0)] }, span: src/main.rs:26:17: 26:32, inferred_ty: [&dyn Shape; 2]
+| 2: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:28:30: 28:32, inferred_ty: for<'a> fn(&'a u32) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<u32>}
+| 3: user_ty: Canonical { value: TypeOf(Arguments<'_>::new<^c_BoundConst { var: 1, .. }, ^c_BoundConst { var: 2, .. }> at <impl core::fmt::<{impl#4}> for Arguments<'_>>), max_universe: U0, var_kinds: [Region(U0), Const(U0), Const(U0), Region(U0)] }, span: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61, inferred_ty: unsafe fn(&[u8; 16], &[core::fmt::rt::Argument<'_>; 1]) -> std::fmt::Arguments<'_> {std::fmt::Arguments::<'_>::new::<16, 1>}
+|
+fn main() -> () {
+    let mut _0: ();
+    let _1: [&dyn Shape; 2] as UserTypeProjection { base: UserType(0), projs: [] };
+    let mut _2: &dyn Shape;
+    let mut _3: &Square;
+    let _4: &Square;
+    let _5: Square;
+    let mut _6: u32;
+    let mut _7: &dyn Shape;
+    let mut _8: &Rect;
+    let _9: &Rect;
+    let _10: Rect;
+    let mut _11: u32;
+    let mut _12: std::array::IntoIter<&dyn Shape, 2>;
+    let mut _13: [&dyn Shape; 2];
+    let mut _15: ();
+    let _16: ();
+    let mut _17: std::option::Option<&dyn Shape>;
+    let mut _18: &mut std::array::IntoIter<&dyn Shape, 2>;
+    let mut _19: &mut std::array::IntoIter<&dyn Shape, 2>;
+    let mut _20: isize;
+    let mut _21: !;
+    let _23: ();
+    let _24: ();
+    let mut _25: std::fmt::Arguments<'_>;
+    let mut _27: &u32;
+    let _28: u32;
+    let mut _29: &dyn Shape;
+    let mut _30: &dyn Shape;
+    let _31: &dyn Shape;
+    let mut _32: &dyn Shape;
+    let mut _33: &dyn Shape;
+    let mut _35: core::fmt::rt::Argument<'_>;
+    let mut _36: &u32;
+    let mut _37: &[u8; 16];
+    let _38: &[u8; 16];
+    let mut _39: &[core::fmt::rt::Argument<'_>; 1];
+    let _40: &[core::fmt::rt::Argument<'_>; 1];
+    scope 1 {
+        debug shapes => _1;
+        let mut _14: std::array::IntoIter<&dyn Shape, 2>;
+        scope 2 {
+            debug iter => _14;
+            let _22: &dyn Shape;
+            scope 3 {
+                debug s => _22;
+                let _26: (&u32,);
+                scope 4 {
+                    debug args => _26;
+                    let _34: [core::fmt::rt::Argument<'_>; 1];
+                    scope 5 {
+                        debug args => _34;
+                    }
+                }
+            }
+        }
+    }
+
+    bb0: {
+        StorageLive(_1);
+        StorageLive(_2);
+        StorageLive(_3);
+        StorageLive(_4);
+        StorageLive(_5);
+        StorageLive(_6);
+        _6 = std::hint::black_box::<u32>(const 3_u32) -> [return: bb1, unwind: bb20];
+    }
+
+    bb1: {
+        _5 = Square(move _6);
+        StorageDead(_6);
+        _4 = &_5;
+        _3 = &(*_4);
+        _2 = move _3 as &dyn Shape (PointerCoercion(Unsize, Implicit));
+        StorageDead(_3);
+        StorageLive(_7);
+        StorageLive(_8);
+        StorageLive(_9);
+        StorageLive(_10);
+        StorageLive(_11);
+        _11 = std::hint::black_box::<u32>(const 4_u32) -> [return: bb2, unwind: bb20];
+    }
+
+    bb2: {
+        _10 = Rect(move _11, const 5_u32);
+        StorageDead(_11);
+        _9 = &_10;
+        _8 = &(*_9);
+        _7 = move _8 as &dyn Shape (PointerCoercion(Unsize, Implicit));
+        StorageDead(_8);
+        _1 = [move _2, move _7];
+        StorageDead(_7);
+        StorageDead(_2);
+        FakeRead(ForLet(None), _1);
+        AscribeUserType(_1, o, UserTypeProjection { base: UserType(1), projs: [] });
+        StorageDead(_9);
+        StorageDead(_4);
+        StorageLive(_12);
+        StorageLive(_13);
+        _13 = copy _1;
+        _12 = <[&dyn Shape; 2] as IntoIterator>::into_iter(move _13) -> [return: bb3, unwind: bb20];
+    }
+
+    bb3: {
+        StorageDead(_13);
+        PlaceMention(_12);
+        StorageLive(_14);
+        _14 = move _12;
+        goto -> bb4;
+    }
+
+    bb4: {
+        falseUnwind -> [real: bb5, unwind: bb18];
+    }
+
+    bb5: {
+        StorageLive(_16);
+        StorageLive(_17);
+        StorageLive(_18);
+        StorageLive(_19);
+        _19 = &mut _14;
+        _18 = &mut (*_19);
+        _17 = <std::array::IntoIter<&dyn Shape, 2> as Iterator>::next(move _18) -> [return: bb6, unwind: bb18];
+    }
+
+    bb6: {
+        StorageDead(_18);
+        PlaceMention(_17);
+        _20 = discriminant(_17);
+        switchInt(move _20) -> [0: bb8, 1: bb9, otherwise: bb7];
+    }
+
+    bb7: {
+        FakeRead(ForMatchedPlace(None), _17);
+        unreachable;
+    }
+
+    bb8: {
+        falseEdge -> [real: bb10, imaginary: bb9];
+    }
+
+    bb9: {
+        StorageLive(_22);
+        _22 = copy ((_17 as Some).0: &dyn Shape);
+        StorageLive(_23);
+        StorageLive(_24);
+        StorageLive(_25);
+        StorageLive(_26);
+        StorageLive(_27);
+        StorageLive(_28);
+        StorageLive(_29);
+        StorageLive(_30);
+        StorageLive(_31);
+        StorageLive(_32);
+        StorageLive(_33);
+        _33 = &(*_22);
+        _32 = move _33 as &dyn Shape (PointerCoercion(Unsize, Implicit));
+        StorageDead(_33);
+        _31 = std::hint::black_box::<&dyn Shape>(move _32) -> [return: bb11, unwind: bb18];
+    }
+
+    bb10: {
+        _0 = const ();
+        StorageDead(_19);
+        StorageDead(_17);
+        StorageDead(_16);
+        drop(_14) -> [return: bb16, unwind: bb19];
+    }
+
+    bb11: {
+        _30 = &(*_31);
+        _29 = move _30 as &dyn Shape (PointerCoercion(Unsize, Implicit));
+        StorageDead(_32);
+        StorageDead(_30);
+        _28 = describe(move _29) -> [return: bb12, unwind: bb18];
+    }
+
+    bb12: {
+        StorageDead(_29);
+        _27 = &_28;
+        _26 = (move _27,);
+        StorageDead(_27);
+        FakeRead(ForLet(None), _26);
+        StorageLive(_34);
+        StorageLive(_35);
+        StorageLive(_36);
+        _36 = &(*(_26.0: &u32));
+        _35 = core::fmt::rt::Argument::<'_>::new_display::<u32>(move _36) -> [return: bb13, unwind: bb18];
+    }
+
+    bb13: {
+        StorageDead(_36);
+        _34 = [move _35];
+        StorageDead(_35);
+        FakeRead(ForLet(None), _34);
+        StorageLive(_37);
+        StorageLive(_38);
+        _38 = const b"\x0bdescribe = \xc0\x01\n\x00";
+        _37 = &(*_38);
+        StorageLive(_39);
+        StorageLive(_40);
+        _40 = &_34;
+        _39 = &(*_40);
+        _25 = Arguments::<'_>::new::<16, 1>(move _37, move _39) -> [return: bb14, unwind: bb18];
+    }
+
+    bb14: {
+        StorageDead(_40);
+        StorageDead(_39);
+        StorageDead(_38);
+        StorageDead(_37);
+        _24 = std::io::_print(move _25) -> [return: bb15, unwind: bb18];
+    }
+
+    bb15: {
+        StorageDead(_25);
+        StorageDead(_34);
+        StorageDead(_31);
+        StorageDead(_28);
+        StorageDead(_26);
+        StorageDead(_24);
+        _23 = const ();
+        StorageDead(_23);
+        _16 = const ();
+        StorageDead(_22);
+        StorageDead(_19);
+        StorageDead(_17);
+        StorageDead(_16);
+        _15 = const ();
+        goto -> bb4;
+    }
+
+    bb16: {
+        StorageDead(_14);
+        drop(_12) -> [return: bb17, unwind: bb20];
+    }
+
+    bb17: {
+        StorageDead(_12);
+        StorageDead(_10);
+        StorageDead(_5);
+        StorageDead(_1);
+        return;
+    }
+
+    bb18 (cleanup): {
+        drop(_14) -> [return: bb19, unwind terminate(cleanup)];
+    }
+
+    bb19 (cleanup): {
+        drop(_12) -> [return: bb20, unwind terminate(cleanup)];
+    }
+
+    bb20 (cleanup): {
+        resume;
+    }
+}
+
+alloc1 (size: 16, align: 1) {
+    0b 64 65 73 63 72 69 62 65 20 3d 20 c0 01 0a 00 │ .describe = ....
+}
+// MIR for `<impl at src/main.rs:11:1: 11:22>::area` 0 renumber
+
+fn <impl at src/main.rs:11:1: 11:22>::area(_1: &Square) -> u32 {
+    debug self => _1;
+    let mut _0: u32;
+    let mut _2: u32;
+    let mut _3: u32;
+    let mut _4: (u32, bool);
+
+    bb0: {
+        StorageLive(_2);
+        _2 = copy ((*_1).0: u32);
+        StorageLive(_3);
+        _3 = copy ((*_1).0: u32);
+        _4 = MulWithOverflow(copy _2, copy _3);
+        assert(!move (_4.1: bool), "attempt to compute `{} * {}`, which would overflow", move _2, move _3) -> [success: bb1, unwind: bb2];
+    }
+
+    bb1: {
+        _0 = move (_4.0: u32);
+        StorageDead(_3);
+        StorageDead(_2);
+        return;
+    }
+
+    bb2 (cleanup): {
+        resume;
+    }
+}
+// MIR for `<impl at src/main.rs:14:1: 14:20>::area` 0 renumber
+
+fn <impl at src/main.rs:14:1: 14:20>::area(_1: &Rect) -> u32 {
+    debug self => _1;
+    let mut _0: u32;
+    let mut _2: u32;
+    let mut _3: u32;
+    let mut _4: (u32, bool);
+
+    bb0: {
+        StorageLive(_2);
+        _2 = copy ((*_1).0: u32);
+        StorageLive(_3);
+        _3 = copy ((*_1).1: u32);
+        _4 = MulWithOverflow(copy _2, copy _3);
+        assert(!move (_4.1: bool), "attempt to compute `{} * {}`, which would overflow", move _2, move _3) -> [success: bb1, unwind: bb2];
+    }
+
+    bb1: {
+        _0 = move (_4.0: u32);
+        StorageDead(_3);
+        StorageDead(_2);
+        return;
+    }
+
+    bb2 (cleanup): {
+        resume;
+    }
+}
