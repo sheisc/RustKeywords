@@ -58,9 +58,11 @@ arguments are reordered by the format machinery (`args.1` is printed first). In 
 
 ## In MIR
 
-MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks
-(borrow checking runs on it, so this is after borrowck). `true` is just the constant
-operand `const true` assigned to the return place `_0`:
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks. It is built
+from THIR, and the borrow checker then runs on it; `main.mir` is the final MIR, printed after borrow
+checking and the later MIR passes, i.e. the version rustc turns into LLVM IR. (The MIR the borrow
+checker analyses is in `main.renumber.mir` and `main.nll.mir`.) `true` is just the constant operand
+`const true` assigned to the return place `_0`:
 
 ```
 fn is_adult(_1: u32) -> bool {
