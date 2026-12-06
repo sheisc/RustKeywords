@@ -1,0 +1,41 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `expr.name` reads a struct field at a fixed offset; `expr.0` does the same for
+// tuples and tuple structs. If `expr` is a reference (or Box, ...), `.` auto-derefs it.
+use std::hint::black_box;
+
+struct Point {
+    x: i32,
+    y: i32,
+}
+
+// `p.y` on a `&Point`: auto-deref, i.e. `(*p).y` -> load at offset 4.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn get_y(p: &'_ Point) -> i32 { p.y }
+
+// Tuple index `.1`, and auto-deref through two references `&&(i64, i64)`.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn second(t: &'_ &'_ (i64, i64)) -> i64 { t.1 }
+
+fn main() {
+    let p = Point { x: black_box(1), y: black_box(2) };
+    let t = (black_box(3i64), black_box(4i64));
+    let y = get_y(&p);
+    let s = second(&&t);
+    {
+        ::std::io::_print({
+                super let args = (&p.x, &y, &s);
+                super let args =
+                    [format_argument::new_display(args.0),
+                            format_argument::new_display(args.1),
+                            format_argument::new_display(args.2)];
+                unsafe {
+                    format_arguments::new(b"\x06p.x = \xc0\n, get_y = \xc0\x0b, second = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
