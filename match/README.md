@@ -1,70 +1,122 @@
 # `match`
 
 `match scrutinee { PAT => expr, ... }` tests the value against each arm's pattern from top to bottom and
-evaluates the first arm that matches (optionally refined by an `if` guard). Patterns can be literals,
-ranges (`a..=b`), alternatives (`A | B`), wildcards (`_`), bindings, and destructuring of
-structs/enums/tuples/slices. A `match` is an expression - all arms have the same type - and it must be
-*exhaustive*: the compiler rejects it unless every possible value is covered.
+evaluates the first arm that matches (optionally guarded: `PAT if cond =>`). Unlike C's `switch` there is
+no fall-through, patterns can be literals, ranges, alternatives (`|`), bindings, tuples, structs, enum
+variants, references and slices, and the match must be *exhaustive* - the compiler rejects it if some
+value is not covered. `match` is an expression: all arms have the same type.
 
-## Example
+## Syntax and semantics of the example
 
-`http_class(code: u16)` maps `200`, `301 | 302`, `404`, `500..=599` and `_` to 1, 2, 3, 4, 0.
-Output: `http_class(302, 503, 7) = (2, 4, 0)`.
+```rust
+use std::hint::black_box;
+
+#[unsafe(no_mangle)]
+#[inline(never)]
+pub fn http_class(code: u16) -> u32 {
+    match code {
+        200 => 1,         // single value
+        301 | 302 => 2,   // alternatives
+        404 => 3,
+        500..=599 => 4,   // inclusive range
+        _ => 0,           // wildcard: everything else
+    }                     // the match is the tail expression => returned
+}
+
+fn main() {
+    let r = (http_class(black_box(302)), http_class(black_box(503)), http_class(black_box(7)));
+    println!("http_class(302, 503, 7) = {r:?}");
+}
+```
+
+| Syntax | Meaning |
+|---|---|
+| `u16` | unsigned 16-bit integer |
+| `PAT => expr,` | an arm; arms are separated by commas (a block arm `=> { .. }` needs none) |
+| `200` | literal pattern |
+| `301 \| 302` | or-pattern: either value |
+| `500..=599` | inclusive range pattern |
+| `_` | wildcard, matches anything, binds nothing; required here for exhaustiveness over all `u16` |
+| `(a, b, c)` / `{r:?}` | tuple of three `u32`, printed with `Debug` |
+
+Common boilerplate (see [../README.md](../README.md#common-boilerplate)):
+- `#[unsafe(no_mangle)]` - keep the plain symbol name `http_class`.
+- `#[inline(never)]` - keep the function out-of-line.
+- `std::hint::black_box(x)` - hides the codes from the optimizer.
+- `println!` - type-checked formatting macro.
+
+## In MIR
+
+MIR is rustc's control-flow-graph IR; borrowck runs on it, so this is after borrow checking. The match
+compiler builds a decision tree:
+
+```
+    bb0: {
+        switchInt(copy _1) -> [200: bb7, 301: bb6, 302: bb6, 404: bb5, otherwise: bb2];
+    }
+
+    bb1: {
+        _0 = const 0_u32;
+        goto -> bb8;
+    }
+
+    bb2: {
+        _2 = Le(const 500_u16, copy _1);
+        switchInt(move _2) -> [0: bb1, otherwise: bb4];
+    }
+
+    bb3: {
+        _0 = const 4_u32;
+        goto -> bb8;
+    }
+
+    bb4: {
+        _3 = Le(copy _1, const 599_u16);
+        switchInt(move _3) -> [0: bb1, otherwise: bb3];
+    }
+```
+
+- All literal patterns go into one multi-way `switchInt` on the `u16`; both `301` and `302` target `bb6`
+  (the or-pattern).
+- The range `500..=599` cannot be a switch case, so `otherwise` leads to two comparisons (`bb2`, `bb4`).
+- `_` is `bb1`, reached from every failed test. Each arm writes `_0` and `goto -> bb8` (`return`).
+- For an `enum` scrutinee you would see `discriminant(_x)` feeding the `switchInt` (see `for/`).
 
 ## In LLVM IR
 
-**O0**: the single-value and `|` arms compile to one LLVM `switch` (note `301` and `302` both target
-`bb6` - an or-pattern is just two switch cases to the same block). The range arm can't be a `switch`
-case, so the switch's default `bb2` tests `500 <= code` and `code <= 599`; failing that falls through to
-the `_` arm `bb1`:
+**O0**: MIR `switchInt` with many targets maps directly onto an LLVM `switch`:
 
 ```llvm
+start:
+  %_0 = alloca [4 x i8], align 4
   switch i16 %code, label %bb2 [
     i16 200, label %bb7
     i16 301, label %bb6
     i16 302, label %bb6
     i16 404, label %bb5
   ]
-bb2:
+
+bb2:                                              ; preds = %start
   %_2 = icmp ule i16 500, %code
   br i1 %_2, label %bb4, label %bb1
-...
-bb1:                                    ; `_ => 0`
-  store i32 0, ptr %_0, align 4
-  br label %bb8
-bb4:
-  %_3 = icmp ule i16 %code, 599
-  br i1 %_3, label %bb3, label %bb1
-bb3:                                    ; `500..=599 => 4`
-  store i32 4, ptr %_0, align 4
-  br label %bb8
 ```
 
-**O2**: the `switch` stays; the arm values flow into a `phi`. The range check is turned into the classic
-single unsigned compare `(code - 500) < 100`, and choosing between the range arm and `_` becomes a
-`select`. Because of exhaustiveness LLVM knows the result is in `range(i32 0, 5)`:
+**O2**: the `switch` stays, the two range comparisons become one unsigned trick
+(`code - 500 < 100`), and the arm values meet in a `phi`:
 
 ```llvm
-define dso_local noundef range(i32 0, 5) i32 @http_class(i16 noundef %code) ... {
-start:
-  switch i16 %code, label %bb2 [
-    i16 200, label %bb8
-    i16 301, label %bb6
-    i16 302, label %bb6
-    i16 404, label %bb5
-  ]
-bb2:
+bb2:                                              ; preds = %start
   %0 = add i16 %code, -500
   %or.cond = icmp ult i16 %0, 100
   %. = select i1 %or.cond, i32 4, i32 0
   br label %bb8
 ...
-bb8:
+bb8:                                              ; preds = %start, %bb2, %bb5, %bb6
   %_0.sroa.0.0 = phi i32 [ 3, %bb5 ], [ 1, %start ], [ %., %bb2 ], [ 2, %bb6 ]
   ret i32 %_0.sroa.0.0
 ```
 
 ## Build
 
-    make        # builds ./main, main.O0.ll (unoptimized), main.O2.ll (optimized)
+    make        # ./main, main.mir, main.O0.ll, main.O2.ll
     make run
