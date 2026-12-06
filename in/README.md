@@ -43,6 +43,40 @@ Common boilerplate (see [../README.md](../README.md#common-boilerplate)):
 - `std::hint::black_box(x)` - hides the array contents from the optimizer.
 - `println!` - type-checked formatting macro.
 
+## In HIR
+
+HIR (High-level IR) is the program after name resolution and desugaring; type checking runs on it,
+but the inferred types live in side tables, so HIR still looks like untyped Rust. From `main.hir`:
+
+```
+fn sum_slice(xs: &'_ [i32])
+    ->
+        i32 {
+    let mut s = 0;
+    {
+        let _t =
+            match into_iter(xs) {
+                mut iter =>
+                    loop {
+                        match next(&mut iter) {
+                            None {} => break,
+                            Some {  0: &x } => { s += x; }
+                        }
+                    },
+            };
+        _t
+    };
+    s
+}
+```
+
+`in` disappears in HIR, because the whole `for` is desugared: the expression to the right of `in`
+(`xs`) becomes the argument of `into_iter(xs)`, and the pattern to the left (`&x`) becomes the
+`Some { 0: &x }` arm of the `match next(&mut iter)` inside a `loop`. So `in` is pure syntax that
+separates "what to iterate" from "how to bind each item". Also note the elided lifetime made explicit:
+`&[i32]` is printed as `&'_ [i32]`. In MIR below, the `&x` pattern becomes a dereference of the `&i32`
+returned by `next`.
+
 ## In MIR
 
 MIR is rustc's control-flow-graph IR; borrowck runs on it, so this is after borrow checking:
