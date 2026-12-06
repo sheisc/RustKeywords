@@ -62,6 +62,43 @@ Shared boilerplate (see [../README.md#common-boilerplate](../README.md#common-bo
 `#[unsafe(no_mangle)]` names the future's *constructor* `add_two`; `#[inline(never)]` keeps it
 separate; `std::hint::black_box` hides values from the optimizer; `println!` prints a formatted line.
 
+## In HIR
+
+HIR (High-level IR) is the crate after macro expansion, name resolution and desugaring; type
+checking runs on it, but the inferred types live in side tables, so `main.hir` still looks like
+untyped Rust source. Each `.await` is desugared into an explicit poll loop inside the coroutine
+closure that the `async fn` body became:
+
+```hir
+async fn add_two(a: u32, b: u32)
+    ->
+        /*impl Trait*/ |mut _task_context: ResumeTy|
+    {
+        ...
+                    let x =
+                        match into_future(YieldOnce(false, a)) {
+                            mut __awaitee =>
+                                loop {
+                                    match unsafe {
+                                            poll(new_unchecked(&mut __awaitee),
+                                                get_context(_task_context))
+                                        } {
+                                        Ready {  0: result } => break result,
+                                        Pending {} => { }
+                                    } // suspension point 1
+                                    _task_context = (yield ());
+                                },
+                        };
+        ...
+                    x + y
+```
+
+`expr.await` becomes `match into_future(expr) { mut __awaitee => loop { ... } }`: pin the awaitee
+in place, `poll` it with the current context, `break result` on `Ready`, and otherwise `yield ()`;
+the value passed back on resume becomes the new `_task_context`. The second `.await` (for `y`) has
+the same shape. Elsewhere, `&mut Self` in `poll` gets its elided lifetime as `&'_ mut Self`. In MIR,
+below, each `yield` becomes a state of the generated state machine.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow-graph form of each function after type checking and
