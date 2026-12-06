@@ -1,0 +1,235 @@
+// MIR for `main` 0 renumber
+
+| User Type Annotations
+| 0: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:24:26: 24:29, inferred_ty: for<'a> fn(&'a i32) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<i32>}
+| 1: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:24:42: 24:45, inferred_ty: for<'a> fn(&'a i32) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<i32>}
+| 2: user_ty: Canonical { value: TypeOf(Arguments<'_>::new<^c_BoundConst { var: 1, .. }, ^c_BoundConst { var: 2, .. }> at <impl core::fmt::<{impl#4}> for Arguments<'_>>), max_universe: U0, var_kinds: [Region(U0), Const(U0), Const(U0), Region(U0)] }, span: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61, inferred_ty: unsafe fn(&[u8; 31], &[core::fmt::rt::Argument<'_>; 2]) -> std::fmt::Arguments<'_> {std::fmt::Arguments::<'_>::new::<31, 2>}
+|
+fn main() -> () {
+    let mut _0: ();
+    let _1: i32;
+    let mut _4: &i32;
+    let _5: &i32;
+    let mut _6: &i32;
+    let _7: &i32;
+    let mut _9: i32;
+    let _10: ();
+    let _11: ();
+    let mut _12: std::fmt::Arguments<'_>;
+    let mut _14: &i32;
+    let mut _15: &i32;
+    let mut _17: core::fmt::rt::Argument<'_>;
+    let mut _18: &i32;
+    let mut _19: core::fmt::rt::Argument<'_>;
+    let mut _20: &i32;
+    let mut _21: &[u8; 31];
+    let _22: &[u8; 31];
+    let mut _23: &[core::fmt::rt::Argument<'_>; 2];
+    let _24: &[core::fmt::rt::Argument<'_>; 2];
+    scope 1 {
+        debug x => _1;
+        let _2: i32;
+        scope 2 {
+            debug y => _2;
+            let _3: i32;
+            scope 3 {
+                debug s => _3;
+                let _8: i32;
+                scope 4 {
+                    debug t => _8;
+                    let _13: (&i32, &i32);
+                    scope 5 {
+                        debug args => _13;
+                        let _16: [core::fmt::rt::Argument<'_>; 2];
+                        scope 6 {
+                            debug args => _16;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    bb0: {
+        StorageLive(_1);
+        _1 = std::hint::black_box::<i32>(const 21_i32) -> [return: bb1, unwind: bb10];
+    }
+
+    bb1: {
+        FakeRead(ForLet(None), _1);
+        StorageLive(_2);
+        _2 = std::hint::black_box::<i32>(const 1_i32) -> [return: bb2, unwind: bb10];
+    }
+
+    bb2: {
+        FakeRead(ForLet(None), _2);
+        StorageLive(_3);
+        StorageLive(_4);
+        StorageLive(_5);
+        _5 = &_1;
+        _4 = &(*_5);
+        StorageLive(_6);
+        StorageLive(_7);
+        _7 = &_2;
+        _6 = &(*_7);
+        _3 = sum_refs(move _4, move _6) -> [return: bb3, unwind: bb10];
+    }
+
+    bb3: {
+        StorageDead(_6);
+        StorageDead(_4);
+        FakeRead(ForLet(None), _3);
+        StorageDead(_7);
+        StorageDead(_5);
+        StorageLive(_8);
+        StorageLive(_9);
+        _9 = std::hint::black_box::<i32>(const 4_i32) -> [return: bb4, unwind: bb10];
+    }
+
+    bb4: {
+        _8 = twice(move _9) -> [return: bb5, unwind: bb10];
+    }
+
+    bb5: {
+        StorageDead(_9);
+        FakeRead(ForLet(None), _8);
+        StorageLive(_10);
+        StorageLive(_11);
+        StorageLive(_12);
+        StorageLive(_13);
+        StorageLive(_14);
+        _14 = &_3;
+        StorageLive(_15);
+        _15 = &_8;
+        _13 = (move _14, move _15);
+        StorageDead(_15);
+        StorageDead(_14);
+        FakeRead(ForLet(None), _13);
+        StorageLive(_16);
+        StorageLive(_17);
+        StorageLive(_18);
+        _18 = &(*(_13.0: &i32));
+        _17 = core::fmt::rt::Argument::<'_>::new_display::<i32>(move _18) -> [return: bb6, unwind: bb10];
+    }
+
+    bb6: {
+        StorageDead(_18);
+        StorageLive(_19);
+        StorageLive(_20);
+        _20 = &(*(_13.1: &i32));
+        _19 = core::fmt::rt::Argument::<'_>::new_display::<i32>(move _20) -> [return: bb7, unwind: bb10];
+    }
+
+    bb7: {
+        StorageDead(_20);
+        _16 = [move _17, move _19];
+        StorageDead(_19);
+        StorageDead(_17);
+        FakeRead(ForLet(None), _16);
+        StorageLive(_21);
+        StorageLive(_22);
+        _22 = const b"\x0bsum_refs = \xc0\r, twice(4) = \xc0\x01\n\x00";
+        _21 = &(*_22);
+        StorageLive(_23);
+        StorageLive(_24);
+        _24 = &_16;
+        _23 = &(*_24);
+        _12 = Arguments::<'_>::new::<31, 2>(move _21, move _23) -> [return: bb8, unwind: bb10];
+    }
+
+    bb8: {
+        StorageDead(_24);
+        StorageDead(_23);
+        StorageDead(_22);
+        StorageDead(_21);
+        _11 = std::io::_print(move _12) -> [return: bb9, unwind: bb10];
+    }
+
+    bb9: {
+        StorageDead(_12);
+        StorageDead(_16);
+        StorageDead(_13);
+        StorageDead(_11);
+        _10 = const ();
+        StorageDead(_10);
+        _0 = const ();
+        StorageDead(_8);
+        StorageDead(_3);
+        StorageDead(_2);
+        StorageDead(_1);
+        return;
+    }
+
+    bb10 (cleanup): {
+        resume;
+    }
+}
+
+alloc1 (size: 31, align: 1) {
+    0x00 │ 0b 73 75 6d 5f 72 65 66 73 20 3d 20 c0 0d 2c 20 │ .sum_refs = .., 
+    0x10 │ 74 77 69 63 65 28 34 29 20 3d 20 c0 01 0a 00    │ twice(4) = ....
+}
+// MIR for `sum_refs` 0 renumber
+
+fn sum_refs(_1: &i32, _2: &i32) -> i32 {
+    debug a => _1;
+    debug b => _2;
+    let mut _0: i32;
+    let mut _3: i32;
+    let mut _4: i32;
+    let mut _5: (i32, bool);
+
+    bb0: {
+        StorageLive(_3);
+        _3 = copy (*_1);
+        StorageLive(_4);
+        _4 = copy (*_2);
+        _5 = AddWithOverflow(copy _3, copy _4);
+        assert(!move (_5.1: bool), "attempt to compute `{} + {}`, which would overflow", move _3, move _4) -> [success: bb1, unwind: bb2];
+    }
+
+    bb1: {
+        _0 = move (_5.0: i32);
+        StorageDead(_4);
+        StorageDead(_3);
+        return;
+    }
+
+    bb2 (cleanup): {
+        resume;
+    }
+}
+// MIR for `twice` 0 renumber
+
+fn twice(_1: i32) -> i32 {
+    debug x => _1;
+    let mut _0: i32;
+    let _2: &i32;
+    let mut _3: &i32;
+    let mut _4: &i32;
+    scope 1 {
+        debug r => _2;
+    }
+
+    bb0: {
+        StorageLive(_2);
+        _2 = &_1;
+        FakeRead(ForLet(None), _2);
+        StorageLive(_3);
+        _3 = &(*_2);
+        StorageLive(_4);
+        _4 = &(*_2);
+        _0 = sum_refs(move _3, move _4) -> [return: bb1, unwind: bb2];
+    }
+
+    bb1: {
+        StorageDead(_4);
+        StorageDead(_3);
+        StorageDead(_2);
+        return;
+    }
+
+    bb2 (cleanup): {
+        resume;
+    }
+}
