@@ -81,9 +81,11 @@ checked later (on THIR) and is gone by MIR, below.
 
 ## In MIR
 
-MIR (Mid-level IR) is rustc's control-flow-graph form of each function after type checking and
-desugaring; borrow checking and the unsafety check have already run, so the `unsafe {}` block and
-the `safe`/unsafe distinction are gone. What `extern "C"` does show is in the **unwind** edges:
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks. It is built
+from THIR, and the borrow checker then runs on it; `main.mir` is the final MIR, printed after borrow
+checking and the later MIR passes, i.e. the version rustc turns into LLVM IR. (The MIR the borrow
+checker analyses is in `main.renumber.mir` and `main.nll.mir`.) The unsafety check already ran on THIR, before MIR
+was built, so the `unsafe {}` block and the `safe`/unsafe distinction are gone. What `extern "C"` does show is in the **unwind** edges:
 
 ```mir
 fn c_magnitude(_1: f64, _2: *const i8) -> usize {
