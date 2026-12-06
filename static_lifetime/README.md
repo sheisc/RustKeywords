@@ -40,6 +40,35 @@ Boilerplate (see [../README.md#common-boilerplate](../README.md#common-boilerpla
 separate; `std::hint::black_box` hides the value from the optimizer; `println!` is a formatted print
 macro.
 
+## In HIR
+
+HIR (High-level IR) is the crate after name resolution and desugaring; type checking runs on it, but
+the inferred types are kept in side tables, so HIR still looks like untyped Rust. For `'static`,
+main.hir shows what the compiler did with the *lifetimes*:
+
+```text
+static GREETINGS: [&'_ str; 2] = ["hello", "bye"];
+...
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn pick_greeting(i: usize) -> &'static str { GREETINGS[i & 1] }
+
+fn main() {
+    let s: &'static str = pick_greeting(std::hint::black_box(1));
+    ...
+    let h = std::thread::spawn(move || s.len());
+```
+
+- The elided lifetime in the static's type `[&str; 2]` is now explicit as `&'_ str`; inside a
+  `static` it resolves to `'static`. The written `&'static str` is kept unchanged.
+- Lifetimes are still present in HIR (unlike MIR below, where the signature is just `-> &str`):
+  they are only checked later by the borrow checker on MIR and then erased.
+- The closure `move || s.len()` is still a closure expression; it becomes a struct with a captured
+  field `{ s: copy _1 }` only in MIR.
+- Also visible: the attributes as `#[attr = ...]`, the injected `extern crate std;` and
+  `use std::prelude::rust_2024::*;`, and `println!` already expanded into `::std::io::_print(...)`
+  with `format_arguments::new(...)`. (The pretty-printer omits `pub` on items.)
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow-graph representation of each function body after type
