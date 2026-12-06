@@ -1,10 +1,12 @@
 # Shared build rules for every keyword subproject (included by <keyword>/Makefile).
 #
-#   make        build ./main and generate the LLVM IR:
-#                 main.O0.ll  unoptimized (-C opt-level=0): a literal translation of the source
-#                 main.O2.ll  optimized   (-C opt-level=2): what actually runs in a release build
+#   make        build ./main and generate the MIR and the LLVM IR:
+#                 main.mir    MIR (Rust's Mid-level IR) of the unoptimized build: the program after
+#                             type checking, borrow checking and desugaring, just before LLVM IR
+#                 main.O0.ll  unoptimized LLVM IR (-C opt-level=0): a literal translation of the source
+#                 main.O2.ll  optimized   LLVM IR (-C opt-level=2): what actually runs in a release build
 #   make run    run the example
-#   make clean  remove build output (the .ll files are kept; they are committed on purpose)
+#   make clean  remove build output (main.mir and the .ll files are kept; they are committed on purpose)
 
 # Use the rustup toolchain (edition 2024 needs Rust >= 1.85).
 export PATH := $(HOME)/.cargo/bin:$(PATH)
@@ -12,11 +14,14 @@ export PATH := $(HOME)/.cargo/bin:$(PATH)
 # One codegen unit => one .ll file; no debug info => readable IR.
 IR_FLAGS = -C codegen-units=1 -C debuginfo=0
 
-all: main.O0.ll main.O2.ll main
+all: main.mir main.O0.ll main.O2.ll main
 
 main: src/*.rs Cargo.toml
 	cargo build -q --release
 	cp target/release/main ./main
+
+main.mir: src/*.rs Cargo.toml
+	cargo rustc -q --bin main -- $(IR_FLAGS) -C opt-level=0 --emit=mir=main.mir
 
 main.O0.ll: src/*.rs Cargo.toml
 	cargo rustc -q --bin main -- $(IR_FLAGS) -C opt-level=0 --emit=llvm-ir=main.O0.ll
