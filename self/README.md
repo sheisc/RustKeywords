@@ -46,6 +46,39 @@ fn main() {
 | `#[unsafe(no_mangle)]` on methods | Symbols are just `deposit` / `close`. See [../README.md#common-boilerplate](../README.md#common-boilerplate). |
 | `#[inline(never)]`, `black_box`, `println!` | Shared boilerplate, see [../README.md#common-boilerplate](../README.md#common-boilerplate). |
 
+## In HIR
+
+HIR (High-level IR, `main.hir`) is the program after name resolution and desugaring. Type checking
+runs on HIR, but its results are kept in side tables, so HIR still looks untyped. Receivers are printed in their
+shorthand form:
+
+```
+impl Account {
+    // `&mut self` == `self: &mut Account`: the method gets a pointer.
+    #[attr = NoMangle]
+    #[attr = Inline(Never)]
+    fn deposit(&mut self, amount: u64) { self.balance += amount; }
+
+    // `self` by value: the method consumes the Account.
+    #[attr = NoMangle]
+    #[attr = Inline(Never)]
+    fn close(self) -> u64 { self.balance }
+}
+
+fn main() {
+    let mut a = Account { balance: black_box(10) };
+    a.deposit(black_box(5)); // `a` is moved; unusable afterwards
+```
+
+- `&mut self` and `self` are kept as written, not expanded to `self: &mut Account` / `self: Account`.
+- The calls `a.deposit(...)` and `a.close()` (inside the lowered `println!` arguments) are still method
+  calls. The auto-borrow `&mut a` for `deposit` and the move of `a` into `close` are recorded only in
+  side tables.
+- The comment `` // `a` is moved; unusable afterwards `` belongs to the `println!` line in `src/main.rs`.
+  The HIR pretty-printer attached it to the previous statement.
+
+In MIR (next section), `self` becomes local `_1` with an explicit type.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow graph of each function after type checking and
