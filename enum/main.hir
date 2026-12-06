@@ -1,0 +1,50 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `enum` defines a sum type: a value is exactly ONE of several variants,
+// each possibly carrying data. Stored as a discriminant tag + payload.
+use std::hint::black_box;
+
+enum Shape { Empty, Square(u32), Rect(u32, u32), }
+
+// `match` reads the tag and jumps to the matching arm.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn area(s: &'_ Shape)
+    ->
+        u32 {
+    match s {
+        Shape::Empty => 0,
+        Shape::Square(a) => a * a,
+        Shape::Rect(w, h) => w * h,
+    }
+}
+
+fn main() {
+    let shapes =
+        [Shape::Empty, Shape::Square(black_box(3)),
+                Shape::Rect(black_box(4), 5)];
+    {
+        let _t =
+            match into_iter(&shapes) {
+                mut iter =>
+                    loop {
+                        match next(&mut iter) {
+                            None {} => break,
+                            Some {  0: s } => {
+                                {
+                                    ::std::io::_print({
+                                            super let args = (&area(black_box(s)),);
+                                            super let args = [format_argument::new_display(args.0)];
+                                            unsafe {
+                                                format_arguments::new(b"\x07area = \xc0\x01\n\x00", &args)
+                                            }
+                                        });
+                                };
+                            }
+                        }
+                    },
+            };
+        _t
+    }
+}
