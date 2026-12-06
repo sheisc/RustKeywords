@@ -1,0 +1,30 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `if` is an expression: it picks one of two blocks based on a `bool`
+// condition, and the chosen block's value becomes the value of the `if`.
+use std::hint::black_box;
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn max_of(a: i32, b: i32)
+    ->
+        i32 {
+
+    // Both branches must have the same type (here i32).
+    if a > b { a } else { b }
+}
+
+fn main() {
+    let r = max_of(black_box(3), black_box(7));
+    {
+        ::std::io::_print({
+                super let args = (&r,);
+                super let args = [format_argument::new_display(args.0)];
+                unsafe {
+                    format_arguments::new(b"\x0fmax_of(3, 7) = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
