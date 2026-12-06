@@ -47,6 +47,36 @@ Shared boilerplate (see [../README.md#common-boilerplate](../README.md#common-bo
 `#[unsafe(no_mangle)]` keeps the symbol name `scaled`; `#[inline(never)]` keeps it a separate
 function; `std::hint::black_box` hides values from the optimizer; `println!` prints a formatted line.
 
+## In HIR
+
+HIR (High-level IR) is the crate after macro expansion, name resolution and desugaring; type
+checking runs on it, but the inferred types live in side tables, so `main.hir` still looks like
+untyped Rust source. `crate::` paths are printed exactly as in the source; the nested modules and
+the `const` item are kept:
+
+```hir
+const SCALE: u32 = 100;
+
+mod deep {
+    mod deeper {
+        ...
+        fn scaled(x: u32)
+            ->
+                u32 {
+            ...
+            x * crate::SCALE + crate::helpers::offset()
+        }
+    }
+}
+...
+                super let args = (&crate::deep::deeper::scaled(x),);
+```
+
+Name resolution has already bound each path to its item, but HIR keeps the user's spelling. The
+top also shows the implicit `extern crate std;` and `use std::prelude::rust_2024::*;`, and
+`println!` expanded into `format_arguments::new(...)`. In MIR, below, the paths are printed
+relative to the crate root without the `crate::` prefix.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow-graph form of each function after type checking and
