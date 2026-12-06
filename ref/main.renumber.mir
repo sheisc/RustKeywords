@@ -1,0 +1,287 @@
+// MIR for `add_one` 0 renumber
+
+fn add_one(_1: &mut Option<u32>) -> () {
+    debug opt => _1;
+    let mut _0: ();
+    let mut _2: isize;
+    let mut _4: (u32, bool);
+    scope 1 {
+        debug v => _3;
+        let _3: &mut u32;
+    }
+
+    bb0: {
+        PlaceMention((*_1));
+        _2 = discriminant((*_1));
+        switchInt(move _2) -> [1: bb1, otherwise: bb4];
+    }
+
+    bb1: {
+        falseEdge -> [real: bb2, imaginary: bb4];
+    }
+
+    bb2: {
+        StorageLive(_3);
+        _3 = &mut (((*_1) as Some).0: u32);
+        _4 = AddWithOverflow(copy (*_3), const 1_u32);
+        assert(!move (_4.1: bool), "attempt to compute `{} + {}`, which would overflow", copy (*_3), const 1_u32) -> [success: bb3, unwind: bb6];
+    }
+
+    bb3: {
+        (*_3) = move (_4.0: u32);
+        _0 = const ();
+        StorageDead(_3);
+        goto -> bb5;
+    }
+
+    bb4: {
+        _0 = const ();
+        goto -> bb5;
+    }
+
+    bb5: {
+        return;
+    }
+
+    bb6 (cleanup): {
+        resume;
+    }
+}
+// MIR for `main` 0 renumber
+
+| User Type Annotations
+| 0: user_ty: Canonical { value: TypeOf(<String as From<^c_0>>::from), max_universe: U0, var_kinds: [Ty { ui: U0, sub_root: 0 }] }, span: src/main.rs:23:17: 23:29, inferred_ty: fn(&str) -> std::string::String {<std::string::String as std::convert::From<&str>>::from}
+| 1: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:27:15: 27:17, inferred_ty: for<'a> fn(&'a std::string::String) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<std::string::String>}
+| 2: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:27:26: 27:29, inferred_ty: for<'a> fn(&'a usize) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<usize>}
+| 3: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_debug<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:27:35: 27:40, inferred_ty: for<'a> fn(&'a std::option::Option<u32>) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_debug::<std::option::Option<u32>>}
+| 4: user_ty: Canonical { value: TypeOf(Arguments<'_>::new<^c_BoundConst { var: 1, .. }, ^c_BoundConst { var: 2, .. }> at <impl core::fmt::<{impl#4}> for Arguments<'_>>), max_universe: U0, var_kinds: [Region(U0), Const(U0), Const(U0), Region(U0)] }, span: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61, inferred_ty: unsafe fn(&[u8; 23], &[core::fmt::rt::Argument<'_>; 3]) -> std::fmt::Arguments<'_> {std::fmt::Arguments::<'_>::new::<23, 3>}
+|
+fn main() -> () {
+    let mut _0: ();
+    let _1: (std::string::String, u32);
+    let mut _2: std::string::String;
+    let mut _3: &str;
+    let mut _5: &(std::string::String, u32);
+    let _6: &(std::string::String, u32);
+    let mut _8: std::option::Option<u32>;
+    let _9: ();
+    let mut _10: &mut std::option::Option<u32>;
+    let mut _11: &mut std::option::Option<u32>;
+    let _12: ();
+    let _13: ();
+    let mut _14: std::fmt::Arguments<'_>;
+    let mut _16: &std::string::String;
+    let mut _17: &usize;
+    let mut _18: &std::option::Option<u32>;
+    let mut _20: core::fmt::rt::Argument<'_>;
+    let mut _21: &std::string::String;
+    let mut _22: core::fmt::rt::Argument<'_>;
+    let mut _23: &usize;
+    let mut _24: core::fmt::rt::Argument<'_>;
+    let mut _25: &std::option::Option<u32>;
+    let mut _26: &[u8; 23];
+    let _27: &[u8; 23];
+    let mut _28: &[core::fmt::rt::Argument<'_>; 3];
+    let _29: &[core::fmt::rt::Argument<'_>; 3];
+    scope 1 {
+        debug pair => _1;
+        let _4: usize;
+        scope 2 {
+            debug n => _4;
+            let mut _7: std::option::Option<u32>;
+            scope 3 {
+                debug o => _7;
+                let _15: (&std::string::String, &usize, &std::option::Option<u32>);
+                scope 4 {
+                    debug args => _15;
+                    let _19: [core::fmt::rt::Argument<'_>; 3];
+                    scope 5 {
+                        debug args => _19;
+                    }
+                }
+            }
+        }
+    }
+
+    bb0: {
+        StorageLive(_1);
+        StorageLive(_2);
+        StorageLive(_3);
+        _3 = std::hint::black_box::<&str>(const "ferris") -> [return: bb1, unwind: bb14];
+    }
+
+    bb1: {
+        _2 = <String as From<&str>>::from(move _3) -> [return: bb2, unwind: bb14];
+    }
+
+    bb2: {
+        StorageDead(_3);
+        _1 = (move _2, const 7_u32);
+        drop(_2) -> [return: bb3, unwind: bb14];
+    }
+
+    bb3: {
+        StorageDead(_2);
+        FakeRead(ForLet(None), _1);
+        StorageLive(_4);
+        StorageLive(_5);
+        StorageLive(_6);
+        _6 = &_1;
+        _5 = &(*_6);
+        _4 = name_len(move _5) -> [return: bb4, unwind: bb13];
+    }
+
+    bb4: {
+        StorageDead(_5);
+        FakeRead(ForLet(None), _4);
+        StorageDead(_6);
+        StorageLive(_7);
+        StorageLive(_8);
+        _8 = Option::<u32>::Some(const 41_u32);
+        _7 = std::hint::black_box::<Option<u32>>(move _8) -> [return: bb5, unwind: bb13];
+    }
+
+    bb5: {
+        StorageDead(_8);
+        FakeRead(ForLet(None), _7);
+        StorageLive(_9);
+        StorageLive(_10);
+        StorageLive(_11);
+        _11 = &mut _7;
+        _10 = &mut (*_11);
+        _9 = add_one(move _10) -> [return: bb6, unwind: bb13];
+    }
+
+    bb6: {
+        StorageDead(_10);
+        StorageDead(_11);
+        StorageDead(_9);
+        StorageLive(_12);
+        StorageLive(_13);
+        StorageLive(_14);
+        StorageLive(_15);
+        StorageLive(_16);
+        _16 = &(_1.0: std::string::String);
+        StorageLive(_17);
+        _17 = &_4;
+        StorageLive(_18);
+        _18 = &_7;
+        _15 = (move _16, move _17, move _18);
+        StorageDead(_18);
+        StorageDead(_17);
+        StorageDead(_16);
+        FakeRead(ForLet(None), _15);
+        StorageLive(_19);
+        StorageLive(_20);
+        StorageLive(_21);
+        _21 = &(*(_15.0: &std::string::String));
+        _20 = core::fmt::rt::Argument::<'_>::new_display::<String>(move _21) -> [return: bb7, unwind: bb13];
+    }
+
+    bb7: {
+        StorageDead(_21);
+        StorageLive(_22);
+        StorageLive(_23);
+        _23 = &(*(_15.1: &usize));
+        _22 = core::fmt::rt::Argument::<'_>::new_display::<usize>(move _23) -> [return: bb8, unwind: bb13];
+    }
+
+    bb8: {
+        StorageDead(_23);
+        StorageLive(_24);
+        StorageLive(_25);
+        _25 = &(*(_15.2: &std::option::Option<u32>));
+        _24 = core::fmt::rt::Argument::<'_>::new_debug::<Option<u32>>(move _25) -> [return: bb9, unwind: bb13];
+    }
+
+    bb9: {
+        StorageDead(_25);
+        _19 = [move _20, move _22, move _24];
+        StorageDead(_24);
+        StorageDead(_22);
+        StorageDead(_20);
+        FakeRead(ForLet(None), _19);
+        StorageLive(_26);
+        StorageLive(_27);
+        _27 = const b"\xc0\t has len \xc0\x06; o = \xc0\x01\n\x00";
+        _26 = &(*_27);
+        StorageLive(_28);
+        StorageLive(_29);
+        _29 = &_19;
+        _28 = &(*_29);
+        _14 = Arguments::<'_>::new::<23, 3>(move _26, move _28) -> [return: bb10, unwind: bb13];
+    }
+
+    bb10: {
+        StorageDead(_29);
+        StorageDead(_28);
+        StorageDead(_27);
+        StorageDead(_26);
+        _13 = std::io::_print(move _14) -> [return: bb11, unwind: bb13];
+    }
+
+    bb11: {
+        StorageDead(_14);
+        StorageDead(_19);
+        StorageDead(_15);
+        StorageDead(_13);
+        _12 = const ();
+        StorageDead(_12);
+        _0 = const ();
+        StorageDead(_7);
+        StorageDead(_4);
+        drop(_1) -> [return: bb12, unwind: bb14];
+    }
+
+    bb12: {
+        StorageDead(_1);
+        return;
+    }
+
+    bb13 (cleanup): {
+        drop(_1) -> [return: bb14, unwind terminate(cleanup)];
+    }
+
+    bb14 (cleanup): {
+        resume;
+    }
+}
+
+alloc2 (size: 23, align: 1) {
+    0x00 │ c0 09 20 68 61 73 20 6c 65 6e 20 c0 06 3b 20 6f │ .. has len ..; o
+    0x10 │ 20 3d 20 c0 01 0a 00                            │  = ....
+}
+
+alloc1 (size: 6, align: 1) {
+    66 65 72 72 69 73                               │ ferris
+}
+// MIR for `name_len` 0 renumber
+
+fn name_len(_1: &(String, u32)) -> usize {
+    debug pair => _1;
+    let mut _0: usize;
+    let _2: &std::string::String;
+    let mut _3: &std::string::String;
+    scope 1 {
+        debug name => _2;
+    }
+
+    bb0: {
+        PlaceMention((*_1));
+        StorageLive(_2);
+        _2 = &((*_1).0: std::string::String);
+        StorageLive(_3);
+        _3 = &(*_2);
+        _0 = String::len(move _3) -> [return: bb1, unwind: bb2];
+    }
+
+    bb1: {
+        StorageDead(_3);
+        StorageDead(_2);
+        return;
+    }
+
+    bb2 (cleanup): {
+        resume;
+    }
+}
