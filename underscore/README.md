@@ -69,10 +69,12 @@ all - it is just the `otherwise` edge of a `switchInt`.
 
 ## In MIR
 
-MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks;
-borrow checking runs on it, so this is after borrowck. The `match` is compiled into a
-decision tree of `switchInt`s on the tuple fields `_1.0` / `_1.1`. A `_` produces *no*
-test: it is simply the `otherwise` edge:
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks. It is built
+from THIR, and the borrow checker then runs on it; `main.mir` is the final MIR, printed after borrow
+checking and the later MIR passes, i.e. the version rustc turns into LLVM IR. (The MIR the borrow
+checker analyses is in `main.renumber.mir` and `main.nll.mir`.) The `match` is compiled into a
+decision tree of `switchInt`s on the tuple fields `_1.0` / `_1.1`. A `_` produces *no* test: it is
+simply the `otherwise` edge:
 
 ```
 fn classify(_1: (i32, i32)) -> u32 {
