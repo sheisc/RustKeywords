@@ -36,6 +36,27 @@ fn main() {
 | `h * SECS_PER_HOUR + minutes(m)` | ordinary expression; debug builds check overflow at runtime |
 | `#[unsafe(no_mangle)]`, `#[inline(never)]` (on `to_secs`), `black_box`, `println!` | see [common boilerplate](../README.md#common-boilerplate) |
 
+## In HIR
+
+HIR (High-level IR) is the source after name resolution and desugaring (macros expanded,
+`for`/`while`/`if let` lowered); type checking runs on it, but the inferred types live in
+side tables, so the HIR printout still looks untyped. `const` items look the same as in the source:
+
+```
+const SECS_PER_MIN: u64 = 60;
+const SECS_PER_HOUR: u64 = minutes(60);
+...
+const fn minutes(m: u64) -> u64 { m * SECS_PER_MIN }
+...
+    h * SECS_PER_HOUR + minutes(m) // SECS_PER_HOUR becomes the literal 3600
+```
+
+HIR still contains items, so `const` and `const fn` declarations are unchanged, and the
+use `SECS_PER_HOUR` is still a path to the item (name-resolved but not yet evaluated) -
+the value `3600` does not appear in HIR. Constant evaluation happens later, on MIR: below,
+each const has its own MIR body that the compile-time interpreter runs, and in `to_secs`
+the use becomes the operand `const SECS_PER_HOUR` rather than a load from memory.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks;
