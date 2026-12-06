@@ -46,6 +46,34 @@ Common boilerplate (see [../README.md](../README.md#common-boilerplate)):
 - `std::hint::black_box(x)` - hides the array from the optimizer.
 - `println!` - type-checked formatting macro.
 
+## In HIR
+
+HIR (High-level IR) is the program after name resolution and desugaring; type checking runs on it,
+but the inferred types live in side tables, so HIR still looks like untyped Rust. From `main.hir`:
+
+```
+            match into_iter(xs.iter().enumerate()) {
+                mut iter =>
+                    loop {
+                        match next(&mut iter) {
+                            None {} => break,
+                            Some {  0: (i, &x) } => {
+                                if x < 0 {
+                                    idx = i;
+                                    break; // stop scanning at the first match
+                                }
+                            }
+                        }
+                    },
+            };
+```
+
+The `for` loop is desugared into `match into_iter(..) { mut iter => loop { match next(&mut iter) {..} } }`,
+so this HIR contains two `break`s that target the same `loop`: the compiler-generated `None {} => break`
+that ends the iteration normally, and the user's `break;` inside the `Some` arm that exits early. Both
+are plain value-less `break`s (in a `for` there is no way to carry a value). In MIR below, both become a
+`goto` to the same block after the loop.
+
 ## In MIR
 
 MIR is rustc's control-flow-graph IR; borrowck runs on it, so this is after borrow checking:
