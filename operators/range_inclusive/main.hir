@@ -1,0 +1,55 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `a..=b` builds `RangeInclusive::new(a, b)` (b included). Unlike Range it has an extra
+// `exhausted: bool` field, so `0..=u8::MAX` can yield 255 without overflowing.
+use std::hint::black_box;
+use std::ops::RangeInclusive;
+
+// Builds the struct via a call to RangeInclusive::new (a lang item).
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn make_range(a: u8, b: u8)
+    -> RangeInclusive<u8> { range_inclusive_new(a, b) }
+
+// Count the items of `a..=b`; with b == 255 an `a..b+1` would overflow.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn count_incl(a: u8, b: u8)
+    ->
+        u32 {
+    let mut n = 0;
+    {
+        let _t =
+            match into_iter(range_inclusive_new(a, b)) {
+                mut iter =>
+                    loop {
+                        match next(&mut iter) {
+                            None {} => break,
+                            Some {  0: _ } => { n += 1; }
+                        }
+                    },
+            };
+        _t
+    };
+    n
+}
+
+fn main() {
+    let r = make_range(black_box(1), black_box(3));
+    let c = count_incl(black_box(0), black_box(u8::MAX));
+    let e = count_incl(black_box(5), black_box(4)); // empty: start > end
+    {
+        ::std::io::_print({
+                super let args = (&r, &c, &e);
+                super let args =
+                    [format_argument::new_debug(args.0),
+                            format_argument::new_display(args.1),
+                            format_argument::new_display(args.2)];
+                unsafe {
+                    format_arguments::new(b"\xc0\x10 count(0..=255)=\xc0\x0e count(5..=4)=\xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
