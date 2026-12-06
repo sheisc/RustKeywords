@@ -42,6 +42,34 @@ fn main() {
 | `black_box(3)` | hides the value from the optimizer - see [common boilerplate](../README.md#common-boilerplate) |
 | `println!(..)` | macro (`!`), formats at compile-checked placeholders - see [common boilerplate](../README.md#common-boilerplate) |
 
+## In HIR
+
+HIR (High-level IR) is the source after name resolution and desugaring (macros expanded,
+`for`/`while`/`if let` lowered); type checking runs on it, but the inferred types live in
+side tables, so the HIR printout still looks untyped. For `let`, HIR keeps each statement as written:
+
+```
+fn hypot_sq(a: i32, b: i32)
+    ->
+        i32 {
+    let aa = a * a; // binding: names a value; cannot be reassigned
+    let bb = b * b;
+    let (x, y) = (aa, bb); // `let` takes a pattern: destructure a tuple
+    let aa = x + y; // shadowing: a *new* binding that hides the old `aa`
+    aa
+}
+```
+
+`let` looks the same as in the source because HIR still has statements and patterns: the
+tuple pattern `(x, y)` is not yet split into field accesses, and the two `aa` bindings are
+still spelled alike (name resolution has already told them apart internally, but the
+printer shows only the names). The inferred `i32` types are not printed. Visible changes
+are elsewhere: the attributes became `#[attr = NoMangle]` / `#[attr = Inline(Never)]`, the
+crate gets `extern crate std;` and `use std::prelude::rust_2024::*;`, and `println!` is
+expanded into `::std::io::_print(...)` with `super let args = (&r,);` temporaries - so a
+macro can introduce `let`s of its own. In MIR below, each binding instead becomes a
+numbered local `_N` with a `debug name => _N` line, and the two `aa`s get separate locals.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow-graph form of a function, made of numbered
