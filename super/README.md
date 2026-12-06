@@ -74,9 +74,11 @@ use of the keyword: the expanded `println!` uses `super let`, an unstable, compi
 
 ## In MIR
 
-MIR (Mid-level IR) is rustc's control-flow-graph form of each function after type checking and
-desugaring; borrow checking runs on it, so this is post-borrowck. `super` is gone - the calls
-target the resolved functions, printed simply as `bonus()` and `base()`:
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks. It is built
+from THIR, and the borrow checker then runs on it; `main.mir` is the final MIR, printed after borrow
+checking and the later MIR passes, i.e. the version rustc turns into LLVM IR. (The MIR the borrow
+checker analyses is in `main.renumber.mir` and `main.nll.mir`.) `super` is gone - the calls target
+the resolved functions, printed simply as `bonus()` and `base()`:
 
 ```mir
 fn total(_1: u32) -> u32 {
