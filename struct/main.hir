@@ -1,0 +1,29 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `struct` defines a product type: named fields laid out together in memory.
+use std::hint::black_box;
+
+struct Rect {
+    w: u32,
+    // field 0
+    h: u32, // field 1
+}
+
+// Takes a reference: the callee receives a pointer and reads fields at fixed offsets.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn area(r: &'_ Rect) -> u32 { r.w * r.h }
+
+fn main() {
+    let r = Rect { w: black_box(6), h: black_box(7) };
+    {
+        ::std::io::_print({
+                super let args = (&area(&r),);
+                super let args = [format_argument::new_display(args.0)];
+                unsafe {
+                    format_arguments::new(b"\x07area = \xc0\x01\n\x00", &args)
+                }
+            });
+    };
+}
