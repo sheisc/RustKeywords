@@ -33,6 +33,29 @@ fn main() {
 | `{a}` / `{}` | format placeholders: captured variable / next positional argument |
 | `#[unsafe(no_mangle)]`, `#[inline(never)]`, `black_box`, `println!` | see [common boilerplate](../README.md#common-boilerplate) |
 
+## In HIR
+
+HIR (High-level IR) is the source after name resolution and desugaring (macros expanded,
+`for`/`while`/`if let` lowered); type checking runs on it, but the inferred types live in
+side tables, so the HIR printout still looks untyped. `true` is just a literal and is unchanged:
+
+```
+fn is_adult(age: u32)
+    ->
+        bool {
+    if age >= 18 {
+        return true; // the literal `true`
+    }
+    false
+}
+```
+
+Literals look the same in HIR as in the source; nothing is desugared for `bool`. The
+`println!` call is expanded, though, and the argument `true as u8` is evaluated into the
+macro's temporary tuple: `super let args = (&(true as u8), &a);`. Note that the
+arguments are reordered by the format machinery (`args.1` is printed first). In MIR below,
+`true` becomes the operand `const true` and the `if` becomes a `switchInt`.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks
