@@ -39,6 +39,24 @@ fn main() {
 | `#[unsafe(no_mangle)]` on an associated fn | Symbol is just `swapped`. See [../README.md#common-boilerplate](../README.md#common-boilerplate). |
 | `#[inline(never)]`, `black_box`, `println!` | Shared boilerplate, see [../README.md#common-boilerplate](../README.md#common-boilerplate). |
 
+## In HIR
+
+HIR (High-level IR, `main.hir`) is the program after name resolution and desugaring. Type checking
+runs on HIR, but its results are kept in side tables, so HIR still looks untyped. The keyword is printed as written:
+
+```
+impl Point {
+    // `-> Self` and `Self { .. }` are just `-> Point` and `Point { .. }`.
+    #[attr = NoMangle]
+    #[attr = Inline(Never)]
+    fn swapped(x: i32, y: i32) -> Self { Self { x: y, y: x } }
+}
+```
+
+Name resolution has already run, and in HIR each `Self` path points to the `impl`'s self type
+(`Point`). The pretty-printer still prints the original spelling, so `Self` looks unchanged. In MIR
+(next section), the type is written out as `Point`.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow graph of each function after type checking and
