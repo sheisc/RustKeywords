@@ -4,117 +4,134 @@ In edition 2024 every `extern` block must be written `unsafe extern "C" { ... }`
 items is an unchecked promise that the signatures match the real ABI. Inside such a block, each
 item may be qualified `safe` or `unsafe` (default: `unsafe`). A `safe fn` can be called from safe
 code with no `unsafe { }` block; a `safe static` can be read without one. `safe` is a contextual
-keyword, only meaningful in this position (stable since Rust 1.82). The author of the block vouches
-that the function is sound for *all* argument values.
+keyword, only meaningful in this position (stable since Rust 1.82). By writing `safe`, the author
+vouches that the function is sound for **every** possible argument value - the compiler cannot check it.
 
 ## Syntax and semantics of the example
 
 ```rust
+use core::ffi::c_char;
 unsafe extern "C" {
-    pub safe fn abs(x: i32) -> i32;      // declaration only (`;`, no body), callable safely
-    pub unsafe fn labs(x: i64) -> i64;   // callers need `unsafe { }`
+    pub safe fn fabs(x: f64) -> f64;                  // sound for every double -> safe
+    pub unsafe fn strlen(s: *const c_char) -> usize;  // has a precondition -> unsafe
 }
 #[unsafe(no_mangle)] #[inline(never)]
-pub fn distance(a: i32, b: i32) -> i32 {
-    abs(a.wrapping_sub(b))               // tail expression = return value
+pub fn distance(a: f64, b: f64) -> f64 {
+    fabs(a - b)                                       // tail expression = return value
 }
 fn main() {
-    let d = distance(std::hint::black_box(3), std::hint::black_box(10));
-    let l = unsafe { labs(std::hint::black_box(-5)) };
-    println!("distance = {d}, labs = {l}");
+    let d = distance(std::hint::black_box(3.0), std::hint::black_box(10.5));
+    let s = std::hint::black_box(c"hello".as_ptr());
+    // SAFETY: `s` points to a valid NUL-terminated C string literal ('static).
+    let n = unsafe { strlen(s) };
+    println!("distance = {d}, strlen = {n}");
 }
 ```
 
 | Syntax | Meaning |
 |---|---|
-| `unsafe extern "C" { ... }` | Block of foreign declarations using the C ABI, like `extern "C" { int abs(int); }` in C++. `unsafe` acknowledges the signatures are unchecked. |
-| `pub safe fn abs(x: i32) -> i32;` | Prototype of libc `abs`; `safe` lets safe code call it. Resolved by the linker (libc is linked by std). |
-| `pub unsafe fn labs(...)` | Same, but calling it requires an `unsafe` block. |
-| `a.wrapping_sub(b)` | Method on `i32`: subtraction modulo 2^32 (never panics), unlike `-` which panics on overflow in debug builds. |
-| `abs(...)` as last line, no `;` | Implicit return of the block's final expression. |
-| `let l = unsafe { ... };` | `unsafe` block is an expression; its value is the value of `labs(...)`. |
+| `use core::ffi::c_char;` | Imports the type matching C's `char` (`i8` or `u8` depending on target). |
+| `unsafe extern "C" { ... }` | Block of foreign declarations using the C ABI, like `extern "C" { double fabs(double); }` in C++. `unsafe` acknowledges the signatures are unchecked. |
+| `pub safe fn fabs(x: f64) -> f64;` | Prototype only (`;`, no body) of libc `fabs`; resolved by the linker (std links libc). `safe` lets safe code call it. `f64` = `double`. |
+| `pub unsafe fn strlen(s: *const c_char) -> usize;` | `*const T` is a raw pointer (`const T*`), `usize` is `size_t`. Calling it requires an `unsafe` block. |
+| `a - b` | `f64` subtraction (floats never panic on overflow). |
+| `fabs(a - b)` as last line, no `;` | Implicit return of the block's final expression. |
+| `3.0`, `10.5` | Float literals, inferred as `f64` from `distance`'s parameter types. |
+| `c"hello"` | C string literal (type `&'static CStr`): bytes plus a trailing NUL. `.as_ptr()` gives `*const c_char`. |
+| `// SAFETY: ...` | Convention: justify why the `unsafe` operation's preconditions hold. |
+| `let n = unsafe { strlen(s) };` | An `unsafe` block is an expression; its value is the call's result. |
 | `"{d}"` | Format string referencing the variable `d` by name. |
 
 Boilerplate (see [../README.md#common-boilerplate](../README.md#common-boilerplate)):
 `#[unsafe(no_mangle)]` keeps the symbol name `distance`; `#[inline(never)]` keeps it a separate
 function; `std::hint::black_box` hides constants from the optimizer; `println!` prints formatted text.
 
+### Pitfall: why `abs` must NOT be declared `safe`
+
+It is tempting to write `safe fn abs(x: i32) -> i32;`, but C's `abs(INT_MIN)` is undefined
+behaviour (the result is not representable). So `abs` has a precondition, and a `safe` declaration
+would let safe Rust code trigger UB - unsound. LLVM even exploits it: at O2 a call to `abs` becomes
+`@llvm.abs.i32(%x, i1 true)`, where `true` means "INT_MIN gives poison". Declare such functions
+`unsafe` (or use Rust's own `i32::abs`/`wrapping_abs`). `fabs` qualifies as `safe` because it is
+defined for every `double`, including NaN and infinities; `strlen` does not, because it reads
+memory through a pointer that must be valid and NUL-terminated.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow-graph form of each function after type checking and
-desugaring; the borrow checker runs on it. Safety checking happens before/alongside this, so
-`safe` leaves no mark - the call to `abs` is an ordinary `Call` terminator:
+desugaring; the borrow checker runs on it. Safety checking already happened, so `safe` leaves no
+mark - the call to `fabs` is an ordinary `Call` terminator (from main.mir):
 
 ```text
-fn distance(_1: i32, _2: i32) -> i32 {
+fn distance(_1: f64, _2: f64) -> f64 {
     debug a => _1;
     debug b => _2;
-    let mut _0: i32;
-    let mut _3: i32;
+    let mut _0: f64;
+    let mut _3: f64;
 
     bb0: {
-        _3 = core::num::<impl i32>::wrapping_sub(copy _1, copy _2) -> [return: bb1, unwind continue];
+        _3 = Sub(copy _1, copy _2);
+        _0 = fabs(move _3) -> [return: bb1, unwind unreachable];
     }
 
     bb1: {
-        _0 = abs(move _3) -> [return: bb2, unwind unreachable];
-    }
-
-    bb2: {
         return;
     }
 }
 ```
 
-- `_0` is the return place, `_1`/`_2` the arguments, `_3` the temporary for `a.wrapping_sub(b)`.
-- Each call ends a basic block: `-> [return: bbN, unwind ...]`. The method call is resolved to the
-  path `core::num::<impl i32>::wrapping_sub` (no overflow `assert`, unlike `-`).
-- `unwind unreachable` on `abs`: an `extern "C"` function may not unwind into Rust (it would abort),
-  so MIR has no cleanup edge.
+- `_0` is the return place, `_1`/`_2` the arguments (`debug a => _1` maps names), `_3` the temporary for `a - b`.
+- `Sub(copy _1, copy _2)`: float subtraction, no overflow `assert` (that only exists for integers).
+- A call ends a basic block: `-> [return: bb1, unwind ...]`. `unwind unreachable`: an `extern "C"`
+  function may not unwind into Rust, so there is no cleanup edge.
 
-The `unsafe fn labs` call in `main` looks exactly the same: `unsafe` blocks also vanish in MIR.
+The `unsafe fn strlen` call in `main` looks exactly the same - `unsafe` blocks vanish in MIR too:
 
 ```text
-        _4 = labs(move _5) -> [return: bb5, unwind unreachable];
+        _7 = strlen(copy _4) -> [return: bb6, unwind unreachable];
 ```
 
 ## In LLVM IR
 
-`safe` does not change the ABI or the call. Both declarations look identical in main.O0.ll:
+`safe` does not change the ABI or the call. Both declarations look alike in main.O0.ll:
 
 ```llvm
-declare i64 @labs(i64) unnamed_addr #4
-declare i32 @abs(i32) unnamed_addr #4
+declare i64 @strlen(ptr) unnamed_addr #4
+declare double @fabs(double) unnamed_addr #4
 ```
 
-The MIR calls become direct `call`s; `wrapping_sub` was inlined into a plain `sub`, and
-`unwind unreachable` shows up as the `nounwind` attribute (`attributes #6 = { nounwind }`):
+The MIR `Sub` becomes `fsub`, the MIR call a direct `call`; `unwind unreachable` shows up as the
+`nounwind` attribute (`attributes #6 = { nounwind }`):
 
 ```llvm
-define dso_local i32 @distance(i32 %a, i32 %b) unnamed_addr #2 !guid !21 {
+define dso_local double @distance(double %a, double %b) unnamed_addr #2 !guid !23 {
 start:
-  %_0.i = sub i32 %a, %b
-  %_0 = call i32 @abs(i32 %_0.i) #6
-  ret i32 %_0
+  %_3 = fsub double %a, %b
+  %_0 = call double @fabs(double %_3) #6
+  ret double %_0
 }
 ```
 
-(`labs` is called the same way in `main`: `call i64 @labs(i64 %_5) #6`.)
+(`strlen` is called the same way in `main`: `%1 = call i64 @strlen(ptr %s) #6`.)
 
-At O2, LLVM recognizes the libc function `abs` by name and replaces it with its intrinsic - again
-unrelated to `safe`; it would happen for an `unsafe fn abs` too:
+At O2, LLVM recognizes libc `fabs` by name and replaces it with its intrinsic (a single
+sign-bit clear) - unrelated to `safe`; it would happen for an `unsafe fn fabs` too:
 
 ```llvm
-define dso_local noundef range(i32 0, -2147483648) i32 @distance(i32 noundef %a, i32 noundef %b) unnamed_addr #3 !guid !18 {
+define dso_local noundef double @distance(double noundef %a, double noundef %b) unnamed_addr #3 !guid !19 {
 start:
-  %_3 = sub i32 %a, %b
-  %_0 = tail call i32 @llvm.abs.i32(i32 %_3, i1 true)
-  ret i32 %_0
+  %_3 = fsub double %a, %b
+  %_0 = tail call double @llvm.fabs.f64(double %_3)
+  ret double %_0
 }
 ```
 
-`labs` likewise disappears from main.O2.ll as a function (constant-folded; only the `"labs = "`
-format text remains).
+Unlike `@llvm.abs.i32(.., i1 true)` there is no poison case. `strlen` stays a real call in `main`,
+annotated with what LLVM knows about it:
+
+```llvm
+  %4 = call noundef i64 @strlen(ptr noundef nonnull dereferenceable(1) %3) #9
+```
 
 ## Build
 
