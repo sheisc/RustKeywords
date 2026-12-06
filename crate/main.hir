@@ -1,0 +1,37 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `crate` is a path root meaning "the root module of the current crate".
+// `crate::x::y` is an absolute path, valid from any module depth.
+// (`pub(crate)` uses the same keyword: visible anywhere in this crate only.)
+
+const SCALE: u32 = 100;
+
+mod deep {
+    mod deeper {
+        #[attr = NoMangle]
+        #[attr = Inline(Never)]
+        fn scaled(x: u32)
+            ->
+                u32 {
+
+            // Absolute paths from the crate root, regardless of where we are:
+            x * crate::SCALE + crate::helpers::offset()
+        }
+    }
+}
+
+mod helpers {
+    fn offset() -> u32 { 7 }
+}
+
+fn main() {
+    let x = std::hint::black_box(3); // `crate::` works in main too
+    {
+        ::std::io::_print({
+                super let args = (&crate::deep::deeper::scaled(x),);
+                super let args = [format_argument::new_display(args.0)];
+                unsafe { format_arguments::new(b"\xc0\x01\n\x00", &args) }
+            });
+    };
+}
