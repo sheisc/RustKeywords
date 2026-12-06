@@ -1,0 +1,267 @@
+// MIR for `main` 0 renumber
+
+| User Type Annotations
+| 0: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:40:23: 40:26, inferred_ty: for<'a> fn(&'a bool) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<bool>}
+| 1: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_binary<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:40:43: 40:52, inferred_ty: for<'a> fn(&'a u8) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_binary::<u8>}
+| 2: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_lower_hex<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:40:69: 40:76, inferred_ty: for<'a> fn(&'a u8) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_lower_hex::<u8>}
+| 3: user_ty: Canonical { value: TypeOf(Arguments<'_>::new<^c_BoundConst { var: 1, .. }, ^c_BoundConst { var: 2, .. }> at <impl core::fmt::<{impl#4}> for Arguments<'_>>), max_universe: U0, var_kinds: [Region(U0), Const(U0), Const(U0), Region(U0)] }, span: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61, inferred_ty: unsafe fn(&[u8; 63], &[core::fmt::rt::Argument<'_>; 3]) -> std::fmt::Arguments<'_> {std::fmt::Arguments::<'_>::new::<63, 3>}
+|
+fn main() -> () {
+    let mut _0: ();
+    let _1: bool;
+    let mut _2: bool;
+    let mut _4: u8;
+    let mut _6: Flags;
+    let mut _7: Flags;
+    let _8: ();
+    let _9: ();
+    let mut _10: std::fmt::Arguments<'_>;
+    let mut _12: &u8;
+    let mut _13: &bool;
+    let mut _14: &u8;
+    let mut _16: core::fmt::rt::Argument<'_>;
+    let mut _17: &bool;
+    let mut _18: core::fmt::rt::Argument<'_>;
+    let mut _19: &u8;
+    let mut _20: core::fmt::rt::Argument<'_>;
+    let mut _21: &u8;
+    let mut _22: &[u8; 63];
+    let _23: &[u8; 63];
+    let mut _24: &[core::fmt::rt::Argument<'_>; 3];
+    let _25: &[core::fmt::rt::Argument<'_>; 3];
+    scope 1 {
+        debug b => _1;
+        let _3: u8;
+        scope 2 {
+            debug x => _3;
+            let _5: Flags;
+            scope 3 {
+                debug f => _5;
+                let _11: (&u8, &bool, &u8);
+                scope 4 {
+                    debug args => _11;
+                    let _15: [core::fmt::rt::Argument<'_>; 3];
+                    scope 5 {
+                        debug args => _15;
+                    }
+                }
+            }
+        }
+    }
+
+    bb0: {
+        StorageLive(_1);
+        StorageLive(_2);
+        _2 = std::hint::black_box::<bool>(const true) -> [return: bb1, unwind: bb12];
+    }
+
+    bb1: {
+        _1 = not_bool(move _2) -> [return: bb2, unwind: bb12];
+    }
+
+    bb2: {
+        StorageDead(_2);
+        FakeRead(ForLet(None), _1);
+        StorageLive(_3);
+        StorageLive(_4);
+        _4 = std::hint::black_box::<u8>(const 160_u8) -> [return: bb3, unwind: bb12];
+    }
+
+    bb3: {
+        _3 = not_u8(move _4) -> [return: bb4, unwind: bb12];
+    }
+
+    bb4: {
+        StorageDead(_4);
+        FakeRead(ForLet(None), _3);
+        StorageLive(_5);
+        StorageLive(_6);
+        StorageLive(_7);
+        _7 = Flags(const 15_u8);
+        _6 = std::hint::black_box::<Flags>(move _7) -> [return: bb5, unwind: bb12];
+    }
+
+    bb5: {
+        StorageDead(_7);
+        _5 = not_flags(move _6) -> [return: bb6, unwind: bb12];
+    }
+
+    bb6: {
+        StorageDead(_6);
+        FakeRead(ForLet(None), _5);
+        StorageLive(_8);
+        StorageLive(_9);
+        StorageLive(_10);
+        StorageLive(_11);
+        StorageLive(_12);
+        _12 = &(_5.0: u8);
+        StorageLive(_13);
+        _13 = &_1;
+        StorageLive(_14);
+        _14 = &_3;
+        _11 = (move _12, move _13, move _14);
+        StorageDead(_14);
+        StorageDead(_13);
+        StorageDead(_12);
+        FakeRead(ForLet(None), _11);
+        StorageLive(_15);
+        StorageLive(_16);
+        StorageLive(_17);
+        _17 = &(*(_11.1: &bool));
+        _16 = core::fmt::rt::Argument::<'_>::new_display::<bool>(move _17) -> [return: bb7, unwind: bb12];
+    }
+
+    bb7: {
+        StorageDead(_17);
+        StorageLive(_18);
+        StorageLive(_19);
+        _19 = &(*(_11.2: &u8));
+        _18 = core::fmt::rt::Argument::<'_>::new_binary::<u8>(move _19) -> [return: bb8, unwind: bb12];
+    }
+
+    bb8: {
+        StorageDead(_19);
+        StorageLive(_20);
+        StorageLive(_21);
+        _21 = &(*(_11.0: &u8));
+        _20 = core::fmt::rt::Argument::<'_>::new_lower_hex::<u8>(move _21) -> [return: bb9, unwind: bb12];
+    }
+
+    bb9: {
+        StorageDead(_21);
+        _15 = [move _16, move _18, move _20];
+        StorageDead(_20);
+        StorageDead(_18);
+        StorageDead(_16);
+        FakeRead(ForLet(None), _15);
+        StorageLive(_22);
+        StorageLive(_23);
+        _23 = const b"\x08!true = \xc0\x11, !0b1010_0000 = \xc3 \x00\x80i\n\x00\x11, !Flags(0x0f) = \xc3 \x00\x80i\x04\x00\x01\n\x00";
+        _22 = &(*_23);
+        StorageLive(_24);
+        StorageLive(_25);
+        _25 = &_15;
+        _24 = &(*_25);
+        _10 = Arguments::<'_>::new::<63, 3>(move _22, move _24) -> [return: bb10, unwind: bb12];
+    }
+
+    bb10: {
+        StorageDead(_25);
+        StorageDead(_24);
+        StorageDead(_23);
+        StorageDead(_22);
+        _9 = std::io::_print(move _10) -> [return: bb11, unwind: bb12];
+    }
+
+    bb11: {
+        StorageDead(_10);
+        StorageDead(_15);
+        StorageDead(_11);
+        StorageDead(_9);
+        _8 = const ();
+        StorageDead(_8);
+        _0 = const ();
+        StorageDead(_5);
+        StorageDead(_3);
+        StorageDead(_1);
+        return;
+    }
+
+    bb12 (cleanup): {
+        resume;
+    }
+}
+
+alloc1 (size: 63, align: 1) {
+    0x00 │ 08 21 74 72 75 65 20 3d 20 c0 11 2c 20 21 30 62 │ .!true = .., !0b
+    0x10 │ 31 30 31 30 5f 30 30 30 30 20 3d 20 c3 20 00 80 │ 1010_0000 = . ..
+    0x20 │ 69 0a 00 11 2c 20 21 46 6c 61 67 73 28 30 78 30 │ i..., !Flags(0x0
+    0x30 │ 66 29 20 3d 20 c3 20 00 80 69 04 00 01 0a 00    │ f) = . ..i.....
+}
+// MIR for `not_bool` 0 renumber
+
+fn not_bool(_1: bool) -> bool {
+    debug b => _1;
+    let mut _0: bool;
+    let mut _2: bool;
+
+    bb0: {
+        StorageLive(_2);
+        _2 = copy _1;
+        _0 = Not(move _2);
+        StorageDead(_2);
+        return;
+    }
+}
+// MIR for `not_flags` 0 renumber
+
+fn not_flags(_1: Flags) -> Flags {
+    debug f => _1;
+    let mut _0: Flags;
+    let mut _2: Flags;
+
+    bb0: {
+        StorageLive(_2);
+        _2 = copy _1;
+        _0 = <Flags as Not>::not(move _2) -> [return: bb1, unwind: bb2];
+    }
+
+    bb1: {
+        StorageDead(_2);
+        return;
+    }
+
+    bb2 (cleanup): {
+        resume;
+    }
+}
+// MIR for `not_u8` 0 renumber
+
+fn not_u8(_1: u8) -> u8 {
+    debug x => _1;
+    let mut _0: u8;
+    let mut _2: u8;
+
+    bb0: {
+        StorageLive(_2);
+        _2 = copy _1;
+        _0 = Not(move _2);
+        StorageDead(_2);
+        return;
+    }
+}
+// MIR for `<impl at src/main.rs:9:1: 9:19>::not` 0 renumber
+
+fn <impl at src/main.rs:9:1: 9:19>::not(_1: Flags) -> Flags {
+    debug self => _1;
+    let mut _0: Flags;
+    let mut _2: u8;
+    let mut _3: u8;
+
+    bb0: {
+        StorageLive(_2);
+        StorageLive(_3);
+        _3 = copy (_1.0: u8);
+        _2 = Not(move _3);
+        StorageDead(_3);
+        _0 = Flags(move _2);
+        StorageDead(_2);
+        return;
+    }
+}
+// MIR for `<impl at src/main.rs:6:10: 6:15>::clone` 0 renumber
+
+| User Type Annotations
+| 0: user_ty: Canonical { value: Ty(std::clone::AssertParamIsClone<u8>), max_universe: U0, var_kinds: [] }, span: src/main.rs:7:18: 7:20, inferred_ty: std::clone::AssertParamIsClone<u8>
+|
+fn <impl at src/main.rs:6:10: 6:15>::clone(_1: &Flags) -> Flags {
+    debug self => _1;
+    let mut _0: Flags;
+    scope 1 {
+    }
+
+    bb0: {
+        _0 = copy (*_1);
+        return;
+    }
+}
