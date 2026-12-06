@@ -51,45 +51,45 @@ Strict keywords can only be used in their keyword role (not as names of variable
 
 | Keyword | Directory | In short |
 | :------ | :-------- | :------- |
-| `_` | [underscore](underscore/) | Wildcard: matches or ignores a value, or lets the compiler infer a type |
-| `as` | [as](as/) | Primitive casts (and renaming in `use`) |
-| `async` | [async](async/) | Turns a function or block into a future (a state machine) |
-| `await` | [await](await/) | Suspends until a future is ready |
-| `break` | [break](break/) | Leaves a loop, optionally with a value |
-| `const` | [const](const/) | Compile-time constants and `const fn` |
-| `continue` | [continue](continue/) | Skips to the next loop iteration |
-| `crate` | [crate](crate/) | The root of the current crate in paths |
-| `dyn` | [dyn](dyn/) | Trait objects: dynamic dispatch through a vtable |
-| `else` | [else](else/) | The alternative branch of `if` |
-| `enum` | [enum](enum/) | Tagged unions (sum types) |
-| `extern` | [extern](extern/) | Foreign (C) functions and ABIs |
-| `false` | [false](false/) | Boolean literal |
-| `fn` | [fn](fn/) | Functions |
-| `for` | [for](for/) | Loops over an iterator |
-| `if` | [if](if/) | Conditional expressions |
-| `impl` | [impl](impl/) | Methods and trait implementations |
-| `in` | [in](in/) | Separates the pattern from the iterator in `for` |
-| `let` | [let](let/) | Variable bindings |
-| `loop` | [loop](loop/) | Infinite loop |
-| `match` | [match](match/) | Pattern matching |
-| `mod` | [mod](mod/) | Modules |
-| `move` | [move](move/) | Closures that take ownership of what they capture |
-| `mut` | [mut](mut/) | Mutable bindings and mutable references |
-| `pub` | [pub](pub/) | Visibility |
-| `ref` | [ref](ref/) | Bind by reference in a pattern |
-| `return` | [return](return/) | Early return from a function |
-| `self` | [self](self/) | The method receiver, or the current module in paths |
-| `Self` | [Self](Self/) | The type being implemented or defined |
-| `static` | [static](static/) | Global variables with a fixed address |
-| `struct` | [struct](struct/) | Structures |
-| `super` | [super](super/) | The parent module in paths |
-| `trait` | [trait](trait/) | Interfaces shared by types |
-| `true` | [true](true/) | Boolean literal |
-| `type` | [type](type/) | Type aliases |
-| `unsafe` | [unsafe](unsafe/) | Operations the compiler can't check (raw pointers, ...) |
-| `use` | [use](use/) | Brings paths into scope |
-| `where` | [where](where/) | Trait bounds on generics |
-| `while` | [while](while/) | Loop while a condition holds |
+| `_` | [underscore](underscore/README.md) | Wildcard: matches or ignores a value, or lets the compiler infer a type |
+| `as` | [as](as/README.md) | Primitive casts (and renaming in `use`) |
+| `async` | [async](async/README.md) | Turns a function or block into a future (a state machine) |
+| `await` | [await](await/README.md) | Suspends until a future is ready |
+| `break` | [break](break/README.md) | Leaves a loop, optionally with a value |
+| `const` | [const](const/README.md) | Compile-time constants and `const fn` |
+| `continue` | [continue](continue/README.md) | Skips to the next loop iteration |
+| `crate` | [crate](crate/README.md) | The root of the current crate in paths |
+| `dyn` | [dyn](dyn/README.md) | Trait objects: dynamic dispatch through a vtable |
+| `else` | [else](else/README.md) | The alternative branch of `if` |
+| `enum` | [enum](enum/README.md) | Tagged unions (sum types) |
+| `extern` | [extern](extern/README.md) | Foreign (C) functions and ABIs |
+| `false` | [false](false/README.md) | Boolean literal |
+| `fn` | [fn](fn/README.md) | Functions |
+| `for` | [for](for/README.md) | Loops over an iterator |
+| `if` | [if](if/README.md) | Conditional expressions |
+| `impl` | [impl](impl/README.md) | Methods and trait implementations |
+| `in` | [in](in/README.md) | Separates the pattern from the iterator in `for` |
+| `let` | [let](let/README.md) | Variable bindings |
+| `loop` | [loop](loop/README.md) | Infinite loop |
+| `match` | [match](match/README.md) | Pattern matching |
+| `mod` | [mod](mod/README.md) | Modules |
+| `move` | [move](move/README.md) | Closures that take ownership of what they capture |
+| `mut` | [mut](mut/README.md) | Mutable bindings and mutable references |
+| `pub` | [pub](pub/README.md) | Visibility |
+| `ref` | [ref](ref/README.md) | Bind by reference in a pattern |
+| `return` | [return](return/README.md) | Early return from a function |
+| `self` | [self](self/README.md) | The method receiver, or the current module in paths |
+| `Self` | [Self](Self/README.md) | The type being implemented or defined |
+| `static` | [static](static/README.md) | Global variables with a fixed address |
+| `struct` | [struct](struct/README.md) | Structures |
+| `super` | [super](super/README.md) | The parent module in paths |
+| `trait` | [trait](trait/README.md) | Interfaces shared by types |
+| `true` | [true](true/README.md) | Boolean literal |
+| `type` | [type](type/README.md) | Type aliases |
+| `unsafe` | [unsafe](unsafe/README.md) | Operations the compiler can't check (raw pointers, ...) |
+| `use` | [use](use/README.md) | Brings paths into scope |
+| `where` | [where](where/README.md) | Trait bounds on generics |
+| `while` | [while](while/README.md) | Loop while a condition holds |
 
 ### Weak keywords
 
@@ -97,11 +97,11 @@ Weak keywords are keywords only in specific contexts; elsewhere they can be used
 
 | Keyword | Directory | In short |
 | :------ | :-------- | :------- |
-| `'static` | [static_lifetime](static_lifetime/) | The lifetime of data that lives for the whole program |
-| `macro_rules` | [macro_rules](macro_rules/) | Declarative macros |
-| `raw` | [raw](raw/) | Raw borrows: `&raw const x` / `&raw mut x` create raw pointers without a reference |
-| `safe` | [safe](safe/) | In an `unsafe extern` block: a foreign item that can be called without `unsafe` |
-| `union` | [union](union/) | Untagged unions, like C's `union` |
+| `'static` | [static_lifetime](static_lifetime/README.md) | The lifetime of data that lives for the whole program |
+| `macro_rules` | [macro_rules](macro_rules/README.md) | Declarative macros |
+| `raw` | [raw](raw/README.md) | Raw borrows: `&raw const x` / `&raw mut x` create raw pointers without a reference |
+| `safe` | [safe](safe/README.md) | In an `unsafe extern` block: a foreign item that can be called without `unsafe` |
+| `union` | [union](union/README.md) | Untagged unions, like C's `union` |
 
 ### Reserved keywords
 
