@@ -44,6 +44,31 @@ Common boilerplate (see [../README.md](../README.md#common-boilerplate)):
 - `std::hint::black_box(x)` - hides the argument from the optimizer.
 - `println!` - type-checked formatting macro.
 
+## In HIR
+
+HIR (High-level IR) is the program after name resolution and desugaring; type checking runs on it,
+but the inferred types live in side tables, so HIR still looks like untyped Rust. From `main.hir`:
+
+```
+fn classify(n: i32)
+    ->
+        u32 {
+    if n < 0 {
+        0 // negative
+    } else if n == 0 {
+        1 // zero
+    } else {
+        2 // positive
+    }
+}
+```
+
+`else` and `else if` look exactly as in the source: HIR keeps `if`/`else` as a tree-shaped expression
+(an `else if` is just an `if` expression nested in the `else` branch), so there is nothing to desugar.
+The surrounding file shows the usual HIR changes instead: attributes as `#[attr = NoMangle]`, the
+`use std::prelude::rust_2024::*;` prelude import and `println!` expanded into `::std::io::_print(...)`.
+In MIR below the nested `else if` becomes a chain of basic blocks with one `switchInt` per test.
+
 ## In MIR
 
 MIR is rustc's control-flow-graph IR, produced after type checking; the borrow checker runs on it, so
