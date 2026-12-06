@@ -138,5 +138,5 @@ styles: `call void @deposit(ptr align 8 %a, i64 %_5)` (address) and `%0 = call i
 
 ## Build
 
-    make        # ./main, main.mir, main.O0.ll, main.O2.ll
+    make        # ./main, main.hir, main.mir, main.O0.ll, main.O2.ll
     make run
