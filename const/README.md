@@ -6,17 +6,83 @@ value is *inlined* at every use - a `const` has no fixed address (each `&CONST` 
 a fresh temporary, unlike a `static`). `const fn` marks a function that *may* be called in
 const contexts; called at runtime, it's an ordinary function. `const` also appears in
 `const { .. }` blocks, const generics (`<const N: usize>`), and `*const T` raw pointers.
+Roughly: `const` ~ C++ `constexpr` variable, `const fn` ~ `constexpr` function.
 
-## Example
+## Syntax and semantics of the example
 
-`SECS_PER_HOUR` is computed by calling the `const fn minutes(60)` at compile time.
-`to_secs(h, m)` uses that constant and also calls `minutes(m)` at runtime. Prints
-`2h30m = 9000 s`.
+```rust
+const SECS_PER_MIN: u64 = 60;              // type annotation is mandatory for consts
+const SECS_PER_HOUR: u64 = minutes(60);    // calls a const fn at compile time
+
+const fn minutes(m: u64) -> u64 {
+    m * SECS_PER_MIN                       // tail expression; uses another const
+}
+
+pub fn to_secs(h: u64, m: u64) -> u64 {
+    h * SECS_PER_HOUR + minutes(m)         // minutes(m) here runs at runtime
+}
+
+fn main() {
+    let s = to_secs(black_box(2), black_box(30));
+    println!("2h30m = {s} s");             // 2h30m = 9000 s
+}
+```
+
+| Syntax | Meaning |
+|---|---|
+| `const NAME: u64 = ..;` | module-level item; `u64` = `uint64_t`; names are SCREAMING_CASE by convention |
+| items order | items can be used before their definition (`minutes` is defined after `SECS_PER_HOUR`) |
+| `const fn` | usable in const contexts; only a restricted subset of Rust allowed inside |
+| `h * SECS_PER_HOUR + minutes(m)` | ordinary expression; debug builds check overflow at runtime |
+| `#[unsafe(no_mangle)]`, `#[inline(never)]` (on `to_secs`), `black_box`, `println!` | see [common boilerplate](../README.md#common-boilerplate) |
+
+## In MIR
+
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks;
+borrow checking runs on it, so this is after borrowck. Consts get their own MIR bodies -
+this is what the compile-time interpreter (CTFE) executes:
+
+```
+const SECS_PER_MIN: u64 = const 60_u64;
+
+const SECS_PER_HOUR: u64 = {
+    let mut _0: u64;
+
+    bb0: {
+        ConstEvalCounter;
+        _0 = minutes(const 60_u64) -> [return: bb1, unwind continue];
+    }
+```
+
+Uses of a const are operands `const NAME`, not loads from memory:
+
+```
+fn to_secs(_1: u64, _2: u64) -> u64 {
+    debug h => _1;
+    debug m => _2;
+    ...
+    bb0: {
+        _4 = MulWithOverflow(copy _1, const SECS_PER_HOUR);
+        assert(!move (_4.1: bool), "attempt to compute `{} * {}`, which would overflow", copy _1, const SECS_PER_HOUR) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        _3 = move (_4.0: u64);
+        _5 = minutes(copy _2) -> [return: bb2, unwind continue];
+    }
+```
+
+`_0` is the return place, `_1`/`_2` the arguments. `assert` is the debug-build overflow
+check (a panic on failure); the runtime call to `minutes` is a terminator returning to
+`bb2`. The `const fn` has *two* MIR bodies: a normal one, and one marked
+`// MIR FOR CTFE` used by the compile-time interpreter (it still has
+`StorageLive(_2)` / `StorageDead(_2)`, which mark where a local's storage is live).
 
 ## In LLVM IR
 
 No global exists for `SECS_PER_MIN` or `SECS_PER_HOUR`: the names don't appear anywhere in
-the `.ll` files. Even at O0 the computed value `3600` is an immediate operand, while
+the `.ll` files. The MIR operand `const SECS_PER_HOUR` was evaluated to the immediate
+`3600`; the MIR `assert` became an overflow intrinsic plus a `br` to a panic block, and
 `minutes(m)` with a runtime argument is a real call:
 
 ```llvm
@@ -51,5 +117,5 @@ start:
 
 ## Build
 
-    make        # builds ./main, main.O0.ll (unoptimized), main.O2.ll (optimized)
+    make        # ./main, main.mir, main.O0.ll, main.O2.ll
     make run

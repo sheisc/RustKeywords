@@ -1,0 +1,147 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+const SECS_PER_MIN: u64 = const 60_u64;
+
+const SECS_PER_HOUR: u64 = {
+    let mut _0: u64;
+
+    bb0: {
+        ConstEvalCounter;
+        _0 = minutes(const 60_u64) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        return;
+    }
+}
+
+fn minutes(_1: u64) -> u64 {
+    debug m => _1;
+    let mut _0: u64;
+    let mut _2: (u64, bool);
+
+    bb0: {
+        _2 = MulWithOverflow(copy _1, const SECS_PER_MIN);
+        assert(!move (_2.1: bool), "attempt to compute `{} * {}`, which would overflow", copy _1, const SECS_PER_MIN) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        _0 = move (_2.0: u64);
+        return;
+    }
+}
+
+// MIR FOR CTFE
+fn minutes(_1: u64) -> u64 {
+    debug m => _1;
+    let mut _0: u64;
+    let mut _2: u64;
+    let mut _3: (u64, bool);
+
+    bb0: {
+        StorageLive(_2);
+        _2 = copy _1;
+        _3 = MulWithOverflow(copy _2, const SECS_PER_MIN);
+        assert(!move (_3.1: bool), "attempt to compute `{} * {}`, which would overflow", move _2, const SECS_PER_MIN) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        _0 = move (_3.0: u64);
+        StorageDead(_2);
+        return;
+    }
+}
+
+fn to_secs(_1: u64, _2: u64) -> u64 {
+    debug h => _1;
+    debug m => _2;
+    let mut _0: u64;
+    let mut _3: u64;
+    let mut _4: (u64, bool);
+    let mut _5: u64;
+    let mut _6: (u64, bool);
+
+    bb0: {
+        _4 = MulWithOverflow(copy _1, const SECS_PER_HOUR);
+        assert(!move (_4.1: bool), "attempt to compute `{} * {}`, which would overflow", copy _1, const SECS_PER_HOUR) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        _3 = move (_4.0: u64);
+        _5 = minutes(copy _2) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _6 = AddWithOverflow(copy _3, copy _5);
+        assert(!move (_6.1: bool), "attempt to compute `{} + {}`, which would overflow", move _3, move _5) -> [success: bb3, unwind continue];
+    }
+
+    bb3: {
+        _0 = move (_6.0: u64);
+        return;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let _1: u64;
+    let mut _2: u64;
+    let mut _3: u64;
+    let _4: ();
+    let mut _5: std::fmt::Arguments<'_>;
+    let mut _7: &u64;
+    let mut _9: core::fmt::rt::Argument<'_>;
+    let mut _10: &[u8; 15];
+    let _11: &[core::fmt::rt::Argument<'_>; 1];
+    let mut _12: &u64;
+    scope 1 {
+        debug s => _1;
+        let _6: (&u64,);
+        scope 2 {
+            debug args => _6;
+            let _8: [core::fmt::rt::Argument<'_>; 1];
+            scope 3 {
+                debug args => _8;
+            }
+        }
+    }
+
+    bb0: {
+        _2 = std::hint::black_box::<u64>(const 2_u64) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _3 = std::hint::black_box::<u64>(const 30_u64) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _1 = to_secs(move _2, move _3) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _7 = &_1;
+        _6 = (move _7,);
+        _12 = no_retag copy (_6.0: &u64);
+        _9 = core::fmt::rt::Argument::<'_>::new_display::<u64>(copy _12) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _8 = [move _9];
+        _10 = const b"\x082h30m = \xc0\x03 s\n\x00";
+        _11 = &_8;
+        _5 = Arguments::<'_>::new::<15, 1>(move _10, copy _11) -> [return: bb5, unwind continue];
+    }
+
+    bb5: {
+        _4 = std::io::_print(move _5) -> [return: bb6, unwind continue];
+    }
+
+    bb6: {
+        return;
+    }
+}
+
+alloc2 (size: 15, align: 1) {
+    08 32 68 33 30 6d 20 3d 20 c0 03 20 73 0a 00    │ .2h30m = .. s..
+}
