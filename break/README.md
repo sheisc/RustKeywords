@@ -153,5 +153,5 @@ bb7:                                              ; preds = %bb4, %bb1, %start
 
 ## Build
 
-    make        # ./main, main.hir, main.mir, main.O0.ll, main.O2.ll
+    make        # ./main, main.hir, main.renumber.mir, main.nll.mir, main.mir, main.O0.ll, main.O2.ll
     make run
