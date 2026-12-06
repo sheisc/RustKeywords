@@ -187,5 +187,5 @@ inlined into `main`'s `block_on` loop; `@double` itself stays a two-store constr
 
 ## Build
 
-    make        # ./main, main.hir, main.mir, main.O0.ll, main.O2.ll
+    make        # ./main, main.hir, main.renumber.mir, main.nll.mir, main.mir, main.O0.ll, main.O2.ll
     make run
