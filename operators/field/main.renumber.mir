@@ -1,0 +1,229 @@
+// MIR for `get_y` 0 renumber
+
+fn get_y(_1: &Point) -> i32 {
+    debug p => _1;
+    let mut _0: i32;
+
+    bb0: {
+        _0 = copy ((*_1).1: i32);
+        return;
+    }
+}
+// MIR for `main` 0 renumber
+
+| User Type Annotations
+| 0: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:29:21: 29:23, inferred_ty: for<'a> fn(&'a i32) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<i32>}
+| 1: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:29:33: 29:36, inferred_ty: for<'a> fn(&'a i32) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<i32>}
+| 2: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:29:47: 29:50, inferred_ty: for<'a> fn(&'a i64) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<i64>}
+| 3: user_ty: Canonical { value: TypeOf(Arguments<'_>::new<^c_BoundConst { var: 1, .. }, ^c_BoundConst { var: 2, .. }> at <impl core::fmt::<{impl#4}> for Arguments<'_>>), max_universe: U0, var_kinds: [Region(U0), Const(U0), Const(U0), Region(U0)] }, span: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61, inferred_ty: unsafe fn(&[u8; 36], &[core::fmt::rt::Argument<'_>; 3]) -> std::fmt::Arguments<'_> {std::fmt::Arguments::<'_>::new::<36, 3>}
+|
+fn main() -> () {
+    let mut _0: ();
+    let _1: Point;
+    let mut _2: i32;
+    let mut _3: i32;
+    let mut _5: i64;
+    let mut _6: i64;
+    let mut _8: &Point;
+    let _9: &Point;
+    let mut _11: &&(i64, i64);
+    let _12: &&(i64, i64);
+    let _13: &(i64, i64);
+    let _14: ();
+    let _15: ();
+    let mut _16: std::fmt::Arguments<'_>;
+    let mut _18: &i32;
+    let mut _19: &i32;
+    let mut _20: &i64;
+    let mut _22: core::fmt::rt::Argument<'_>;
+    let mut _23: &i32;
+    let mut _24: core::fmt::rt::Argument<'_>;
+    let mut _25: &i32;
+    let mut _26: core::fmt::rt::Argument<'_>;
+    let mut _27: &i64;
+    let mut _28: &[u8; 36];
+    let _29: &[u8; 36];
+    let mut _30: &[core::fmt::rt::Argument<'_>; 3];
+    let _31: &[core::fmt::rt::Argument<'_>; 3];
+    scope 1 {
+        debug p => _1;
+        let _4: (i64, i64);
+        scope 2 {
+            debug t => _4;
+            let _7: i32;
+            scope 3 {
+                debug y => _7;
+                let _10: i64;
+                scope 4 {
+                    debug s => _10;
+                    let _17: (&i32, &i32, &i64);
+                    scope 5 {
+                        debug args => _17;
+                        let _21: [core::fmt::rt::Argument<'_>; 3];
+                        scope 6 {
+                            debug args => _21;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    bb0: {
+        StorageLive(_1);
+        StorageLive(_2);
+        _2 = std::hint::black_box::<i32>(const 1_i32) -> [return: bb1, unwind: bb12];
+    }
+
+    bb1: {
+        StorageLive(_3);
+        _3 = std::hint::black_box::<i32>(const 2_i32) -> [return: bb2, unwind: bb12];
+    }
+
+    bb2: {
+        _1 = Point { x: move _2, y: move _3 };
+        StorageDead(_3);
+        StorageDead(_2);
+        FakeRead(ForLet(None), _1);
+        StorageLive(_4);
+        StorageLive(_5);
+        _5 = std::hint::black_box::<i64>(const 3_i64) -> [return: bb3, unwind: bb12];
+    }
+
+    bb3: {
+        StorageLive(_6);
+        _6 = std::hint::black_box::<i64>(const 4_i64) -> [return: bb4, unwind: bb12];
+    }
+
+    bb4: {
+        _4 = (move _5, move _6);
+        StorageDead(_6);
+        StorageDead(_5);
+        FakeRead(ForLet(None), _4);
+        StorageLive(_7);
+        StorageLive(_8);
+        StorageLive(_9);
+        _9 = &_1;
+        _8 = &(*_9);
+        _7 = get_y(move _8) -> [return: bb5, unwind: bb12];
+    }
+
+    bb5: {
+        StorageDead(_8);
+        FakeRead(ForLet(None), _7);
+        StorageDead(_9);
+        StorageLive(_10);
+        StorageLive(_11);
+        StorageLive(_12);
+        StorageLive(_13);
+        _13 = &_4;
+        _12 = &_13;
+        _11 = &(*_12);
+        _10 = second(move _11) -> [return: bb6, unwind: bb12];
+    }
+
+    bb6: {
+        StorageDead(_11);
+        FakeRead(ForLet(None), _10);
+        StorageDead(_13);
+        StorageDead(_12);
+        StorageLive(_14);
+        StorageLive(_15);
+        StorageLive(_16);
+        StorageLive(_17);
+        StorageLive(_18);
+        _18 = &(_1.0: i32);
+        StorageLive(_19);
+        _19 = &_7;
+        StorageLive(_20);
+        _20 = &_10;
+        _17 = (move _18, move _19, move _20);
+        StorageDead(_20);
+        StorageDead(_19);
+        StorageDead(_18);
+        FakeRead(ForLet(None), _17);
+        StorageLive(_21);
+        StorageLive(_22);
+        StorageLive(_23);
+        _23 = &(*(_17.0: &i32));
+        _22 = core::fmt::rt::Argument::<'_>::new_display::<i32>(move _23) -> [return: bb7, unwind: bb12];
+    }
+
+    bb7: {
+        StorageDead(_23);
+        StorageLive(_24);
+        StorageLive(_25);
+        _25 = &(*(_17.1: &i32));
+        _24 = core::fmt::rt::Argument::<'_>::new_display::<i32>(move _25) -> [return: bb8, unwind: bb12];
+    }
+
+    bb8: {
+        StorageDead(_25);
+        StorageLive(_26);
+        StorageLive(_27);
+        _27 = &(*(_17.2: &i64));
+        _26 = core::fmt::rt::Argument::<'_>::new_display::<i64>(move _27) -> [return: bb9, unwind: bb12];
+    }
+
+    bb9: {
+        StorageDead(_27);
+        _21 = [move _22, move _24, move _26];
+        StorageDead(_26);
+        StorageDead(_24);
+        StorageDead(_22);
+        FakeRead(ForLet(None), _21);
+        StorageLive(_28);
+        StorageLive(_29);
+        _29 = const b"\x06p.x = \xc0\n, get_y = \xc0\x0b, second = \xc0\x01\n\x00";
+        _28 = &(*_29);
+        StorageLive(_30);
+        StorageLive(_31);
+        _31 = &_21;
+        _30 = &(*_31);
+        _16 = Arguments::<'_>::new::<36, 3>(move _28, move _30) -> [return: bb10, unwind: bb12];
+    }
+
+    bb10: {
+        StorageDead(_31);
+        StorageDead(_30);
+        StorageDead(_29);
+        StorageDead(_28);
+        _15 = std::io::_print(move _16) -> [return: bb11, unwind: bb12];
+    }
+
+    bb11: {
+        StorageDead(_16);
+        StorageDead(_21);
+        StorageDead(_17);
+        StorageDead(_15);
+        _14 = const ();
+        StorageDead(_14);
+        _0 = const ();
+        StorageDead(_10);
+        StorageDead(_7);
+        StorageDead(_4);
+        StorageDead(_1);
+        return;
+    }
+
+    bb12 (cleanup): {
+        resume;
+    }
+}
+
+alloc1 (size: 36, align: 1) {
+    0x00 │ 06 70 2e 78 20 3d 20 c0 0a 2c 20 67 65 74 5f 79 │ .p.x = .., get_y
+    0x10 │ 20 3d 20 c0 0b 2c 20 73 65 63 6f 6e 64 20 3d 20 │  = .., second = 
+    0x20 │ c0 01 0a 00                                     │ ....
+}
+// MIR for `second` 0 renumber
+
+fn second(_1: &&(i64, i64)) -> i64 {
+    debug t => _1;
+    let mut _0: i64;
+
+    bb0: {
+        _0 = copy ((*(*_1)).1: i64);
+        return;
+    }
+}
