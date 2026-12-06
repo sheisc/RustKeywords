@@ -1,0 +1,32 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `true` is the boolean literal of type `bool` (1 byte in memory, value 1).
+use std::hint::black_box;
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn is_adult(age: u32)
+    ->
+        bool {
+    if age >= 18 {
+        return true; // the literal `true`
+    }
+    false
+}
+
+fn main() {
+    let a = is_adult(black_box(20));
+    {
+        ::std::io::_print({
+                super let args = (&(true as u8), &a);
+                super let args =
+                    [format_argument::new_display(args.1),
+                            format_argument::new_display(args.0)];
+                unsafe {
+                    format_arguments::new(b"\x0fis_adult(20) = \xc0\x0f, true as u8 = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
