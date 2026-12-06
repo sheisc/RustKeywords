@@ -87,10 +87,13 @@ loop { match next(&mut iter) { ... } } }`. `#[unsafe(no_mangle)]` is printed as 
 
 ## In MIR
 
-MIR (Mid-level IR) is rustc's control-flow-graph form of each function after type checking and
-desugaring; borrow checking and the unsafety check run before/on it, so MIR has no `unsafe`
-blocks at all. The `for` loop is visible as its desugaring: `Iterator::next`, then
-`discriminant` + `switchInt` on the returned `Option` (0 = `None`, 1 = `Some`):
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks. It is built
+from THIR, and the borrow checker then runs on it; `main.mir` is the final MIR, printed after borrow
+checking and the later MIR passes, i.e. the version rustc turns into LLVM IR. (The MIR the borrow
+checker analyses is in `main.renumber.mir` and `main.nll.mir`.) The unsafety check runs even
+earlier, on THIR, so MIR has no `unsafe` blocks at all. The `for` loop is visible as its desugaring:
+`Iterator::next`, then `discriminant` + `switchInt` on the returned `Option` (0 = `None`, 1 =
+`Some`):
 
 ```mir
     bb2: {
