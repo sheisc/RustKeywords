@@ -1,0 +1,749 @@
+// MIR for `eq_f64` 0 renumber
+
+fn eq_f64(_1: f64, _2: f64) -> bool {
+    debug a => _1;
+    debug b => _2;
+    let mut _0: bool;
+    let mut _3: f64;
+    let mut _4: f64;
+
+    bb0: {
+        StorageLive(_3);
+        _3 = copy _1;
+        StorageLive(_4);
+        _4 = copy _2;
+        _0 = Eq(move _3, move _4);
+        StorageDead(_4);
+        StorageDead(_3);
+        return;
+    }
+}
+// MIR for `eq_i32` 0 renumber
+
+fn eq_i32(_1: i32, _2: i32) -> bool {
+    debug a => _1;
+    debug b => _2;
+    let mut _0: bool;
+    let mut _3: i32;
+    let mut _4: i32;
+
+    bb0: {
+        StorageLive(_3);
+        _3 = copy _1;
+        StorageLive(_4);
+        _4 = copy _2;
+        _0 = Eq(move _3, move _4);
+        StorageDead(_4);
+        StorageDead(_3);
+        return;
+    }
+}
+// MIR for `eq_point` 0 renumber
+
+fn eq_point(_1: &Point, _2: &Point) -> bool {
+    debug a => _1;
+    debug b => _2;
+    let mut _0: bool;
+    let mut _3: &Point;
+    let mut _4: &Point;
+
+    bb0: {
+        StorageLive(_3);
+        _3 = &(*_1);
+        StorageLive(_4);
+        _4 = &(*_2);
+        _0 = <Point as PartialEq>::eq(move _3, move _4) -> [return: bb1, unwind: bb2];
+    }
+
+    bb1: {
+        StorageDead(_4);
+        StorageDead(_3);
+        return;
+    }
+
+    bb2 (cleanup): {
+        resume;
+    }
+}
+// MIR for `main` 0 renumber
+
+| User Type Annotations
+| 0: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:36:15: 36:18, inferred_ty: for<'a> fn(&'a i32) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<i32>}
+| 1: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:36:22: 36:25, inferred_ty: for<'a> fn(&'a i32) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<i32>}
+| 2: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:36:27: 36:29, inferred_ty: for<'a> fn(&'a bool) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<bool>}
+| 3: user_ty: Canonical { value: TypeOf(Arguments<'_>::new<^c_BoundConst { var: 1, .. }, ^c_BoundConst { var: 2, .. }> at <impl core::fmt::<{impl#4}> for Arguments<'_>>), max_universe: U0, var_kinds: [Region(U0), Const(U0), Const(U0), Region(U0)] }, span: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61, inferred_ty: unsafe fn(&[u8; 14], &[core::fmt::rt::Argument<'_>; 3]) -> std::fmt::Arguments<'_> {std::fmt::Arguments::<'_>::new::<14, 3>}
+| 4: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:37:27: 37:29, inferred_ty: for<'a> fn(&'a bool) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<bool>}
+| 5: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:37:43: 37:45, inferred_ty: for<'a> fn(&'a bool) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<bool>}
+| 6: user_ty: Canonical { value: TypeOf(Arguments<'_>::new<^c_BoundConst { var: 1, .. }, ^c_BoundConst { var: 2, .. }> at <impl core::fmt::<{impl#4}> for Arguments<'_>>), max_universe: U0, var_kinds: [Region(U0), Const(U0), Const(U0), Region(U0)] }, span: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61, inferred_ty: unsafe fn(&[u8; 33], &[core::fmt::rt::Argument<'_>; 2]) -> std::fmt::Arguments<'_> {std::fmt::Arguments::<'_>::new::<33, 2>}
+| 7: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:38:23: 38:25, inferred_ty: for<'a> fn(&'a bool) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<bool>}
+| 8: user_ty: Canonical { value: TypeOf(Arguments<'_>::new<^c_BoundConst { var: 1, .. }, ^c_BoundConst { var: 2, .. }> at <impl core::fmt::<{impl#4}> for Arguments<'_>>), max_universe: U0, var_kinds: [Region(U0), Const(U0), Const(U0), Region(U0)] }, span: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61, inferred_ty: unsafe fn(&[u8; 13], &[core::fmt::rt::Argument<'_>; 1]) -> std::fmt::Arguments<'_> {std::fmt::Arguments::<'_>::new::<13, 1>}
+| 9: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:40:33: 40:35, inferred_ty: for<'a> fn(&'a bool) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<bool>}
+| 10: user_ty: Canonical { value: TypeOf(Arguments<'_>::new<^c_BoundConst { var: 1, .. }, ^c_BoundConst { var: 2, .. }> at <impl core::fmt::<{impl#4}> for Arguments<'_>>), max_universe: U0, var_kinds: [Region(U0), Const(U0), Const(U0), Region(U0)] }, span: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61, inferred_ty: unsafe fn(&[u8; 23], &[core::fmt::rt::Argument<'_>; 1]) -> std::fmt::Arguments<'_> {std::fmt::Arguments::<'_>::new::<23, 1>}
+|
+fn main() -> () {
+    let mut _0: ();
+    let _1: i32;
+    let _2: i32;
+    let mut _3: (i32, i32);
+    let mut _4: i32;
+    let mut _5: i32;
+    let mut _8: i32;
+    let mut _10: i32;
+    let _11: ();
+    let _12: ();
+    let mut _13: std::fmt::Arguments<'_>;
+    let mut _15: &bool;
+    let _16: bool;
+    let mut _17: i32;
+    let mut _18: i32;
+    let mut _19: &i32;
+    let mut _20: &i32;
+    let mut _22: core::fmt::rt::Argument<'_>;
+    let mut _23: &i32;
+    let mut _24: core::fmt::rt::Argument<'_>;
+    let mut _25: &i32;
+    let mut _26: core::fmt::rt::Argument<'_>;
+    let mut _27: &bool;
+    let mut _28: &[u8; 14];
+    let _29: &[u8; 14];
+    let mut _30: &[core::fmt::rt::Argument<'_>; 3];
+    let _31: &[core::fmt::rt::Argument<'_>; 3];
+    let _32: ();
+    let _33: ();
+    let mut _34: std::fmt::Arguments<'_>;
+    let mut _36: &bool;
+    let _37: bool;
+    let mut _38: f64;
+    let mut _39: f64;
+    let mut _40: &bool;
+    let _41: bool;
+    let mut _42: f64;
+    let mut _44: core::fmt::rt::Argument<'_>;
+    let mut _45: &bool;
+    let mut _46: core::fmt::rt::Argument<'_>;
+    let mut _47: &bool;
+    let mut _48: &[u8; 33];
+    let _49: &[u8; 33];
+    let mut _50: &[core::fmt::rt::Argument<'_>; 2];
+    let _51: &[core::fmt::rt::Argument<'_>; 2];
+    let _52: ();
+    let _53: ();
+    let mut _54: std::fmt::Arguments<'_>;
+    let mut _56: &bool;
+    let _57: bool;
+    let mut _58: &Point;
+    let _59: &Point;
+    let mut _60: &Point;
+    let _61: &Point;
+    let mut _63: core::fmt::rt::Argument<'_>;
+    let mut _64: &bool;
+    let mut _65: &[u8; 13];
+    let _66: &[u8; 13];
+    let mut _67: &[core::fmt::rt::Argument<'_>; 1];
+    let _68: &[core::fmt::rt::Argument<'_>; 1];
+    let _69: ();
+    let _70: ();
+    let mut _71: std::fmt::Arguments<'_>;
+    let mut _73: &bool;
+    let _74: bool;
+    let mut _75: bool;
+    let mut _76: i32;
+    let mut _77: i32;
+    let mut _79: core::fmt::rt::Argument<'_>;
+    let mut _80: &bool;
+    let mut _81: &[u8; 23];
+    let _82: &[u8; 23];
+    let mut _83: &[core::fmt::rt::Argument<'_>; 1];
+    let _84: &[core::fmt::rt::Argument<'_>; 1];
+    scope 1 {
+        debug a => _1;
+        debug b => _2;
+        let _6: f64;
+        scope 2 {
+            debug nan => _6;
+            let _7: Point;
+            scope 3 {
+                debug p => _7;
+                let _9: Point;
+                scope 4 {
+                    debug q => _9;
+                    let _14: (&bool, &i32, &i32);
+                    let _35: (&bool, &bool);
+                    let _55: (&bool,);
+                    let _72: (&bool,);
+                    scope 5 {
+                        debug args => _14;
+                        let _21: [core::fmt::rt::Argument<'_>; 3];
+                        scope 6 {
+                            debug args => _21;
+                        }
+                    }
+                    scope 7 {
+                        debug args => _35;
+                        let _43: [core::fmt::rt::Argument<'_>; 2];
+                        scope 8 {
+                            debug args => _43;
+                        }
+                    }
+                    scope 9 {
+                        debug args => _55;
+                        let _62: [core::fmt::rt::Argument<'_>; 1];
+                        scope 10 {
+                            debug args => _62;
+                        }
+                    }
+                    scope 11 {
+                        debug args => _72;
+                        let _78: [core::fmt::rt::Argument<'_>; 1];
+                        scope 12 {
+                            debug args => _78;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    bb0: {
+        StorageLive(_3);
+        StorageLive(_4);
+        _4 = std::hint::black_box::<i32>(const 1_i32) -> [return: bb1, unwind: bb25];
+    }
+
+    bb1: {
+        StorageLive(_5);
+        _5 = std::hint::black_box::<i32>(const 2_i32) -> [return: bb2, unwind: bb25];
+    }
+
+    bb2: {
+        _3 = (move _4, move _5);
+        StorageDead(_5);
+        StorageDead(_4);
+        PlaceMention(_3);
+        StorageLive(_1);
+        _1 = copy (_3.0: i32);
+        StorageLive(_2);
+        _2 = copy (_3.1: i32);
+        StorageDead(_3);
+        StorageLive(_6);
+        _6 = std::hint::black_box::<f64>(const core::f64::<impl f64>::NAN) -> [return: bb3, unwind: bb25];
+    }
+
+    bb3: {
+        FakeRead(ForLet(None), _6);
+        StorageLive(_7);
+        StorageLive(_8);
+        _8 = std::hint::black_box::<i32>(const 1_i32) -> [return: bb4, unwind: bb25];
+    }
+
+    bb4: {
+        _7 = Point { x: move _8, y: const 5_i32 };
+        StorageDead(_8);
+        FakeRead(ForLet(None), _7);
+        StorageLive(_9);
+        StorageLive(_10);
+        _10 = std::hint::black_box::<i32>(const 7_i32) -> [return: bb5, unwind: bb25];
+    }
+
+    bb5: {
+        _9 = Point { x: const 1_i32, y: move _10 };
+        StorageDead(_10);
+        FakeRead(ForLet(None), _9);
+        StorageLive(_11);
+        StorageLive(_12);
+        StorageLive(_13);
+        StorageLive(_14);
+        StorageLive(_15);
+        StorageLive(_16);
+        StorageLive(_17);
+        _17 = copy _1;
+        StorageLive(_18);
+        _18 = copy _2;
+        _16 = eq_i32(move _17, move _18) -> [return: bb6, unwind: bb25];
+    }
+
+    bb6: {
+        StorageDead(_18);
+        StorageDead(_17);
+        _15 = &_16;
+        StorageLive(_19);
+        _19 = &_1;
+        StorageLive(_20);
+        _20 = &_2;
+        _14 = (move _15, move _19, move _20);
+        StorageDead(_20);
+        StorageDead(_19);
+        StorageDead(_15);
+        FakeRead(ForLet(None), _14);
+        StorageLive(_21);
+        StorageLive(_22);
+        StorageLive(_23);
+        _23 = &(*(_14.1: &i32));
+        _22 = core::fmt::rt::Argument::<'_>::new_display::<i32>(move _23) -> [return: bb7, unwind: bb25];
+    }
+
+    bb7: {
+        StorageDead(_23);
+        StorageLive(_24);
+        StorageLive(_25);
+        _25 = &(*(_14.2: &i32));
+        _24 = core::fmt::rt::Argument::<'_>::new_display::<i32>(move _25) -> [return: bb8, unwind: bb25];
+    }
+
+    bb8: {
+        StorageDead(_25);
+        StorageLive(_26);
+        StorageLive(_27);
+        _27 = &(*(_14.0: &bool));
+        _26 = core::fmt::rt::Argument::<'_>::new_display::<bool>(move _27) -> [return: bb9, unwind: bb25];
+    }
+
+    bb9: {
+        StorageDead(_27);
+        _21 = [move _22, move _24, move _26];
+        StorageDead(_26);
+        StorageDead(_24);
+        StorageDead(_22);
+        FakeRead(ForLet(None), _21);
+        StorageLive(_28);
+        StorageLive(_29);
+        _29 = const b"\xc0\x04 == \xc0\x02: \xc0\x01\n\x00";
+        _28 = &(*_29);
+        StorageLive(_30);
+        StorageLive(_31);
+        _31 = &_21;
+        _30 = &(*_31);
+        _13 = Arguments::<'_>::new::<14, 3>(move _28, move _30) -> [return: bb10, unwind: bb25];
+    }
+
+    bb10: {
+        StorageDead(_31);
+        StorageDead(_30);
+        StorageDead(_29);
+        StorageDead(_28);
+        _12 = std::io::_print(move _13) -> [return: bb11, unwind: bb25];
+    }
+
+    bb11: {
+        StorageDead(_13);
+        StorageDead(_21);
+        StorageDead(_16);
+        StorageDead(_14);
+        StorageDead(_12);
+        _11 = const ();
+        StorageDead(_11);
+        StorageLive(_32);
+        StorageLive(_33);
+        StorageLive(_34);
+        StorageLive(_35);
+        StorageLive(_36);
+        StorageLive(_37);
+        StorageLive(_38);
+        _38 = copy _6;
+        StorageLive(_39);
+        _39 = copy _6;
+        _37 = eq_f64(move _38, move _39) -> [return: bb12, unwind: bb25];
+    }
+
+    bb12: {
+        StorageDead(_39);
+        StorageDead(_38);
+        _36 = &_37;
+        StorageLive(_40);
+        StorageLive(_41);
+        StorageLive(_42);
+        _42 = copy _6;
+        _41 = eq_f64(const 1f64, move _42) -> [return: bb13, unwind: bb25];
+    }
+
+    bb13: {
+        StorageDead(_42);
+        _40 = &_41;
+        _35 = (move _36, move _40);
+        StorageDead(_40);
+        StorageDead(_36);
+        FakeRead(ForLet(None), _35);
+        StorageLive(_43);
+        StorageLive(_44);
+        StorageLive(_45);
+        _45 = &(*(_35.0: &bool));
+        _44 = core::fmt::rt::Argument::<'_>::new_display::<bool>(move _45) -> [return: bb14, unwind: bb25];
+    }
+
+    bb14: {
+        StorageDead(_45);
+        StorageLive(_46);
+        StorageLive(_47);
+        _47 = &(*(_35.1: &bool));
+        _46 = core::fmt::rt::Argument::<'_>::new_display::<bool>(move _47) -> [return: bb15, unwind: bb25];
+    }
+
+    bb15: {
+        StorageDead(_47);
+        _43 = [move _44, move _46];
+        StorageDead(_46);
+        StorageDead(_44);
+        FakeRead(ForLet(None), _43);
+        StorageLive(_48);
+        StorageLive(_49);
+        _49 = const b"\x0cNaN == NaN: \xc0\x0e, 1.0 == NaN: \xc0\x01\n\x00";
+        _48 = &(*_49);
+        StorageLive(_50);
+        StorageLive(_51);
+        _51 = &_43;
+        _50 = &(*_51);
+        _34 = Arguments::<'_>::new::<33, 2>(move _48, move _50) -> [return: bb16, unwind: bb25];
+    }
+
+    bb16: {
+        StorageDead(_51);
+        StorageDead(_50);
+        StorageDead(_49);
+        StorageDead(_48);
+        _33 = std::io::_print(move _34) -> [return: bb17, unwind: bb25];
+    }
+
+    bb17: {
+        StorageDead(_34);
+        StorageDead(_43);
+        StorageDead(_41);
+        StorageDead(_37);
+        StorageDead(_35);
+        StorageDead(_33);
+        _32 = const ();
+        StorageDead(_32);
+        StorageLive(_52);
+        StorageLive(_53);
+        StorageLive(_54);
+        StorageLive(_55);
+        StorageLive(_56);
+        StorageLive(_57);
+        StorageLive(_58);
+        StorageLive(_59);
+        _59 = &_7;
+        _58 = &(*_59);
+        StorageLive(_60);
+        StorageLive(_61);
+        _61 = &_9;
+        _60 = &(*_61);
+        _57 = eq_point(move _58, move _60) -> [return: bb18, unwind: bb25];
+    }
+
+    bb18: {
+        StorageDead(_60);
+        StorageDead(_58);
+        _56 = &_57;
+        _55 = (move _56,);
+        StorageDead(_56);
+        FakeRead(ForLet(None), _55);
+        StorageLive(_62);
+        StorageLive(_63);
+        StorageLive(_64);
+        _64 = &(*(_55.0: &bool));
+        _63 = core::fmt::rt::Argument::<'_>::new_display::<bool>(move _64) -> [return: bb19, unwind: bb25];
+    }
+
+    bb19: {
+        StorageDead(_64);
+        _62 = [move _63];
+        StorageDead(_63);
+        FakeRead(ForLet(None), _62);
+        StorageLive(_65);
+        StorageLive(_66);
+        _66 = const b"\x08p == q: \xc0\x01\n\x00";
+        _65 = &(*_66);
+        StorageLive(_67);
+        StorageLive(_68);
+        _68 = &_62;
+        _67 = &(*_68);
+        _54 = Arguments::<'_>::new::<13, 1>(move _65, move _67) -> [return: bb20, unwind: bb25];
+    }
+
+    bb20: {
+        StorageDead(_68);
+        StorageDead(_67);
+        StorageDead(_66);
+        StorageDead(_65);
+        _53 = std::io::_print(move _54) -> [return: bb21, unwind: bb25];
+    }
+
+    bb21: {
+        StorageDead(_54);
+        StorageDead(_62);
+        StorageDead(_61);
+        StorageDead(_59);
+        StorageDead(_57);
+        StorageDead(_55);
+        StorageDead(_53);
+        _52 = const ();
+        StorageDead(_52);
+        StorageLive(_69);
+        StorageLive(_70);
+        StorageLive(_71);
+        StorageLive(_72);
+        StorageLive(_73);
+        StorageLive(_74);
+        StorageLive(_75);
+        StorageLive(_76);
+        _76 = copy _1;
+        StorageLive(_77);
+        _77 = copy _2;
+        _75 = Eq(move _76, move _77);
+        StorageDead(_77);
+        StorageDead(_76);
+        _74 = Eq(move _75, const true);
+        StorageDead(_75);
+        _73 = &_74;
+        _72 = (move _73,);
+        StorageDead(_73);
+        FakeRead(ForLet(None), _72);
+        StorageLive(_78);
+        StorageLive(_79);
+        StorageLive(_80);
+        _80 = &(*(_72.0: &bool));
+        _79 = core::fmt::rt::Argument::<'_>::new_display::<bool>(move _80) -> [return: bb22, unwind: bb25];
+    }
+
+    bb22: {
+        StorageDead(_80);
+        _78 = [move _79];
+        StorageDead(_79);
+        FakeRead(ForLet(None), _78);
+        StorageLive(_81);
+        StorageLive(_82);
+        _82 = const b"\x12(a == b) == true: \xc0\x01\n\x00";
+        _81 = &(*_82);
+        StorageLive(_83);
+        StorageLive(_84);
+        _84 = &_78;
+        _83 = &(*_84);
+        _71 = Arguments::<'_>::new::<23, 1>(move _81, move _83) -> [return: bb23, unwind: bb25];
+    }
+
+    bb23: {
+        StorageDead(_84);
+        StorageDead(_83);
+        StorageDead(_82);
+        StorageDead(_81);
+        _70 = std::io::_print(move _71) -> [return: bb24, unwind: bb25];
+    }
+
+    bb24: {
+        StorageDead(_71);
+        StorageDead(_78);
+        StorageDead(_74);
+        StorageDead(_72);
+        StorageDead(_70);
+        _69 = const ();
+        StorageDead(_69);
+        _0 = const ();
+        StorageDead(_9);
+        StorageDead(_7);
+        StorageDead(_6);
+        StorageDead(_2);
+        StorageDead(_1);
+        return;
+    }
+
+    bb25 (cleanup): {
+        resume;
+    }
+}
+
+alloc4 (size: 23, align: 1) {
+    0x00 │ 12 28 61 20 3d 3d 20 62 29 20 3d 3d 20 74 72 75 │ .(a == b) == tru
+    0x10 │ 65 3a 20 c0 01 0a 00                            │ e: ....
+}
+
+alloc3 (size: 13, align: 1) {
+    08 70 20 3d 3d 20 71 3a 20 c0 01 0a 00          │ .p == q: ....
+}
+
+alloc2 (size: 33, align: 1) {
+    0x00 │ 0c 4e 61 4e 20 3d 3d 20 4e 61 4e 3a 20 c0 0e 2c │ .NaN == NaN: ..,
+    0x10 │ 20 31 2e 30 20 3d 3d 20 4e 61 4e 3a 20 c0 01 0a │  1.0 == NaN: ...
+    0x20 │ 00                                              │ .
+}
+
+alloc1 (size: 14, align: 1) {
+    c0 04 20 3d 3d 20 c0 02 3a 20 c0 01 0a 00       │ .. == ..: ....
+}
+// MIR for `<impl at src/main.rs:7:10: 7:19>::eq` 0 renumber
+
+fn <impl at src/main.rs:7:10: 7:19>::eq(_1: &Point, _2: &Point) -> bool {
+    debug self => _1;
+    debug other => _2;
+    let mut _0: bool;
+    let mut _3: bool;
+    let mut _4: i32;
+    let mut _5: i32;
+    let mut _6: i32;
+    let mut _7: i32;
+
+    bb0: {
+        StorageLive(_3);
+        StorageLive(_4);
+        _4 = copy ((*_1).0: i32);
+        StorageLive(_5);
+        _5 = copy ((*_2).0: i32);
+        _3 = Eq(move _4, move _5);
+        switchInt(move _3) -> [0: bb2, otherwise: bb1];
+    }
+
+    bb1: {
+        StorageDead(_5);
+        StorageDead(_4);
+        StorageLive(_6);
+        _6 = copy ((*_1).1: i32);
+        StorageLive(_7);
+        _7 = copy ((*_2).1: i32);
+        _0 = Eq(move _6, move _7);
+        StorageDead(_7);
+        StorageDead(_6);
+        goto -> bb3;
+    }
+
+    bb2: {
+        StorageDead(_5);
+        StorageDead(_4);
+        _0 = const false;
+        goto -> bb3;
+    }
+
+    bb3: {
+        StorageDead(_3);
+        return;
+    }
+}
+// MIR for `<impl at src/main.rs:7:21: 7:23>::assert_fields_are_eq` 0 renumber
+
+| User Type Annotations
+| 0: user_ty: Canonical { value: Ty(std::cmp::AssertParamIsEq<i32>), max_universe: U0, var_kinds: [] }, span: src/main.rs:9:5: 9:11, inferred_ty: std::cmp::AssertParamIsEq<i32>
+|
+fn <impl at src/main.rs:7:21: 7:23>::assert_fields_are_eq(_1: &Point) -> () {
+    debug self => _1;
+    let mut _0: ();
+    scope 1 {
+    }
+
+    bb0: {
+        _0 = const ();
+        return;
+    }
+}
+// MIR for `<impl at src/main.rs:7:25: 7:35>::partial_cmp` 0 renumber
+
+fn <impl at src/main.rs:7:25: 7:35>::partial_cmp(_1: &Point, _2: &Point) -> Option<std::cmp::Ordering> {
+    debug self => _1;
+    debug other => _2;
+    let mut _0: std::option::Option<std::cmp::Ordering>;
+    let mut _3: std::cmp::Ordering;
+    let mut _4: &Point;
+    let mut _5: &Point;
+
+    bb0: {
+        StorageLive(_3);
+        StorageLive(_4);
+        _4 = &(*_1);
+        StorageLive(_5);
+        _5 = &(*_2);
+        _3 = <Point as Ord>::cmp(move _4, move _5) -> [return: bb1, unwind: bb2];
+    }
+
+    bb1: {
+        StorageDead(_5);
+        StorageDead(_4);
+        _0 = Option::<std::cmp::Ordering>::Some(move _3);
+        StorageDead(_3);
+        return;
+    }
+
+    bb2 (cleanup): {
+        resume;
+    }
+}
+// MIR for `<impl at src/main.rs:7:37: 7:40>::cmp` 0 renumber
+
+fn <impl at src/main.rs:7:37: 7:40>::cmp(_1: &Point, _2: &Point) -> std::cmp::Ordering {
+    debug self => _1;
+    debug other => _2;
+    let mut _0: std::cmp::Ordering;
+    let mut _3: std::cmp::Ordering;
+    let mut _4: &i32;
+    let _5: &i32;
+    let mut _6: &i32;
+    let _7: &i32;
+    let mut _8: i8;
+    let mut _9: &i32;
+    let _10: &i32;
+    let mut _11: &i32;
+    let _12: &i32;
+    let _13: std::cmp::Ordering;
+    scope 1 {
+        debug cmp => _13;
+    }
+
+    bb0: {
+        StorageLive(_3);
+        StorageLive(_4);
+        StorageLive(_5);
+        _5 = &((*_1).0: i32);
+        _4 = &(*_5);
+        StorageLive(_6);
+        StorageLive(_7);
+        _7 = &((*_2).0: i32);
+        _6 = &(*_7);
+        _3 = <i32 as Ord>::cmp(move _4, move _6) -> [return: bb1, unwind: bb7];
+    }
+
+    bb1: {
+        StorageDead(_6);
+        StorageDead(_4);
+        PlaceMention(_3);
+        _8 = discriminant(_3);
+        switchInt(move _8) -> [0: bb3, otherwise: bb2];
+    }
+
+    bb2: {
+        StorageLive(_13);
+        _13 = copy _3;
+        _0 = copy _13;
+        StorageDead(_13);
+        goto -> bb6;
+    }
+
+    bb3: {
+        falseEdge -> [real: bb4, imaginary: bb2];
+    }
+
+    bb4: {
+        StorageLive(_9);
+        StorageLive(_10);
+        _10 = &((*_1).1: i32);
+        _9 = &(*_10);
+        StorageLive(_11);
+        StorageLive(_12);
+        _12 = &((*_2).1: i32);
+        _11 = &(*_12);
+        _0 = <i32 as Ord>::cmp(move _9, move _11) -> [return: bb5, unwind: bb7];
+    }
+
+    bb5: {
+        StorageDead(_11);
+        StorageDead(_9);
+        StorageDead(_12);
+        StorageDead(_10);
+        goto -> bb6;
+    }
+
+    bb6: {
+        StorageDead(_7);
+        StorageDead(_5);
+        StorageDead(_3);
+        return;
+    }
+
+    bb7 (cleanup): {
+        resume;
+    }
+}
