@@ -1,0 +1,44 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `for pat in expr { body }` turns `expr` into an iterator with
+// IntoIterator::into_iter and calls `next()` until it returns `None`,
+// binding each item to `pat`.
+use std::hint::black_box;
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn sum_to(n: u64)
+    ->
+        u64 {
+    let mut total = 0;
+    // `1..=n` is a RangeInclusive<u64>; no index variable to manage by hand.
+    {
+        let _t =
+            match into_iter(range_inclusive_new(1, n)) {
+                mut iter =>
+                    loop {
+                        match next(&mut iter) {
+                            None {} => break,
+                            Some {  0: i } => { total += i; }
+                        }
+                    },
+            };
+        _t
+    };
+    total
+}
+
+fn main() {
+    let r = sum_to(black_box(100));
+    {
+        ::std::io::_print({
+                super let args = (&r,);
+                super let args = [format_argument::new_display(args.0)];
+                unsafe {
+                    format_arguments::new(b"\x0esum_to(100) = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
