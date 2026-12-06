@@ -47,6 +47,38 @@ Shared boilerplate (see [../README.md#common-boilerplate](../README.md#common-bo
 `#[inline(never)]` keeps it a separate function; `std::hint::black_box` hides values from the
 optimizer; `println!` prints `10`.
 
+## In HIR
+
+HIR (High-level IR) is the crate after macro expansion, name resolution and desugaring; type
+checking runs on it, but the inferred types live in side tables, so `main.hir` still looks like
+untyped Rust source. The `extern` block and the `extern "C" fn` are kept as items, and the
+implicit `extern crate std;` (the other use of the keyword) is printed at the top:
+
+```hir
+extern crate std;
+...
+extern "C" {
+    fn fabs(x: f64) -> f64;
+    ...
+    unsafe fn strlen(s: *const c_char)
+        -> usize; // unsafe: needs a valid NUL-terminated pointer
+}
+...
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+extern "C" fn c_magnitude(x: f64, s: *const c_char)
+    ->
+        usize {
+    let len = unsafe { strlen(s) }; // caller must uphold strlen's contract
+    fabs(x) as usize + len
+}
+```
+
+HIR stores the *resolved* safety of each foreign item, so the printing differs from the source:
+the block's `unsafe` prefix is not printed, `safe fn fabs` prints as plain `fn fabs`, and `strlen`
+(unsafe by default) prints as `unsafe fn strlen`. The `unsafe { }` block is still present; it is
+checked later (on THIR) and is gone by MIR, below.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow-graph form of each function after type checking and
