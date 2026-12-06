@@ -1,0 +1,43 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `false` is the boolean literal of type `bool` (1 byte in memory, value 0).
+use std::hint::black_box;
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn has_zero(xs: &'_ [i32])
+    ->
+        bool {
+    let mut found = false; // start with the literal `false`
+    {
+        let _t =
+            match into_iter(xs) {
+                mut iter =>
+                    loop {
+                        match next(&mut iter) {
+                            None {} => break,
+                            Some {  0: &x } => { if x == 0 { found = true; } }
+                        }
+                    },
+            };
+        _t
+    };
+    found
+}
+
+fn main() {
+    let r = has_zero(black_box(&[3, 1, 4]));
+    {
+        ::std::io::_print({
+                super let args = (&(false as u8), &r);
+                super let args =
+                    [format_argument::new_display(args.1),
+                            format_argument::new_display(args.0)];
+                unsafe {
+                    format_arguments::new(b"\x14has_zero([3,1,4]) = \xc0\x10, false as u8 = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
