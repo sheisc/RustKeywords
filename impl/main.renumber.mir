@@ -1,0 +1,147 @@
+// MIR for `main` 0 renumber
+
+| User Type Annotations
+| 0: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:22:19: 22:21, inferred_ty: for<'a> fn(&'a u32) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<u32>}
+| 1: user_ty: Canonical { value: TypeOf(Arguments<'_>::new<^c_BoundConst { var: 1, .. }, ^c_BoundConst { var: 2, .. }> at <impl core::fmt::<{impl#4}> for Arguments<'_>>), max_universe: U0, var_kinds: [Region(U0), Const(U0), Const(U0), Region(U0)] }, span: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61, inferred_ty: unsafe fn(&[u8; 9], &[core::fmt::rt::Argument<'_>; 1]) -> std::fmt::Arguments<'_> {std::fmt::Arguments::<'_>::new::<9, 1>}
+|
+fn main() -> () {
+    let mut _0: ();
+    let mut _1: Counter;
+    let mut _2: u32;
+    let _3: ();
+    let mut _4: &mut Counter;
+    let mut _5: u32;
+    let _6: ();
+    let _7: ();
+    let mut _8: std::fmt::Arguments<'_>;
+    let mut _10: &u32;
+    let mut _12: core::fmt::rt::Argument<'_>;
+    let mut _13: &u32;
+    let mut _14: &[u8; 9];
+    let _15: &[u8; 9];
+    let mut _16: &[core::fmt::rt::Argument<'_>; 1];
+    let _17: &[core::fmt::rt::Argument<'_>; 1];
+    scope 1 {
+        debug c => _1;
+        let _9: (&u32,);
+        scope 2 {
+            debug args => _9;
+            let _11: [core::fmt::rt::Argument<'_>; 1];
+            scope 3 {
+                debug args => _11;
+            }
+        }
+    }
+
+    bb0: {
+        StorageLive(_1);
+        StorageLive(_2);
+        _2 = std::hint::black_box::<u32>(const 1_u32) -> [return: bb1, unwind: bb7];
+    }
+
+    bb1: {
+        _1 = Counter { n: move _2 };
+        StorageDead(_2);
+        FakeRead(ForLet(None), _1);
+        StorageLive(_3);
+        StorageLive(_4);
+        _4 = &mut _1;
+        StorageLive(_5);
+        _5 = std::hint::black_box::<u32>(const 41_u32) -> [return: bb2, unwind: bb7];
+    }
+
+    bb2: {
+        _3 = Counter::bump(move _4, move _5) -> [return: bb3, unwind: bb7];
+    }
+
+    bb3: {
+        StorageDead(_5);
+        StorageDead(_4);
+        StorageDead(_3);
+        StorageLive(_6);
+        StorageLive(_7);
+        StorageLive(_8);
+        StorageLive(_9);
+        StorageLive(_10);
+        _10 = &(_1.0: u32);
+        _9 = (move _10,);
+        StorageDead(_10);
+        FakeRead(ForLet(None), _9);
+        StorageLive(_11);
+        StorageLive(_12);
+        StorageLive(_13);
+        _13 = &(*(_9.0: &u32));
+        _12 = core::fmt::rt::Argument::<'_>::new_display::<u32>(move _13) -> [return: bb4, unwind: bb7];
+    }
+
+    bb4: {
+        StorageDead(_13);
+        _11 = [move _12];
+        StorageDead(_12);
+        FakeRead(ForLet(None), _11);
+        StorageLive(_14);
+        StorageLive(_15);
+        _15 = const b"\x04n = \xc0\x01\n\x00";
+        _14 = &(*_15);
+        StorageLive(_16);
+        StorageLive(_17);
+        _17 = &_11;
+        _16 = &(*_17);
+        _8 = Arguments::<'_>::new::<9, 1>(move _14, move _16) -> [return: bb5, unwind: bb7];
+    }
+
+    bb5: {
+        StorageDead(_17);
+        StorageDead(_16);
+        StorageDead(_15);
+        StorageDead(_14);
+        _7 = std::io::_print(move _8) -> [return: bb6, unwind: bb7];
+    }
+
+    bb6: {
+        StorageDead(_8);
+        StorageDead(_11);
+        StorageDead(_9);
+        StorageDead(_7);
+        _6 = const ();
+        StorageDead(_6);
+        _0 = const ();
+        StorageDead(_1);
+        return;
+    }
+
+    bb7 (cleanup): {
+        resume;
+    }
+}
+
+alloc1 (size: 9, align: 1) {
+    04 6e 20 3d 20 c0 01 0a 00                      │ .n = ....
+}
+// MIR for `<impl at src/main.rs:10:1: 10:13>::bump` 0 renumber
+
+fn <impl at src/main.rs:10:1: 10:13>::bump(_1: &mut Counter, _2: u32) -> () {
+    debug self => _1;
+    debug k => _2;
+    let mut _0: ();
+    let mut _3: u32;
+    let mut _4: (u32, bool);
+
+    bb0: {
+        StorageLive(_3);
+        _3 = copy _2;
+        _4 = AddWithOverflow(copy ((*_1).0: u32), copy _3);
+        assert(!move (_4.1: bool), "attempt to compute `{} + {}`, which would overflow", copy ((*_1).0: u32), move _3) -> [success: bb1, unwind: bb2];
+    }
+
+    bb1: {
+        ((*_1).0: u32) = move (_4.0: u32);
+        StorageDead(_3);
+        _0 = const ();
+        return;
+    }
+
+    bb2 (cleanup): {
+        resume;
+    }
+}
