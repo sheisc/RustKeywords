@@ -34,6 +34,28 @@ fn main() {
 | `double(plain)` | Compiles because `Meters` and `u32` are the same type; a newtype would be rejected. |
 | `#[unsafe(no_mangle)]`, `#[inline(never)]`, `black_box`, `println!` | Shared boilerplate, see [../README.md#common-boilerplate](../README.md#common-boilerplate). |
 
+## In HIR
+
+HIR (High-level IR, `main.hir`) is the program after name resolution and desugaring. Type checking
+runs on HIR, but its results are kept in side tables, so HIR still looks untyped. A `type` alias is still there:
+
+```
+type Meters = u32;
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn double(m: Meters) -> Meters { m * 2 }
+
+fn main() {
+    let plain: u32 = black_box(21);
+    let d = double(plain); // a plain u32 is accepted: same type
+```
+
+HIR keeps items and the paths as written: `Meters` is resolved to the alias item, but it is not
+replaced by `u32` in the text. Because the alias is not a new type, the type checker accepts
+`double(plain)` with a `u32` argument. Aliases are expanded during type checking, so the difference
+shows up only in the next stage: `Meters` is still present in `main.hir` but gone from `main.mir`.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow graph of each function after type checking and
