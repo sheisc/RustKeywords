@@ -55,6 +55,37 @@ Shared boilerplate (see [../README.md#common-boilerplate](../README.md#common-bo
 function; `std::hint::black_box` hides values from the optimizer; `println!` prints
 `ann has 250 cents` (each `{}` formats the next argument via `Display`).
 
+## In HIR
+
+HIR (High-level IR) is the crate after macro expansion, name resolution and desugaring; type
+checking runs on it, but the inferred types live in side tables, so `main.hir` still looks like
+untyped Rust source. HIR keeps items, fields and methods with their structure, but this
+pretty-printer does **not** print visibility: every `pub`, and the `pub(crate)` on `deposit`, is
+missing, so public and private items look the same:
+
+```hir
+mod bank {
+    struct Account {
+        owner: &'static str,
+        ...
+        cents: u64, // private field: only code inside `bank` can touch it
+    }
+
+    impl Account {
+        fn new(owner: &'static str) -> Self { Account { owner, cents: 0 } }
+        fn balance(&self) -> u64 { self.cents }
+    }
+    ...
+    fn deposit(acc: &'_ mut Account,
+        cents: u64) { acc.cents += checked(cents); }
+```
+
+The visibility is still recorded in the compiler (privacy errors E0603/E0616 are reported against
+it), just not printed. Other visible changes: the elided lifetime in `&mut Account` is made explicit
+as `&'_ mut Account`, attributes appear as `#[attr = NoMangle]` / `#[attr = Inline(Never)]`, and
+`println!` is expanded into `format_arguments::new(...)`. As MIR shows next, visibility leaves no
+trace in generated code either.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow-graph form of each function after type checking and
