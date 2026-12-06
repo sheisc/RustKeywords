@@ -44,6 +44,34 @@ fn main() {
 
 Without `mut`, `total += i` or `&mut c` would be compile errors - nothing else changes.
 
+## In HIR
+
+HIR (High-level IR) is the source after name resolution and desugaring (macros expanded,
+`for`/`while`/`if let` lowered); type checking runs on it, but the inferred types live in
+side tables, so the HIR printout still looks untyped. `mut` is still spelled out here:
+
+```
+fn bump(counter: &'_ mut i32,
+    by:
+        i32) {
+    *counter += by; // write through the mutable reference
+}
+...
+    let mut total = 0; // `let mut`: this binding may be reassigned
+    let mut i = 1;
+    loop { if i <= n { total += i; i += 1; } else { break; } }
+...
+    let mut c = 10; // must be `mut` to hand out `&mut c`
+    bump(&mut c, black_box(5));
+```
+
+`let mut` bindings and `&mut c` borrow expressions look exactly as in the source: HIR
+keeps both roles of `mut`, because the "may this be mutated?" check happens later (in
+borrowck, on MIR). Two things did change: the elided lifetime in `&mut i32` is made
+explicit as `&'_ mut i32`, and the `while` loop is desugared into
+`loop { if cond { .. } else { break; } }`. In MIR, `let mut` survives only as
+`let mut _N` in the local declarations, and `&mut c` becomes a `&mut` borrow rvalue.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks;
