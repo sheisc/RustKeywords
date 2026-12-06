@@ -1,0 +1,50 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `a[i]` is built in for arrays and slices (with a bounds check that panics),
+// and means `*Index::index(&a, i)` (or `*IndexMut::index_mut`) for other types.
+use std::hint::black_box;
+use std::ops::Index;
+
+// Built-in slice indexing: compare `i` with the length, panic if out of bounds.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn get(s: &'_ [i32], i: usize) -> i32 { s[i] }
+
+// A user type: `g[(r, c)]` calls `<Grid as Index<(usize, usize)>>::index`.
+struct Grid {
+    cells: [i32; 4], // 2x2, row-major
+}
+
+impl Index<(usize, usize)> for Grid {
+    type
+    Output
+    =
+    i32;
+    fn index(&self, (r, c): (usize, usize))
+        -> &'_ i32 { &self.cells[r * 2 + c] }
+}
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn grid_get(g: &'_ Grid, r: usize, c: usize) -> i32 { g[(r, c)] }
+
+fn main() {
+    let v = [10, 20, 30];
+    let a = get(black_box(&v), black_box(2));
+    let g = Grid { cells: [1, 2, 3, 4] };
+    let b = grid_get(black_box(&g), black_box(1), black_box(0));
+    // get(&v, 3) would panic: "index out of bounds: the len is 3 but the index is 3"
+    {
+        ::std::io::_print({
+                super let args = (&a, &b);
+                super let args =
+                    [format_argument::new_display(args.0),
+                            format_argument::new_display(args.1)];
+                unsafe {
+                    format_arguments::new(b"\x06get = \xc0\r, grid_get = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}

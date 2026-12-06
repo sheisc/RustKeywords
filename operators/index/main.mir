@@ -1,0 +1,196 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn get(_1: &[i32], _2: usize) -> i32 {
+    debug s => _1;
+    debug i => _2;
+    let mut _0: i32;
+    let mut _3: usize;
+    let mut _4: bool;
+
+    bb0: {
+        _3 = PtrMetadata(copy _1);
+        _4 = Lt(copy _2, copy _3);
+        assert(move _4, "index out of bounds: the length is {} but the index is {}", move _3, copy _2) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        _0 = copy (*_1)[_2];
+        return;
+    }
+}
+
+const Grid::cells::{constant#0}: usize = const 4_usize;
+
+fn <impl at src/main.rs:18:1: 18:36>::index(_1: &Grid, _2: (usize, usize)) -> &i32 {
+    debug self => _1;
+    let mut _0: &i32;
+    let _3: usize;
+    let _4: usize;
+    let _5: usize;
+    let mut _6: usize;
+    let mut _7: (usize, bool);
+    let mut _8: (usize, bool);
+    let mut _9: bool;
+    scope 1 {
+        debug r => _3;
+        debug c => _4;
+    }
+
+    bb0: {
+        _3 = copy (_2.0: usize);
+        _4 = copy (_2.1: usize);
+        _7 = MulWithOverflow(copy _3, const 2_usize);
+        assert(!move (_7.1: bool), "attempt to compute `{} * {}`, which would overflow", copy _3, const 2_usize) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        _6 = move (_7.0: usize);
+        _8 = AddWithOverflow(copy _6, copy _4);
+        assert(!move (_8.1: bool), "attempt to compute `{} + {}`, which would overflow", move _6, copy _4) -> [success: bb2, unwind continue];
+    }
+
+    bb2: {
+        _5 = move (_8.0: usize);
+        _9 = Lt(copy _5, const 4_usize);
+        assert(move _9, "index out of bounds: the length is {} but the index is {}", const 4_usize, copy _5) -> [success: bb3, unwind continue];
+    }
+
+    bb3: {
+        _0 = &((*_1).0: [i32; 4])[_5];
+        return;
+    }
+}
+
+fn grid_get(_1: &Grid, _2: usize, _3: usize) -> i32 {
+    debug g => _1;
+    debug r => _2;
+    debug c => _3;
+    let mut _0: i32;
+    let mut _4: &i32;
+    let mut _5: (usize, usize);
+
+    bb0: {
+        _5 = (copy _2, copy _3);
+        _4 = <Grid as Index<(usize, usize)>>::index(copy _1, move _5) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _0 = copy (*_4);
+        return;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let _1: [i32; 3];
+    let _3: &[i32];
+    let mut _4: &[i32];
+    let _5: &[i32; 3];
+    let mut _6: usize;
+    let mut _8: [i32; 4];
+    let _10: &Grid;
+    let _11: &Grid;
+    let mut _12: usize;
+    let mut _13: usize;
+    let _14: ();
+    let mut _15: std::fmt::Arguments<'_>;
+    let mut _17: &i32;
+    let mut _18: &i32;
+    let mut _20: core::fmt::rt::Argument<'_>;
+    let mut _21: core::fmt::rt::Argument<'_>;
+    let mut _22: &[u8; 26];
+    let _23: &[core::fmt::rt::Argument<'_>; 2];
+    let mut _24: &i32;
+    let mut _25: &i32;
+    scope 1 {
+        debug v => _1;
+        let _2: i32;
+        scope 2 {
+            debug a => _2;
+            let _7: Grid;
+            scope 3 {
+                debug g => _7;
+                let _9: i32;
+                scope 4 {
+                    debug b => _9;
+                    let _16: (&i32, &i32);
+                    scope 5 {
+                        debug args => _16;
+                        let _19: [core::fmt::rt::Argument<'_>; 2];
+                        scope 6 {
+                            debug args => _19;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    bb0: {
+        _1 = [const 10_i32, const 20_i32, const 30_i32];
+        _5 = &_1;
+        _4 = copy _5 as &[i32] (PointerCoercion(Unsize, Implicit));
+        _3 = std::hint::black_box::<&[i32]>(move _4) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _6 = std::hint::black_box::<usize>(const 2_usize) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _2 = get(copy _3, move _6) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _8 = [const 1_i32, const 2_i32, const 3_i32, const 4_i32];
+        _7 = Grid { cells: move _8 };
+        _11 = &_7;
+        _10 = std::hint::black_box::<&Grid>(copy _11) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _12 = std::hint::black_box::<usize>(const 1_usize) -> [return: bb5, unwind continue];
+    }
+
+    bb5: {
+        _13 = std::hint::black_box::<usize>(const 0_usize) -> [return: bb6, unwind continue];
+    }
+
+    bb6: {
+        _9 = grid_get(copy _10, move _12, move _13) -> [return: bb7, unwind continue];
+    }
+
+    bb7: {
+        _17 = &_2;
+        _18 = &_9;
+        _16 = (move _17, move _18);
+        _24 = no_retag copy (_16.0: &i32);
+        _20 = core::fmt::rt::Argument::<'_>::new_display::<i32>(copy _24) -> [return: bb8, unwind continue];
+    }
+
+    bb8: {
+        _25 = no_retag copy (_16.1: &i32);
+        _21 = core::fmt::rt::Argument::<'_>::new_display::<i32>(copy _25) -> [return: bb9, unwind continue];
+    }
+
+    bb9: {
+        _19 = [move _20, move _21];
+        _22 = const b"\x06get = \xc0\r, grid_get = \xc0\x01\n\x00";
+        _23 = &_19;
+        _15 = Arguments::<'_>::new::<26, 2>(move _22, copy _23) -> [return: bb10, unwind continue];
+    }
+
+    bb10: {
+        _14 = std::io::_print(move _15) -> [return: bb11, unwind continue];
+    }
+
+    bb11: {
+        return;
+    }
+}
+
+alloc1 (size: 26, align: 1) {
+    0x00 │ 06 67 65 74 20 3d 20 c0 0d 2c 20 67 72 69 64 5f │ .get = .., grid_
+    0x10 │ 67 65 74 20 3d 20 c0 01 0a 00                   │ get = ....
+}
