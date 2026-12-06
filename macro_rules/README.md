@@ -40,6 +40,35 @@ Boilerplate (see [../README.md#common-boilerplate](../README.md#common-boilerpla
 `#[unsafe(no_mangle)]` keeps the symbol name `sum3`; `#[inline(never)]` keeps it a separate function;
 `std::hint::black_box` hides the constants from the optimizer; `println!` prints formatted text.
 
+## In HIR
+
+HIR (High-level IR) is the crate after macro expansion, name resolution and desugaring; type
+checking runs on it, but types live in side tables, so HIR still looks like untyped Rust. This is
+the first IR where the macro has been *used up*: the `macro_rules!` definition is still printed as an
+item, but every invocation is replaced by its expansion:
+
+```text
+macro_rules! sum {
+    () => { 0 }; ($head:expr $(, $tail:expr)*) =>
+...
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn sum3(a: i32, b: i32, c: i32) -> i32 { a + (b + (c + 0)) }
+```
+
+- `sum!(a, b, c)` became `a + (b + (c + 0))`: three recursive expansions, ending in rule 1 (`0`).
+  The parentheses show that each `$head:expr` / recursive call was kept as one grouped expression.
+- Nothing about the macro remains in the function body, so type checking only ever sees plain `+`.
+- `println!` is a macro too, and is likewise already expanded:
+
+```text
+        ::std::io::_print({
+                super let args = (&r,);
+                super let args = [format_argument::new_display(args.0)];
+```
+
+- In MIR (below) the same tree is flattened into one `AddWithOverflow` + `assert` per `+`.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow-graph form of each function after macro expansion, type
