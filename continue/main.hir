@@ -1,0 +1,48 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `continue` skips the rest of the current iteration and jumps to the
+// next one (re-checking the `while` condition / calling `next()` again).
+use std::hint::black_box;
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn sum_odds(xs: &'_ [u32])
+    ->
+        u32 {
+    let mut s = 0;
+    {
+        let _t =
+            match into_iter(xs) {
+                mut iter =>
+                    loop {
+                        match next(&mut iter) {
+                            None {} => break,
+                            Some {  0: &x } => {
+                                if x % 2 == 0 {
+                                    continue; // even: skip the addition below
+                                }
+                                s += x;
+                            }
+                        }
+                    },
+            };
+        _t
+    };
+    s
+}
+
+fn main() {
+    let data = [1, 2, 3, 4, 5, 6, 7];
+    let r = sum_odds(black_box(&data));
+    {
+        ::std::io::_print({
+                super let args = (&r,);
+                super let args = [format_argument::new_display(args.0)];
+                unsafe {
+                    format_arguments::new(b"\x0bsum_odds = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
