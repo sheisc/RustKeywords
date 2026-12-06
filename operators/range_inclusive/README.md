@@ -116,5 +116,5 @@ because of the extra flag; here LLVM removes it completely.
 
 ## Build
 
-    make        # ./main, main.hir, main.mir, main.O0.ll, main.O2.ll
+    make        # ./main, main.hir, main.renumber.mir, main.nll.mir, main.mir, main.O0.ll, main.O2.ll
     make run
