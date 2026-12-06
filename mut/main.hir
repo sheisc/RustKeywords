@@ -1,0 +1,43 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `mut` makes a binding reassignable (`let mut`) or a reference exclusive & writable (`&mut T`).
+use std::hint::black_box;
+
+// `&mut i32`: an exclusive, writable borrow. Exclusivity lets rustc tell LLVM `noalias`.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn bump(counter: &'_ mut i32,
+    by:
+        i32) {
+    *counter += by; // write through the mutable reference
+}
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn sum_to(n: u32)
+    ->
+        u32 {
+    let mut total = 0; // `let mut`: this binding may be reassigned
+    let mut i = 1;
+    loop { if i <= n { total += i; i += 1; } else { break; } }
+    total
+}
+
+fn main() {
+    let mut c = 10; // must be `mut` to hand out `&mut c`
+    bump(&mut c, black_box(5));
+    let s = sum_to(black_box(10));
+    {
+        ::std::io::_print({
+                super let args = (&c, &s);
+                super let args =
+                    [format_argument::new_display(args.0),
+                            format_argument::new_display(args.1)];
+                unsafe {
+                    format_arguments::new(b"\x04c = \xc0\x0f, sum_to(10) = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
