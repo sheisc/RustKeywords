@@ -152,5 +152,5 @@ Writing the bound inline (`<T: Add<Output = T> + Copy>`) produces the same MIR a
 
 ## Build
 
-    make        # ./main, main.hir, main.mir, main.O0.ll, main.O2.ll
+    make        # ./main, main.hir, main.renumber.mir, main.nll.mir, main.mir, main.O0.ll, main.O2.ll
     make run
