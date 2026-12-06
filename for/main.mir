@@ -1,0 +1,128 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn sum_to(_1: u64) -> u64 {
+    debug n => _1;
+    let mut _0: u64;
+    let mut _2: u64;
+    let mut _3: std::ops::RangeInclusive<u64>;
+    let mut _4: std::ops::RangeInclusive<u64>;
+    let mut _6: std::option::Option<u64>;
+    let mut _7: &mut std::ops::RangeInclusive<u64>;
+    let mut _8: isize;
+    let mut _10: (u64, bool);
+    scope 1 {
+        debug total => _2;
+        let mut _5: std::ops::RangeInclusive<u64>;
+        scope 2 {
+            debug iter => _5;
+            let _9: u64;
+            scope 3 {
+                debug i => _9;
+            }
+        }
+    }
+
+    bb0: {
+        _2 = const 0_u64;
+        _4 = std::ops::RangeInclusive::<u64>::new(const 1_u64, copy _1) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _3 = <std::ops::RangeInclusive<u64> as IntoIterator>::into_iter(move _4) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _5 = move _3;
+        goto -> bb3;
+    }
+
+    bb3: {
+        _7 = &mut _5;
+        _6 = <std::ops::RangeInclusive<u64> as Iterator>::next(copy _7) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _8 = discriminant(_6);
+        switchInt(move _8) -> [0: bb7, 1: bb6, otherwise: bb5];
+    }
+
+    bb5: {
+        unreachable;
+    }
+
+    bb6: {
+        _9 = copy ((_6 as Some).0: u64);
+        _10 = AddWithOverflow(copy _2, copy _9);
+        assert(!move (_10.1: bool), "attempt to compute `{} + {}`, which would overflow", copy _2, copy _9) -> [success: bb8, unwind continue];
+    }
+
+    bb7: {
+        _0 = copy _2;
+        return;
+    }
+
+    bb8: {
+        _2 = move (_10.0: u64);
+        goto -> bb3;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let _1: u64;
+    let mut _2: u64;
+    let _3: ();
+    let mut _4: std::fmt::Arguments<'_>;
+    let mut _6: &u64;
+    let mut _8: core::fmt::rt::Argument<'_>;
+    let mut _9: &[u8; 19];
+    let _10: &[core::fmt::rt::Argument<'_>; 1];
+    let mut _11: &u64;
+    scope 1 {
+        debug r => _1;
+        let _5: (&u64,);
+        scope 2 {
+            debug args => _5;
+            let _7: [core::fmt::rt::Argument<'_>; 1];
+            scope 3 {
+                debug args => _7;
+            }
+        }
+    }
+
+    bb0: {
+        _2 = std::hint::black_box::<u64>(const 100_u64) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _1 = sum_to(move _2) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _6 = &_1;
+        _5 = (move _6,);
+        _11 = no_retag copy (_5.0: &u64);
+        _8 = core::fmt::rt::Argument::<'_>::new_display::<u64>(copy _11) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _7 = [move _8];
+        _9 = const b"\x0esum_to(100) = \xc0\x01\n\x00";
+        _10 = &_7;
+        _4 = Arguments::<'_>::new::<19, 1>(move _9, copy _10) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _3 = std::io::_print(move _4) -> [return: bb5, unwind continue];
+    }
+
+    bb5: {
+        return;
+    }
+}
+
+alloc1 (size: 19, align: 1) {
+    0x00 │ 0e 73 75 6d 5f 74 6f 28 31 30 30 29 20 3d 20 c0 │ .sum_to(100) = .
+    0x10 │ 01 0a 00                                        │ ...
+}

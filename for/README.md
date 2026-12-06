@@ -1,61 +1,116 @@
 # `for`
 
-`for PAT in EXPR { body }` is Rust's only "for" loop: it is an iterator loop, not a C-style counter
-loop. It is syntactic sugar for roughly:
+`for PAT in EXPR { body }` is Rust's only `for` loop: an iterator loop (like C++'s range-based
+`for (auto x : c)`), there is no C-style `for (init; cond; step)`. `EXPR` is converted with
+`IntoIterator::into_iter`, then `Iterator::next()` is called repeatedly; each `Some(item)` is matched
+against the irrefutable pattern `PAT`, and `None` ends the loop. A `for` loop has type `()`. (`for` also
+appears in higher-ranked trait bounds `for<'a> Fn(&'a T)`, unrelated to looping.)
+
+## Syntax and semantics of the example
 
 ```rust
-let mut iter = IntoIterator::into_iter(EXPR);
-loop {
-    match iter.next() { Some(PAT) => body, None => break }
+use std::hint::black_box;
+
+#[unsafe(no_mangle)]
+#[inline(never)]
+pub fn sum_to(n: u64) -> u64 {
+    let mut total = 0;        // u64, inferred from `total += i` and the return type
+    for i in 1..=n {          // RangeInclusive<u64>: 1, 2, ..., n
+        total += i;           // overflow-checked in debug builds
+    }
+    total                     // tail expression
+}
+
+fn main() {
+    let r = sum_to(black_box(100));
+    println!("sum_to(100) = {r}");
 }
 ```
 
-It has type `()`; `break`/`continue` work, but `break` cannot carry a value. (`for` is also used in
-higher-ranked trait bounds, `for<'a> Fn(&'a T)`, and in `impl Trait for Type` - those are unrelated
-compile-time uses.)
+| Syntax | Meaning |
+|---|---|
+| `u64` | unsigned 64-bit integer |
+| `1..=n` | inclusive range expression, type `std::ops::RangeInclusive<u64>` (`1..n` would exclude `n`) |
+| `for i in ..` | `i` is a fresh immutable binding per iteration (a pattern; could be `(a, b)`, `&x`, `_`) |
+| `total += i;` | compound assignment on a `let mut` binding |
+| `total` | implicit return |
 
-## Example
+Desugaring (roughly what the compiler builds):
 
-`sum_to(n)` adds `1..=n` with `for i in 1..=n { total += i; }`. `sum_to(100) = 5050`.
+```rust
+let mut iter = IntoIterator::into_iter(1..=n);
+loop { match iter.next() { Some(i) => { total += i; } None => break } }
+```
+
+Common boilerplate (see [../README.md](../README.md#common-boilerplate)):
+- `#[unsafe(no_mangle)]` - keep the plain symbol name `sum_to`.
+- `#[inline(never)]` - keep the function out-of-line.
+- `std::hint::black_box(x)` - hides `100` so the sum is not precomputed.
+- `println!` - type-checked formatting macro.
+
+## In MIR
+
+MIR is rustc's control-flow-graph IR; borrowck runs on it, so this is after borrow checking. The
+desugaring above is visible literally:
+
+```
+    bb0: {
+        _2 = const 0_u64;
+        _4 = std::ops::RangeInclusive::<u64>::new(const 1_u64, copy _1) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _3 = <std::ops::RangeInclusive<u64> as IntoIterator>::into_iter(move _4) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _5 = move _3;
+        goto -> bb3;
+    }
+
+    bb3: {
+        _7 = &mut _5;
+        _6 = <std::ops::RangeInclusive<u64> as Iterator>::next(copy _7) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _8 = discriminant(_6);
+        switchInt(move _8) -> [0: bb7, 1: bb6, otherwise: bb5];
+    }
+
+    bb5: {
+        unreachable;
+    }
+
+    bb6: {
+        _9 = copy ((_6 as Some).0: u64);
+```
+
+- `1..=n` is a call to `RangeInclusive::new`; calls are terminators `-> [return: bbN, unwind continue]`
+  (where to go on normal return, and that a panic just keeps unwinding - nothing to drop here).
+- The hidden iterator is `_5` (`debug iter => _5`); `next()` gets a mutable borrow `_7 = &mut _5`.
+- `discriminant(_6)` reads the `Option` tag: `0` = `None` -> `bb7` (return `total`), `1` = `Some` ->
+  `bb6`, where `(_6 as Some).0` extracts the payload into `i` (`_9`). `otherwise` is `unreachable`.
+- `bb8` stores the checked sum back into `_2` and does `goto -> bb3` (next iteration).
 
 ## In LLVM IR
 
-**O0**: you can see the desugaring exactly. `1..=n` is built with `RangeInclusive::new`, passed through
-`IntoIterator::into_iter`, then the loop header `bb3` calls `Iterator::next` each time and branches on
-the `Option` discriminant (`trunc ... to i1`: 1 = `Some`, 0 = `None`):
+**O0**: real calls to `RangeInclusive::new`, `into_iter` and `next` (not inlined); the `Option<u64>` is
+returned as `{ i64, i64 }` (tag, value) and the MIR `switchInt` on the discriminant becomes `trunc` + `br`:
 
 ```llvm
-; call <core::ops::range::RangeInclusive<u64>>::new
-  call void @_RNvMs5_...RangeInclusiveyE3new...(ptr sret([24 x i8]) align 8 %_4, i64 1, i64 %n)
-; call <core::ops::range::RangeInclusive<u64> as core::iter::traits::collect::IntoIterator>::into_iter
-  call void @_RNvX...IntoIterator9into_iter...(ptr sret([24 x i8]) align 8 %_3, ptr align 8 %_4)
-  ...
-bb3:
-; call <core::ops::range::RangeInclusive<u64> as core::iter::traits::iterator::Iterator>::next
-  %0 = call { i64, i64 } @_RNvXsd_...Iterator4next...(ptr align 8 %iter)
-  ...
+  %_8 = load i64, ptr %_6, align 8
+  %4 = getelementptr inbounds i8, ptr %_6, i64 8
+  %5 = load i64, ptr %4, align 8
   %6 = trunc nuw i64 %_8 to i1
-  br i1 %6, label %bb6, label %bb7     ; Some(i) -> body, None -> break
-bb6:
-  %i = load i64, ptr %7, align 8
-  ...
-  %_10.0 = add i64 %8, %i
-  %_10.1 = icmp ult i64 %_10.0, %8     ; u64 overflow check
-  br i1 %_10.1, label %panic, label %bb8
-bb7:
-  %_0 = load i64, ptr %total, align 8
-  ret i64 %_0
+  br i1 %6, label %bb6, label %bb7
 ```
 
-**O2**: the iterator calls are inlined and then the whole loop is *deleted*: LLVM's scalar evolution
-recognises the sum of an arithmetic series and emits a closed form (computed in `i65` to avoid
-intermediate overflow). Only the "empty range" check (`n == 0`) survives:
+**O2**: everything is inlined and the loop is gone - LLVM replaced it with a closed form of
+n(n+1)/2, computed in 65-bit arithmetic to avoid intermediate overflow:
 
 ```llvm
-start:
-  %_0.i.not.i7 = icmp eq i64 %n, 0
-  br i1 %_0.i.not.i7, label %bb5, label %bb4.preheader
-bb4.preheader:
+bb4.preheader:                                    ; preds = %start
   %0 = shl i64 %n, 1
   %1 = add i64 %n, -1
   %2 = zext i64 %1 to i65
@@ -63,14 +118,13 @@ bb4.preheader:
   %4 = zext i64 %3 to i65
   %5 = mul i65 %2, %4
   %6 = lshr i65 %5, 1
-  ...
+  %7 = trunc nuw i65 %6 to i64
+  %8 = add i64 %0, %7
   %9 = add i64 %8, -1
   br label %bb5
 ```
 
-The iterator abstraction is zero-cost: none of `new`/`into_iter`/`next` exist at O2.
-
 ## Build
 
-    make        # builds ./main, main.O0.ll (unoptimized), main.O2.ll (optimized)
+    make        # ./main, main.mir, main.O0.ll, main.O2.ll
     make run
