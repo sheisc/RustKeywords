@@ -64,10 +64,12 @@ alias, which HIR still keeps but MIR resolves).
 
 ## In MIR
 
-MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks;
-borrow checking runs on it, so this is after borrowck. Each static has an initializer
-body that is evaluated at compile time, and the result is printed as an *allocation*
-(the bytes that will be placed in the binary):
+MIR (Mid-level IR) is rustc's control-flow graph of numbered locals and basic blocks. It is built
+from THIR, and the borrow checker then runs on it; `main.mir` is the final MIR, printed after borrow
+checking and the later MIR passes, i.e. the version rustc turns into LLVM IR. (The MIR the borrow
+checker analyses is in `main.renumber.mir` and `main.nll.mir`.) Each static has an initializer body
+that is evaluated at compile time, and the result is printed as an *allocation* (the bytes that will
+be placed in the binary):
 
 ```
 static CALLS: Atomic<u32> = {
