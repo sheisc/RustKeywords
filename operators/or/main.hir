@@ -1,0 +1,39 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `a || b` is logical OR on `bool`. It is lazy (short-circuit): `b` is only
+// evaluated if `a` doesn't already decide the result. It cannot be overloaded.
+use std::hint::black_box;
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn check(x: u32) -> bool { x % 2 == 0 }
+
+// The right operand (a call) runs only when needed.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn or_demo(a: bool, x: u32) -> bool { a || check(x) }
+
+// Classic guard: the right side would panic if evaluated (index out of bounds).
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn or_guard(v: &'_ [u32], i: usize) -> bool { i >= v.len() || v[i] == 0 }
+
+fn main() {
+    let a = or_demo(black_box(true), black_box(4));
+    let b = or_demo(black_box(false), black_box(4));
+    let g = or_guard(black_box(&[1, 0, 3]), black_box(7));
+    {
+        ::std::io::_print({
+                super let args = (&a, &b, &g);
+                super let args =
+                    [format_argument::new_display(args.0),
+                            format_argument::new_display(args.1),
+                            format_argument::new_display(args.2)];
+                unsafe {
+                    format_arguments::new(b"\x13true || check(4) = \xc0\x16, false || check(4) = \xc0\x11, guard(i = 7) = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
