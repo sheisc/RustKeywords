@@ -1,0 +1,65 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `place *= value` is compound assignment: multiplication in place. The place is
+// evaluated once. For non-primitive types it calls `MulAssign::mul_assign(&mut place, value)`.
+use std::hint::black_box;
+use std::ops::MulAssign;
+
+// Primitive: overflow-checked in debug (panics), wrapping in release.
+// `v[i]` is evaluated (and bounds-checked) only once.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn bump_at(v: &'_ mut [i32], i: usize, x: i32) { v[i] *= x; }
+
+struct Meters(i32);
+#[attr = AutomaticallyDerived]
+impl ::core::fmt::Debug for Meters {
+    #[attr = Inline(Hint)]
+    fn fmt(&self, f: &'_ mut ::core::fmt::Formatter<'_>)
+        ->
+            ::core::fmt::Result {
+        ::core::fmt::Formatter::debug_tuple_field1_finish(f, "Meters",
+            &&self.0)
+    }
+}
+#[attr = AutomaticallyDerived]
+#[attr = Doc(DocAttribute {aliases: [], inline: [], cfg: [], auto_cfg: [],
+auto_cfg_change: [], test_attrs: []})]
+unsafe impl ::core::clone::TrivialClone for Meters { }
+#[attr = AutomaticallyDerived]
+impl ::core::clone::Clone for Meters {
+    #[attr = Inline(Hint)]
+    fn clone(&self)
+        -> Self { let _: ::core::clone::AssertParamIsClone<i32>; *self }
+}
+#[attr = AutomaticallyDerived]
+impl ::core::marker::Copy for Meters { }
+
+impl MulAssign for Meters {
+    fn mul_assign(&mut self, rhs: Meters) { self.0 *= rhs.0; }
+}
+
+// User type: `*=` is a call to `<Meters as MulAssign>::mul_assign`.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn bump_meters(a: &'_ mut Meters, b: Meters) { *a *= b; }
+
+fn main() {
+    let mut v = [10, 20, 30];
+    bump_at(&mut v, black_box(1), black_box(3));
+    let mut m = Meters(7);
+    bump_meters(&mut m, black_box(Meters(2)));
+    {
+        ::std::io::_print({
+                super let args = (&v, &m);
+                super let args =
+                    [format_argument::new_debug(args.0),
+                            format_argument::new_debug(args.1)];
+                unsafe {
+                    format_arguments::new(b"\x04v = \xc0\x06, m = \xc0\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}

@@ -1,0 +1,219 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn bump_at(_1: &mut [i32], _2: usize, _3: i32) -> () {
+    debug v => _1;
+    debug i => _2;
+    debug x => _3;
+    let mut _0: ();
+    let mut _4: *const [i32];
+    let mut _5: usize;
+    let mut _6: bool;
+    let mut _7: (i32, bool);
+
+    bb0: {
+        _4 = &raw const (fake) (*_1);
+        _5 = PtrMetadata(move _4);
+        _6 = Lt(copy _2, copy _5);
+        assert(move _6, "index out of bounds: the length is {} but the index is {}", move _5, copy _2) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        _7 = MulWithOverflow(copy (*_1)[_2], copy _3);
+        assert(!move (_7.1: bool), "attempt to compute `{} * {}`, which would overflow", copy (*_1)[_2], copy _3) -> [success: bb2, unwind continue];
+    }
+
+    bb2: {
+        (*_1)[_2] = move (_7.0: i32);
+        return;
+    }
+}
+
+fn <impl at src/main.rs:14:10: 14:15>::fmt(_1: &Meters, _2: &mut Formatter<'_>) -> Result<(), std::fmt::Error> {
+    debug self => _1;
+    debug f => _2;
+    let mut _0: std::result::Result<(), std::fmt::Error>;
+    let mut _3: &str;
+    let mut _4: &dyn std::fmt::Debug;
+    let _5: &&i32;
+    let _6: &i32;
+
+    bb0: {
+        _3 = const "Meters";
+        _6 = &((*_1).0: i32);
+        _5 = &_6;
+        _4 = copy _5 as &dyn std::fmt::Debug (PointerCoercion(Unsize, Implicit));
+        _0 = Formatter::<'_>::debug_tuple_field1_finish(copy _2, move _3, move _4) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        return;
+    }
+}
+
+alloc1 (size: 6, align: 1) {
+    4d 65 74 65 72 73                               │ Meters
+}
+
+fn <impl at src/main.rs:14:17: 14:22>::clone(_1: &Meters) -> Meters {
+    debug self => _1;
+    let mut _0: Meters;
+    scope 1 {
+    }
+
+    bb0: {
+        _0 = copy (*_1);
+        return;
+    }
+}
+
+fn <impl at src/main.rs:17:1: 17:26>::mul_assign(_1: &mut Meters, _2: Meters) -> () {
+    debug self => _1;
+    debug rhs => _2;
+    let mut _0: ();
+    let mut _3: i32;
+    let mut _4: (i32, bool);
+
+    bb0: {
+        _3 = copy (_2.0: i32);
+        _4 = MulWithOverflow(copy ((*_1).0: i32), copy _3);
+        assert(!move (_4.1: bool), "attempt to compute `{} * {}`, which would overflow", copy ((*_1).0: i32), move _3) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        ((*_1).0: i32) = move (_4.0: i32);
+        return;
+    }
+}
+
+fn bump_meters(_1: &mut Meters, _2: Meters) -> () {
+    debug a => _1;
+    debug b => _2;
+    let mut _0: ();
+    let _3: ();
+
+    bb0: {
+        _3 = <Meters as MulAssign>::mul_assign(copy _1, copy _2) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        return;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let mut _1: [i32; 3];
+    let _2: ();
+    let mut _3: &mut [i32];
+    let mut _4: &mut [i32; 3];
+    let mut _5: usize;
+    let mut _6: i32;
+    let _8: ();
+    let mut _9: &mut Meters;
+    let mut _10: Meters;
+    let mut _11: Meters;
+    let _12: ();
+    let mut _13: std::fmt::Arguments<'_>;
+    let mut _15: &[i32; 3];
+    let mut _16: &Meters;
+    let mut _18: core::fmt::rt::Argument<'_>;
+    let mut _19: core::fmt::rt::Argument<'_>;
+    let mut _20: &[u8; 17];
+    let _21: &[core::fmt::rt::Argument<'_>; 2];
+    let mut _22: &[i32; 3];
+    let mut _23: &Meters;
+    scope 1 {
+        debug v => _1;
+        let mut _7: Meters;
+        scope 2 {
+            debug m => _7;
+            let _14: (&[i32; 3], &Meters);
+            scope 3 {
+                debug args => _14;
+                let _17: [core::fmt::rt::Argument<'_>; 2];
+                scope 4 {
+                    debug args => _17;
+                }
+            }
+        }
+    }
+
+    bb0: {
+        _1 = [const 10_i32, const 20_i32, const 30_i32];
+        _4 = &mut _1;
+        _3 = copy _4 as &mut [i32] (PointerCoercion(Unsize, Implicit));
+        _5 = std::hint::black_box::<usize>(const 1_usize) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _6 = std::hint::black_box::<i32>(const 3_i32) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _2 = bump_at(move _3, move _5, move _6) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _7 = Meters(const 7_i32);
+        _9 = &mut _7;
+        _11 = Meters(const 2_i32);
+        _10 = std::hint::black_box::<Meters>(move _11) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _8 = bump_meters(copy _9, move _10) -> [return: bb5, unwind continue];
+    }
+
+    bb5: {
+        _15 = &_1;
+        _16 = &_7;
+        _14 = (move _15, move _16);
+        _22 = no_retag copy (_14.0: &[i32; 3]);
+        _18 = core::fmt::rt::Argument::<'_>::new_debug::<[i32; 3]>(copy _22) -> [return: bb6, unwind continue];
+    }
+
+    bb6: {
+        _23 = no_retag copy (_14.1: &Meters);
+        _19 = core::fmt::rt::Argument::<'_>::new_debug::<Meters>(copy _23) -> [return: bb7, unwind continue];
+    }
+
+    bb7: {
+        _17 = [move _18, move _19];
+        _20 = const b"\x04v = \xc0\x06, m = \xc0\x01\n\x00";
+        _21 = &_17;
+        _13 = Arguments::<'_>::new::<17, 2>(move _20, copy _21) -> [return: bb8, unwind continue];
+    }
+
+    bb8: {
+        _12 = std::io::_print(move _13) -> [return: bb9, unwind continue];
+    }
+
+    bb9: {
+        return;
+    }
+}
+
+alloc2 (size: 17, align: 1) {
+    0x00 │ 04 76 20 3d 20 c0 06 2c 20 6d 20 3d 20 c0 01 0a │ .v = .., m = ...
+    0x10 │ 00                                              │ .
+}
+
+fn Meters(_1: i32) -> Meters {
+    let mut _0: Meters;
+
+    bb0: {
+        _0 = Meters(move _1);
+        return;
+    }
+}
+
+// MIR FOR CTFE
+fn Meters(_1: i32) -> Meters {
+    let mut _0: Meters;
+
+    bb0: {
+        _0 = Meters(move _1);
+        return;
+    }
+}
