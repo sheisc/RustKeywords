@@ -41,6 +41,26 @@ Common boilerplate (see [../README.md](../README.md#common-boilerplate)):
 - `std::hint::black_box(x)` - hides the arguments from the optimizer.
 - `println!` - type-checked formatting macro.
 
+## In HIR
+
+HIR (High-level IR) is the program after name resolution and desugaring; type checking runs on it,
+but the inferred types live in side tables, so HIR still looks like untyped Rust. From `main.hir`:
+
+```
+fn gcd(mut a: u32, mut b: u32)
+    ->
+        u32 {
+    loop { if b != 0 { let t = a % b; a = b; b = t; } else { break; } }
+    a
+}
+```
+
+There is no `while` in HIR: `while b != 0 { body }` is desugared to
+`loop { if b != 0 { body } else { break; } }`. The condition is tested at the top of each iteration and a
+false condition breaks out, which is why the body can run zero times and why a `while` always has type
+`()` (its only exit is a value-less `break`). MIR below lowers this `loop`/`if`/`break` the same way it
+would lower hand-written code: a `switchInt` on `b` at the loop head and a `goto` back edge.
+
 ## In MIR
 
 MIR is rustc's control-flow-graph IR; borrowck runs on it, so this is after borrow checking:
