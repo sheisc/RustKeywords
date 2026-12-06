@@ -8,7 +8,8 @@
 > look different in other Rust versions.
 
 Each subdirectory is a small, self-contained Cargo project that demonstrates one Rust keyword with the
-simplest possible example. Building it also generates the compiler's intermediate representations, so
+simplest possible example; the [operators](operators/README.md) directory does the same for each
+Rust operator. Building it also generates the compiler's intermediate representations, so
 you can see how the keyword's semantics are implemented:
 
 | File | What it is |
@@ -126,6 +127,13 @@ error, so they have no example here:
 `priv`, `try` (reserved since edition 2018), `typeof`, `unsized`, `virtual`, `yield`.
 
 The keyword list follows [The Rust Reference: Keywords](https://doc.rust-lang.org/reference/keywords.html).
+
+## Operators
+
+[operators/](operators/README.md) has one subproject per operator (40 in all: arithmetic, bitwise and
+shift, comparison, lazy boolean, borrow and dereference, `?`, ranges, indexing, calls, field access,
+assignment and compound assignment), with the same layout and build as the keyword examples. Its
+README lists them by precedence, with their overloading traits.
 
 ## Reading HIR, THIR, MIR and LLVM IR
 
