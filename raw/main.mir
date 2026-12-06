@@ -1,0 +1,141 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn bump_packed(_1: &mut Packed) -> () {
+    debug p => _1;
+    let mut _0: ();
+    let _2: *mut u32;
+    let _3: ();
+    let mut _4: u32;
+    let mut _5: u32;
+    let mut _6: (u32, bool);
+    scope 1 {
+        debug ptr => _2;
+    }
+
+    bb0: {
+        _2 = &raw mut ((*_1).1: u32);
+        _5 = std::ptr::mut_ptr::<impl *mut u32>::read_unaligned(copy _2) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _6 = AddWithOverflow(copy _5, const 1_u32);
+        assert(!move (_6.1: bool), "attempt to compute `{} + {}`, which would overflow", move _5, const 1_u32) -> [success: bb2, unwind continue];
+    }
+
+    bb2: {
+        _4 = move (_6.0: u32);
+        _3 = std::ptr::mut_ptr::<impl *mut u32>::write_unaligned(copy _2, move _4) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        return;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let mut _1: Packed;
+    let mut _2: u32;
+    let _3: ();
+    let mut _4: &mut Packed;
+    let mut _8: (u8, u32);
+    let mut _9: u8;
+    let mut _10: u32;
+    let _11: ();
+    let mut _12: std::fmt::Arguments<'_>;
+    let mut _14: &u8;
+    let mut _15: &u32;
+    let mut _17: core::fmt::rt::Argument<'_>;
+    let mut _18: core::fmt::rt::Argument<'_>;
+    let mut _19: &[u8; 21];
+    let _20: &[core::fmt::rt::Argument<'_>; 2];
+    let mut _21: &u8;
+    let mut _22: &u32;
+    scope 1 {
+        debug p => _1;
+        let _5: *const u8;
+        scope 2 {
+            debug c => _5;
+            let _6: u8;
+            let _7: u32;
+            let mut _23: *const ();
+            let mut _24: usize;
+            let mut _25: bool;
+            let mut _26: bool;
+            let mut _27: bool;
+            let mut _28: bool;
+            scope 3 {
+                debug tag => _6;
+                debug val => _7;
+                let _13: (&u8, &u32);
+                scope 4 {
+                    debug args => _13;
+                    let _16: [core::fmt::rt::Argument<'_>; 2];
+                    scope 5 {
+                        debug args => _16;
+                    }
+                }
+            }
+        }
+    }
+
+    bb0: {
+        _2 = std::hint::black_box::<u32>(const 41_u32) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _1 = Packed { tag: const 7_u8, val: move _2 };
+        _4 = &mut _1;
+        _3 = bump_packed(copy _4) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _5 = &raw const (_1.0: u8);
+        _23 = copy _5 as *const () (PtrToPtr);
+        _24 = copy _23 as usize (Transmute);
+        _25 = Ne(const <u8 as std::mem::SizedTypeProperties>::SIZE, const 0_usize);
+        _26 = Eq(copy _24, const 0_usize);
+        _27 = BitAnd(copy _26, copy _25);
+        _28 = Not(copy _27);
+        assert(copy _28, "null pointer dereference occurred") -> [success: bb7, unwind unreachable];
+    }
+
+    bb3: {
+        _22 = no_retag copy (_13.1: &u32);
+        _18 = core::fmt::rt::Argument::<'_>::new_display::<u32>(copy _22) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _16 = [move _17, move _18];
+        _19 = const b"\x06tag = \xc0\x08, val = \xc0\x01\n\x00";
+        _20 = &_16;
+        _12 = Arguments::<'_>::new::<21, 2>(move _19, copy _20) -> [return: bb5, unwind continue];
+    }
+
+    bb5: {
+        _11 = std::io::_print(move _12) -> [return: bb6, unwind continue];
+    }
+
+    bb6: {
+        return;
+    }
+
+    bb7: {
+        _9 = copy (*_5);
+        _10 = copy (_1.1: u32);
+        _8 = (move _9, move _10);
+        _6 = copy (_8.0: u8);
+        _7 = copy (_8.1: u32);
+        _14 = &_6;
+        _15 = &_7;
+        _13 = (move _14, move _15);
+        _21 = no_retag copy (_13.0: &u8);
+        _17 = core::fmt::rt::Argument::<'_>::new_display::<u8>(copy _21) -> [return: bb3, unwind continue];
+    }
+}
+
+alloc1 (size: 21, align: 1) {
+    0x00 │ 06 74 61 67 20 3d 20 c0 08 2c 20 76 61 6c 20 3d │ .tag = .., val =
+    0x10 │ 20 c0 01 0a 00                                  │  ....
+}

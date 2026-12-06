@@ -7,35 +7,123 @@ even if never used. Raw borrows have no such requirement, so they are the right 
 `#[repr(packed)]` fields, uninitialized memory, and `static mut`. Taking the pointer is safe; only
 dereferencing it is `unsafe`. `raw` is a contextual keyword: only special after `&`.
 
-## Example
+## Syntax and semantics of the example
 
-`Packed` is `#[repr(C, packed)]`, so `val: u32` sits at offset 1 (unaligned); `&p.val` is a hard
-error (E0793). `bump_packed` takes `&raw mut p.val` and uses `read_unaligned`/`write_unaligned`.
-`main` also takes `&raw const p.tag`.
+```rust
+#[repr(C, packed)]
+pub struct Packed { tag: u8, val: u32 }       // size 5, val at offset 1 (unaligned)
+
+#[unsafe(no_mangle)] #[inline(never)]
+pub fn bump_packed(p: &mut Packed) {
+    let ptr: *mut u32 = &raw mut p.val;        // raw pointer, no &mut u32 created
+    unsafe { ptr.write_unaligned(ptr.read_unaligned() + 1) };
+}
+fn main() {
+    let mut p = Packed { tag: 7, val: std::hint::black_box(41) };
+    bump_packed(&mut p);
+    let c: *const u8 = &raw const p.tag;
+    let (tag, val) = (unsafe { *c }, p.val);
+    println!("tag = {tag}, val = {val}");
+}
+```
+
+| Syntax | Meaning |
+|---|---|
+| `#[repr(C, packed)]` | Attribute: C field order, no padding (like `__attribute__((packed))`). Default Rust layout may reorder fields. |
+| `pub struct Packed { tag: u8, val: u32 }` | Struct with named fields, private (no `pub`) but visible in this module. |
+| `p: &mut Packed` | Exclusive (mutable) reference: non-null, aligned, no other alias may be used while it lives. |
+| `fn bump_packed(...)` with no `->` | Returns `()` (unit, like `void`). |
+| `*mut u32` / `*const u8` | Raw pointers, like C `uint32_t *` / `const uint8_t *`: no lifetime, no aliasing rules, may dangle. |
+| `&raw mut p.val` | Pointer to field `val` of `*p` (auto-deref through `p`). `&p.val` would be error E0793. |
+| `unsafe { ... }` | Block where unsafe operations (raw deref, unsafe fn calls) are allowed; the programmer vouches for them. |
+| `ptr.read_unaligned()` | Method call on a raw pointer; unsafe fn that does a byte-wise load. `+ 1` is overflow-checked in debug. |
+| `let mut p = Packed { tag: 7, val: ... };` | Struct literal; `mut` is needed because `&mut p` is taken. |
+| `bump_packed(&mut p)` | Explicit mutable borrow at the call site (C++ would pass `&p` implicitly by reference). |
+| `*c` | Dereference of a raw pointer: requires `unsafe`. |
+| `let (tag, val) = (a, b);` | Tuple expression destructured by a tuple pattern. `p.val` is copied out by value (allowed for packed fields). |
+
+Boilerplate (see [../README.md#common-boilerplate](../README.md#common-boilerplate)):
+`#[unsafe(no_mangle)]` keeps the symbol name `bump_packed`; `#[inline(never)]` keeps it a separate
+function; `std::hint::black_box` hides `41` from the optimizer; `println!` prints formatted text.
+
+## In MIR
+
+MIR (Mid-level IR) is rustc's control-flow-graph form of each function after type checking and
+desugaring; the borrow checker runs on it. Raw borrows are a distinct MIR operation, `&raw mut`:
+
+```text
+fn bump_packed(_1: &mut Packed) -> () {
+    debug p => _1;
+    let mut _0: ();
+    let _2: *mut u32;
+    ...
+    scope 1 {
+        debug ptr => _2;
+    }
+
+    bb0: {
+        _2 = &raw mut ((*_1).1: u32);
+        _5 = std::ptr::mut_ptr::<impl *mut u32>::read_unaligned(copy _2) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _6 = AddWithOverflow(copy _5, const 1_u32);
+        assert(!move (_6.1: bool), "attempt to compute `{} + {}`, which would overflow", move _5, const 1_u32) -> [success: bb2, unwind continue];
+    }
+
+    bb2: {
+        _4 = move (_6.0: u32);
+        _3 = std::ptr::mut_ptr::<impl *mut u32>::write_unaligned(copy _2, move _4) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        return;
+    }
+}
+```
+
+- `_0: ()` is the (empty) return place, `_1` the argument `p`; `scope 1` is the scope of `let ptr`.
+- `((*_1).1: u32)` is a MIR *place*: deref `_1`, then field #1 (`val`). `&raw mut place` takes its
+  address without the alignment requirement a `&mut` would carry.
+- Calls end a basic block: `-> [return: bbN, unwind continue]`. `AddWithOverflow` + `assert` is the
+  debug-mode overflow check of `+ 1`.
+
+In `main`, `&raw const` appears the same way, and the `unsafe { *c }` dereference gets a
+compiler-inserted null check before the actual read `copy (*_5)`:
+
+```text
+        _5 = &raw const (_1.0: u8);
+        ...
+        assert(copy _28, "null pointer dereference occurred") -> [success: bb7, unwind unreachable];
+    ...
+    bb7: {
+        _9 = copy (*_5);
+        _10 = copy (_1.1: u32);
+```
 
 ## In LLVM IR
 
-A raw borrow is just address computation - a `getelementptr` to the field, no load, no check.
-O0 (main.O0.ll):
+The MIR place `(*_1).1` with `&raw mut` becomes a `getelementptr` to byte offset 1 - no load, no
+check. O0 (main.O0.ll):
 
 ```llvm
-define dso_local void @bump_packed(ptr %p) ... {
+define dso_local void @bump_packed(ptr %p) unnamed_addr #2 !guid !25 {
 start:
   %_4.i = alloca [4 x i8], align 1
   %_3.i = alloca [4 x i8], align 1
-  %ptr = getelementptr inbounds i8, ptr %p, i64 1          ; &raw mut p.val  (offset 1)
+  %ptr = getelementptr inbounds i8, ptr %p, i64 1
   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %_3.i, ptr align 1 %ptr, i64 4, i1 false)
   %_0.i = load i32, ptr %_3.i, align 1
   %_6.0 = add i32 %_0.i, 1
-  %_6.1 = icmp ult i32 %_6.0, %_0.i                         ; overflow check (dev profile)
-  ...
-  call void @llvm.memcpy.p0.p0.i64(ptr align 1 %ptr, ptr align 1 %_4.i, i64 4, i1 false)
+  %_6.1 = icmp ult i32 %_6.0, %_0.i
+  br i1 %_6.1, label %panic, label %bb2
 ```
 
-O2 (main.O2.ll):
+The MIR `assert` became `icmp` + `br` to a panic block; `read_unaligned`/`write_unaligned` were
+inlined into `memcpy`s with `align 1`. O2 (main.O2.ll):
 
 ```llvm
-define dso_local void @bump_packed(ptr noalias nofree noundef captures(none) dereferenceable(5) %p) ... {
+define dso_local void @bump_packed(ptr noalias nofree noundef captures(none) dereferenceable(5) %p) unnamed_addr #3 !guid !18 {
 start:
   %ptr = getelementptr inbounds nuw i8, ptr %p, i64 1
   %_6.sroa.0.0.copyload = load i32, ptr %ptr, align 1
@@ -45,11 +133,11 @@ start:
 }
 ```
 
-Key point: every access is `align 1`. A `&u32` would let LLVM assume `align 4`, which is the
-unsoundness raw borrows avoid. Note `noalias ... dereferenceable(5)` comes from the `&mut Packed`
-parameter (size 5), not from the raw pointer - raw pointers carry no such attributes.
+Every access is `align 1`. A `&u32` would let LLVM assume `align 4`, which is the unsoundness raw
+borrows avoid. `noalias ... dereferenceable(5)` comes from the `&mut Packed` parameter (size 5),
+not from the raw pointer - raw pointers carry no such attributes.
 
 ## Build
 
-    make        # builds ./main, main.O0.ll (unoptimized), main.O2.ll (optimized)
+    make        # ./main, main.mir, main.O0.ll, main.O2.ll
     make run
