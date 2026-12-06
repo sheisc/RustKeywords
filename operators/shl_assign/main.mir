@@ -1,0 +1,224 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn shl_assign_u8(_1: &mut [u8; 4], _2: usize, _3: u32) -> () {
+    debug v => _1;
+    debug i => _2;
+    debug n => _3;
+    let mut _0: ();
+    let mut _4: bool;
+    let mut _5: bool;
+
+    bb0: {
+        _4 = Lt(copy _2, const 4_usize);
+        assert(move _4, "index out of bounds: the length is {} but the index is {}", const 4_usize, copy _2) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        _5 = Lt(copy _3, const 8_u32);
+        assert(move _5, "attempt to shift left by `{}`, which would overflow", copy _3) -> [success: bb2, unwind continue];
+    }
+
+    bb2: {
+        (*_1)[_2] = Shl(copy (*_1)[_2], copy _3);
+        return;
+    }
+}
+
+const shl_assign_u8::{constant#0}: usize = const 4_usize;
+
+fn <impl at src/main.rs:14:10: 14:15>::clone(_1: &Bits) -> Bits {
+    debug self => _1;
+    let mut _0: Bits;
+    scope 1 {
+    }
+
+    bb0: {
+        _0 = copy (*_1);
+        return;
+    }
+}
+
+fn <impl at src/main.rs:14:23: 14:28>::fmt(_1: &Bits, _2: &mut Formatter<'_>) -> Result<(), std::fmt::Error> {
+    debug self => _1;
+    debug f => _2;
+    let mut _0: std::result::Result<(), std::fmt::Error>;
+    let mut _3: &str;
+    let mut _4: &dyn std::fmt::Debug;
+    let _5: &&u8;
+    let _6: &u8;
+
+    bb0: {
+        _3 = const "Bits";
+        _6 = &((*_1).0: u8);
+        _5 = &_6;
+        _4 = copy _5 as &dyn std::fmt::Debug (PointerCoercion(Unsize, Implicit));
+        _0 = Formatter::<'_>::debug_tuple_field1_finish(copy _2, move _3, move _4) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        return;
+    }
+}
+
+alloc1 (size: 4, align: 1) {
+    42 69 74 73                                     │ Bits
+}
+
+fn <impl at src/main.rs:17:1: 17:29>::shl_assign(_1: &mut Bits, _2: u32) -> () {
+    debug self => _1;
+    debug rhs => _2;
+    let mut _0: ();
+    let mut _3: bool;
+
+    bb0: {
+        _3 = Lt(copy _2, const 8_u32);
+        assert(move _3, "attempt to shift left by `{}`, which would overflow", copy _2) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        ((*_1).0: u8) = Shl(copy ((*_1).0: u8), copy _2);
+        return;
+    }
+}
+
+fn shl_assign_bits(_1: &mut Bits, _2: u32) -> () {
+    debug b => _1;
+    debug n => _2;
+    let mut _0: ();
+    let _3: ();
+
+    bb0: {
+        _3 = <Bits as ShlAssign<u32>>::shl_assign(copy _1, copy _2) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        return;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let mut _1: [u8; 4];
+    let _2: ();
+    let mut _3: &mut [u8; 4];
+    let mut _4: usize;
+    let mut _5: u32;
+    let mut _7: u8;
+    let _8: ();
+    let mut _9: &mut Bits;
+    let mut _10: u32;
+    let _11: ();
+    let mut _12: std::fmt::Arguments<'_>;
+    let mut _14: &u8;
+    let _15: usize;
+    let mut _16: bool;
+    let mut _17: &u8;
+    let mut _19: core::fmt::rt::Argument<'_>;
+    let mut _20: core::fmt::rt::Argument<'_>;
+    let mut _21: &[u8; 32];
+    let _22: &[core::fmt::rt::Argument<'_>; 2];
+    let mut _23: &u8;
+    let mut _24: &u8;
+    scope 1 {
+        debug v => _1;
+        let mut _6: Bits;
+        scope 2 {
+            debug b => _6;
+            let _13: (&u8, &u8);
+            scope 3 {
+                debug args => _13;
+                let _18: [core::fmt::rt::Argument<'_>; 2];
+                scope 4 {
+                    debug args => _18;
+                }
+            }
+        }
+    }
+
+    bb0: {
+        _1 = [const 240_u8, const 12_u8, const 0_u8, const 0_u8];
+        _3 = &mut _1;
+        _4 = std::hint::black_box::<usize>(const 1_usize) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _5 = std::hint::black_box::<u32>(const 3_u32) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _2 = shl_assign_u8(copy _3, move _4, move _5) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _7 = std::hint::black_box::<u8>(const 12_u8) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _6 = Bits(move _7);
+        _9 = &mut _6;
+        _10 = std::hint::black_box::<u32>(const 3_u32) -> [return: bb5, unwind continue];
+    }
+
+    bb5: {
+        _8 = shl_assign_bits(copy _9, move _10) -> [return: bb6, unwind continue];
+    }
+
+    bb6: {
+        _15 = const 1_usize;
+        _16 = Lt(copy _15, const 4_usize);
+        assert(move _16, "index out of bounds: the length is {} but the index is {}", const 4_usize, copy _15) -> [success: bb7, unwind continue];
+    }
+
+    bb7: {
+        _14 = &_1[_15];
+        _17 = &(_6.0: u8);
+        _13 = (move _14, move _17);
+        _23 = no_retag copy (_13.0: &u8);
+        _19 = core::fmt::rt::Argument::<'_>::new_binary::<u8>(copy _23) -> [return: bb8, unwind continue];
+    }
+
+    bb8: {
+        _24 = no_retag copy (_13.1: &u8);
+        _20 = core::fmt::rt::Argument::<'_>::new_binary::<u8>(copy _24) -> [return: bb9, unwind continue];
+    }
+
+    bb9: {
+        _18 = [move _19, move _20];
+        _21 = const b"\x07v[1] = \xc3 \x00\x80i\n\x00\x06, b = \xc3 \x00\x80i\n\x00\x01\n\x00";
+        _22 = &_18;
+        _12 = Arguments::<'_>::new::<32, 2>(move _21, copy _22) -> [return: bb10, unwind continue];
+    }
+
+    bb10: {
+        _11 = std::io::_print(move _12) -> [return: bb11, unwind continue];
+    }
+
+    bb11: {
+        return;
+    }
+}
+
+alloc2 (size: 32, align: 1) {
+    0x00 │ 07 76 5b 31 5d 20 3d 20 c3 20 00 80 69 0a 00 06 │ .v[1] = . ..i...
+    0x10 │ 2c 20 62 20 3d 20 c3 20 00 80 69 0a 00 01 0a 00 │ , b = . ..i.....
+}
+
+fn Bits(_1: u8) -> Bits {
+    let mut _0: Bits;
+
+    bb0: {
+        _0 = Bits(move _1);
+        return;
+    }
+}
+
+// MIR FOR CTFE
+fn Bits(_1: u8) -> Bits {
+    let mut _0: Bits;
+
+    bb0: {
+        _0 = Bits(move _1);
+        return;
+    }
+}

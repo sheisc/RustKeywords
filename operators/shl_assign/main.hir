@@ -1,0 +1,75 @@
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// `a <<= b` is left shift assignment: `a = a << b`, but the place `a` is evaluated only once.
+use std::hint::black_box;
+use std::ops::ShlAssign;
+
+// Built-in `<<=` on a primitive: the indexed place `v[i]` is computed (and bounds-checked) once.
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn shl_assign_u8(v: &'_ mut [u8; 4], i: usize,
+    n:
+        u32) {
+    // debug: panics if n >= 8 ("attempt to shift ... with overflow"); release: n is masked (n & 7)
+    v[i] <<= n;
+}
+
+// A user type: `<<=` on it is a call to `ShlAssign::shl_assign(&mut self, rhs)`.
+struct Bits(u8);
+#[attr = AutomaticallyDerived]
+#[attr = Doc(DocAttribute {aliases: [], inline: [], cfg: [], auto_cfg: [],
+auto_cfg_change: [], test_attrs: []})]
+unsafe impl ::core::clone::TrivialClone for Bits { }
+#[attr = AutomaticallyDerived]
+impl ::core::clone::Clone for Bits {
+    #[attr = Inline(Hint)]
+    fn clone(&self)
+        -> Self { let _: ::core::clone::AssertParamIsClone<u8>; *self }
+}
+#[attr = AutomaticallyDerived]
+impl ::core::marker::Copy for Bits { }
+#[attr = AutomaticallyDerived]
+impl ::core::fmt::Debug for Bits {
+    #[attr = Inline(Hint)]
+    fn fmt(&self, f: &'_ mut ::core::fmt::Formatter<'_>)
+        ->
+            ::core::fmt::Result {
+        ::core::fmt::Formatter::debug_tuple_field1_finish(f, "Bits", &&self.0)
+    }
+}
+
+impl ShlAssign<u32> for Bits {
+    fn shl_assign(&mut self,
+        rhs:
+            u32) {
+        self.0 <<= rhs; // forwards to the built-in operator on u8
+    }
+}
+
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn shl_assign_bits(b: &'_ mut Bits,
+    n:
+        u32) {
+    *b <<= n; // same as `Bits::shl_assign(&mut *b, n)`
+}
+
+fn main() {
+    let mut v = [240u8, 12, 0, 0];
+    shl_assign_u8(&mut v, black_box(1), black_box(3));
+    let mut b = Bits(black_box(12));
+    shl_assign_bits(&mut b, black_box(3));
+    {
+        ::std::io::_print({
+                super let args = (&v[1], &b.0);
+                super let args =
+                    [format_argument::new_binary(args.0),
+                            format_argument::new_binary(args.1)];
+                unsafe {
+                    format_arguments::new(b"\x07v[1] = \xc3 \x00\x80i\n\x00\x06, b = \xc3 \x00\x80i\n\x00\x01\n\x00",
+                        &args)
+                }
+            });
+    };
+}
