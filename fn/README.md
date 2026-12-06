@@ -34,6 +34,43 @@ fn main() {                        // entry point; returns ()
 | `black_box(x)` | Returns `x` but hides its value from the optimizer, so `add(40, 2)` is not folded to `42`. See [common boilerplate](../README.md#common-boilerplate). |
 | `println!(...)` | Type-checked formatted print to stdout, plus newline (the `!` marks a macro). See [common boilerplate](../README.md#common-boilerplate). |
 
+## In HIR
+
+HIR (High-level IR, `main.hir`) is the program after name resolution and desugaring. Type checking
+runs on HIR, but its results are kept in side tables, so HIR still looks untyped. `fn add` is almost
+unchanged; only its attributes and `main`'s `println!` changed form:
+
+```
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+...
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn add(a: i32, b: i32)
+    ->
+        i32 {
+    a + b // tail expression = return value (overflow-checked in debug builds)
+}
+
+fn main() {
+    let r = add(black_box(40), black_box(2));
+    {
+        ::std::io::_print({
+                super let args = (&r,);
+                super let args = [format_argument::new_display(args.0)];
+                ...
+```
+
+- The implicit `extern crate std;` and the prelude import are now written out.
+- `#[unsafe(no_mangle)]` and `#[inline(never)]` became the parsed attributes `#[attr = NoMangle]` and
+  `#[attr = Inline(Never)]`.
+- A function item stays a function item: the signature and the tail expression `a + b` (no `return`)
+  are kept as written. The odd line breaks around `->` are only how the pretty-printer formats it.
+- `println!` has been expanded into a `_print` call with the `format_args!` arguments already lowered.
+
+The `fn` body becomes a control-flow graph only in MIR (next section).
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow-graph form of a function body, after type checking and
