@@ -1,0 +1,259 @@
+// MIR for `main` 0 renumber
+
+| User Type Annotations
+| 0: user_ty: Canonical { value: TypeOf(<String as From<^c_0>>::from), max_universe: U0, var_kinds: [Ty { ui: U0, sub_root: 0 }] }, span: src/main.rs:22:17: 22:29, inferred_ty: fn(&str) -> std::string::String {<std::string::String as std::convert::From<&str>>::from}
+| 1: user_ty: Canonical { value: TypeOf(<String as From<^c_0>>::from), max_universe: U0, var_kinds: [Ty { ui: U0, sub_root: 0 }] }, span: src/main.rs:23:34: 23:46, inferred_ty: fn(&str) -> std::string::String {<std::string::String as std::convert::From<&str>>::from}
+| 2: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:24:19: 24:22, inferred_ty: for<'a> fn(&'a i32) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<i32>}
+| 3: user_ty: Canonical { value: TypeOf(core::fmt::rt::Argument<'_>::new_display<^c_1> at <impl core::fmt::rt::<{impl#0}> for core::fmt::rt::Argument<'_>>), max_universe: U0, var_kinds: [Region(U0), Ty { ui: U0, sub_root: 1 }, Region(U0)] }, span: src/main.rs:24:28: 24:31, inferred_ty: for<'a> fn(&'a std::string::String) -> core::fmt::rt::Argument<'a> {core::fmt::rt::Argument::<'_>::new_display::<std::string::String>}
+| 4: user_ty: Canonical { value: TypeOf(Arguments<'_>::new<^c_BoundConst { var: 1, .. }, ^c_BoundConst { var: 2, .. }> at <impl core::fmt::<{impl#4}> for Arguments<'_>>), max_universe: U0, var_kinds: [Region(U0), Const(U0), Const(U0), Region(U0)] }, span: /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/macros.rs:148:28: 148:61, inferred_ty: unsafe fn(&[u8; 17], &[core::fmt::rt::Argument<'_>; 2]) -> std::fmt::Arguments<'_> {std::fmt::Arguments::<'_>::new::<17, 2>}
+|
+fn main() -> () {
+    let mut _0: ();
+    let mut _1: i32;
+    let _2: ();
+    let mut _3: &mut i32;
+    let mut _4: &mut i32;
+    let mut _5: i32;
+    let _7: ();
+    let mut _8: &mut std::string::String;
+    let mut _9: &mut std::string::String;
+    let mut _10: std::string::String;
+    let mut _11: std::string::String;
+    let _12: ();
+    let _13: ();
+    let mut _14: std::fmt::Arguments<'_>;
+    let mut _16: &i32;
+    let mut _17: &std::string::String;
+    let mut _19: core::fmt::rt::Argument<'_>;
+    let mut _20: &i32;
+    let mut _21: core::fmt::rt::Argument<'_>;
+    let mut _22: &std::string::String;
+    let mut _23: &[u8; 17];
+    let _24: &[u8; 17];
+    let mut _25: &[core::fmt::rt::Argument<'_>; 2];
+    let _26: &[core::fmt::rt::Argument<'_>; 2];
+    scope 1 {
+        debug x => _1;
+        let mut _6: std::string::String;
+        scope 2 {
+            debug s => _6;
+            let _15: (&i32, &std::string::String);
+            scope 3 {
+                debug args => _15;
+                let _18: [core::fmt::rt::Argument<'_>; 2];
+                scope 4 {
+                    debug args => _18;
+                }
+            }
+        }
+    }
+
+    bb0: {
+        StorageLive(_1);
+        _1 = const 1_i32;
+        FakeRead(ForLet(None), _1);
+        StorageLive(_2);
+        StorageLive(_3);
+        StorageLive(_4);
+        _4 = &mut _1;
+        _3 = &mut (*_4);
+        StorageLive(_5);
+        _5 = std::hint::black_box::<i32>(const 42_i32) -> [return: bb1, unwind: bb15];
+    }
+
+    bb1: {
+        _2 = set_int(move _3, move _5) -> [return: bb2, unwind: bb15];
+    }
+
+    bb2: {
+        StorageDead(_5);
+        StorageDead(_3);
+        StorageDead(_4);
+        StorageDead(_2);
+        StorageLive(_6);
+        _6 = <String as From<&str>>::from(const "old") -> [return: bb3, unwind: bb15];
+    }
+
+    bb3: {
+        FakeRead(ForLet(None), _6);
+        StorageLive(_7);
+        StorageLive(_8);
+        StorageLive(_9);
+        _9 = &mut _6;
+        _8 = &mut (*_9);
+        StorageLive(_10);
+        StorageLive(_11);
+        _11 = <String as From<&str>>::from(const "new") -> [return: bb4, unwind: bb14];
+    }
+
+    bb4: {
+        _10 = std::hint::black_box::<String>(move _11) -> [return: bb5, unwind: bb13];
+    }
+
+    bb5: {
+        StorageDead(_11);
+        _7 = set_string(move _8, move _10) -> [return: bb6, unwind: bb12];
+    }
+
+    bb6: {
+        StorageDead(_10);
+        StorageDead(_8);
+        StorageDead(_9);
+        StorageDead(_7);
+        StorageLive(_12);
+        StorageLive(_13);
+        StorageLive(_14);
+        StorageLive(_15);
+        StorageLive(_16);
+        _16 = &_1;
+        StorageLive(_17);
+        _17 = &_6;
+        _15 = (move _16, move _17);
+        StorageDead(_17);
+        StorageDead(_16);
+        FakeRead(ForLet(None), _15);
+        StorageLive(_18);
+        StorageLive(_19);
+        StorageLive(_20);
+        _20 = &(*(_15.0: &i32));
+        _19 = core::fmt::rt::Argument::<'_>::new_display::<i32>(move _20) -> [return: bb7, unwind: bb14];
+    }
+
+    bb7: {
+        StorageDead(_20);
+        StorageLive(_21);
+        StorageLive(_22);
+        _22 = &(*(_15.1: &std::string::String));
+        _21 = core::fmt::rt::Argument::<'_>::new_display::<String>(move _22) -> [return: bb8, unwind: bb14];
+    }
+
+    bb8: {
+        StorageDead(_22);
+        _18 = [move _19, move _21];
+        StorageDead(_21);
+        StorageDead(_19);
+        FakeRead(ForLet(None), _18);
+        StorageLive(_23);
+        StorageLive(_24);
+        _24 = const b"\x04x = \xc0\x06, s = \xc0\x01\n\x00";
+        _23 = &(*_24);
+        StorageLive(_25);
+        StorageLive(_26);
+        _26 = &_18;
+        _25 = &(*_26);
+        _14 = Arguments::<'_>::new::<17, 2>(move _23, move _25) -> [return: bb9, unwind: bb14];
+    }
+
+    bb9: {
+        StorageDead(_26);
+        StorageDead(_25);
+        StorageDead(_24);
+        StorageDead(_23);
+        _13 = std::io::_print(move _14) -> [return: bb10, unwind: bb14];
+    }
+
+    bb10: {
+        StorageDead(_14);
+        StorageDead(_18);
+        StorageDead(_15);
+        StorageDead(_13);
+        _12 = const ();
+        StorageDead(_12);
+        _0 = const ();
+        drop(_6) -> [return: bb11, unwind: bb15];
+    }
+
+    bb11: {
+        StorageDead(_6);
+        StorageDead(_1);
+        return;
+    }
+
+    bb12 (cleanup): {
+        drop(_10) -> [return: bb14, unwind terminate(cleanup)];
+    }
+
+    bb13 (cleanup): {
+        drop(_11) -> [return: bb14, unwind terminate(cleanup)];
+    }
+
+    bb14 (cleanup): {
+        drop(_6) -> [return: bb15, unwind terminate(cleanup)];
+    }
+
+    bb15 (cleanup): {
+        resume;
+    }
+}
+
+alloc6 (size: 17, align: 1) {
+    0x00 │ 04 78 20 3d 20 c0 06 2c 20 73 20 3d 20 c0 01 0a │ .x = .., s = ...
+    0x10 │ 00                                              │ .
+}
+
+alloc5 (size: 3, align: 1) {
+    6e 65 77                                        │ new
+}
+
+alloc4 (size: 3, align: 1) {
+    6f 6c 64                                        │ old
+}
+// MIR for `set_int` 0 renumber
+
+fn set_int(_1: &mut i32, _2: i32) -> () {
+    debug x => _1;
+    debug v => _2;
+    let mut _0: ();
+    let mut _3: i32;
+
+    bb0: {
+        StorageLive(_3);
+        _3 = copy _2;
+        (*_1) = move _3;
+        StorageDead(_3);
+        _0 = const ();
+        return;
+    }
+}
+// MIR for `set_string` 0 renumber
+
+fn set_string(_1: &mut String, _2: String) -> () {
+    debug s => _1;
+    debug v => _2;
+    let mut _0: ();
+    let mut _3: std::string::String;
+
+    bb0: {
+        StorageLive(_3);
+        _3 = move _2;
+        drop((*_1)) -> [return: bb1, unwind: bb2];
+    }
+
+    bb1: {
+        (*_1) = move _3;
+        drop(_3) -> [return: bb3, unwind: bb5];
+    }
+
+    bb2 (cleanup): {
+        (*_1) = move _3;
+        drop(_3) -> [return: bb5, unwind terminate(cleanup)];
+    }
+
+    bb3: {
+        StorageDead(_3);
+        _0 = const ();
+        drop(_2) -> [return: bb4, unwind: bb6];
+    }
+
+    bb4: {
+        return;
+    }
+
+    bb5 (cleanup): {
+        drop(_2) -> [return: bb6, unwind terminate(cleanup)];
+    }
+
+    bb6 (cleanup): {
+        resume;
+    }
+}
