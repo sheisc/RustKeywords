@@ -1,25 +1,100 @@
 # `dyn`
 
-`dyn Trait` names a *trait object* type: "some value implementing `Trait`, concrete type
-unknown at compile time". It is unsized, so it is always used behind a pointer (`&dyn T`,
-`Box<dyn T>`, `Arc<dyn T>`), which is a **fat pointer**: (data pointer, vtable pointer). The
-vtable holds drop-in-place, size, align, then the trait's methods. Method calls load the
-function pointer from the vtable and call it indirectly (**dynamic dispatch**). Since edition
-2021 the `dyn` keyword is mandatory for trait object types.
+`dyn Trait` names a *trait object* type: "some value implementing `Trait`, concrete type unknown at
+compile time". It is unsized, so it is always used behind a pointer (`&dyn T`, `Box<dyn T>`,
+`Arc<dyn T>`), which is a **fat pointer**: (data pointer, vtable pointer). The vtable holds
+drop-in-place, size, align, then the trait's methods. Method calls load the function pointer from the
+vtable and call it indirectly (**dynamic dispatch**, like C++ virtual calls, except the vtable pointer
+lives in the reference, not in the object). Since edition 2021 `dyn` is mandatory for trait object types.
 
-## Example
+## Syntax and semantics of the example
 
-Trait `Shape { fn area(&self) -> u32 }` with impls for `Square` and `Rect`.
-`describe(s: &dyn Shape) -> u32` returns `s.area() + 1`; one compiled copy serves both types.
-`main` puts `&Square` and `&Rect` in a `[&dyn Shape; 2]` and calls `describe` on each.
+```rust
+trait Shape {
+    fn area(&self) -> u32;
+}
+struct Square(u32);
+struct Rect(u32, u32);
+impl Shape for Square {
+    fn area(&self) -> u32 { self.0 * self.0 }
+}
+impl Shape for Rect {
+    fn area(&self) -> u32 { self.0 * self.1 }
+}
+
+#[unsafe(no_mangle)]
+#[inline(never)]
+fn describe(s: &dyn Shape) -> u32 {   // one compiled function for every Shape
+    s.area() + 1                      // virtual call through the vtable
+}
+
+fn main() {
+    let shapes: [&dyn Shape; 2] = [&Square(black_box(3)), &Rect(black_box(4), 5)];
+    for s in shapes {                 // iterate the array by value: s: &dyn Shape
+        println!("describe = {}", describe(black_box(s)));
+    }
+}
+```
+
+| Syntax | Meaning |
+|---|---|
+| `trait Shape` + two `impl Shape for ...` | Two unrelated types implementing one interface (no common base class). |
+| `{ self.0 * self.0 }` on one line | Same as a multi-line body; the block's tail expression is returned. |
+| `&dyn Shape` | Fat reference: 16 bytes (data ptr + vtable ptr). |
+| `[&dyn Shape; 2]` | Array type `[T; N]`. The annotation makes `&Square` / `&Rect` coerce ("unsize") to `&dyn Shape`. |
+| `&Square(...)` | Borrow of a temporary; its lifetime is extended to the enclosing `let` statement's block. |
+| `for s in shapes` | Consumes the array by value via `IntoIterator` (`array::IntoIter`); `&dyn Shape` is `Copy`. |
+| `#[unsafe(no_mangle)]`, `#[inline(never)]`, `black_box`, `println!` | Shared boilerplate, see [../README.md#common-boilerplate](../README.md#common-boilerplate). |
+
+## In MIR
+
+MIR (Mid-level IR) is rustc's control-flow graph of each function after type checking and
+desugaring; borrow checking runs on it, so this code is already borrow-checked.
+
+```
+fn describe(_1: &dyn Shape) -> u32 {
+    debug s => _1;
+    let mut _0: u32;
+    let mut _2: u32;
+    let mut _3: (u32, bool);
+
+    bb0: {
+        _2 = <dyn Shape as Shape>::area(copy _1) -> [return: bb1, unwind continue];
+    }
+```
+
+The call is `<dyn Shape as Shape>::area`: the "impl" of `Shape` for the type `dyn Shape`, which the
+compiler provides as a vtable lookup. Compare `../trait`, where MIR calls `<T as Area>::area` and `T`
+is later replaced by a concrete type. Building the trait objects in `main` is an explicit cast:
+
+```
+        _3 = &_4;
+        _2 = copy _3 as &dyn Shape (PointerCoercion(Unsize, Implicit));
+```
+
+`PointerCoercion(Unsize, Implicit)` attaches the vtable for `Square` to the thin pointer. The `for` loop
+shows `drop` and cleanup blocks: the `array::IntoIter` (`_11`) is dropped on normal exit and on unwind:
+
+```
+    bb8: {
+        drop(_11) -> [return: bb13, unwind continue];
+    }
+```
+```
+    bb14 (cleanup): {
+        drop(_11) -> [return: bb15, unwind terminate(cleanup)];
+    }
+```
+
+so calls inside the loop use `unwind: bb14` instead of `unwind continue`.
 
 ## In LLVM IR
 
-The fat pointer arrives as two arguments: `%s.0` (data) and `%s.1` (vtable). The call loads
-the slot at byte offset 24 (after drop/size/align) and does an **indirect call**. O2:
+The fat pointer arrives as two arguments: `%s.0` (data) and `%s.1` (vtable). The call loads the slot
+at byte offset 24 (after drop/size/align) and does an **indirect call**. O2:
 
 ```llvm
-define dso_local noundef i32 @describe(ptr noundef nonnull %s.0, ptr noalias nofree noundef readonly align 8 captures(none) dereferenceable(32) %s.1) ... {
+define dso_local noundef i32 @describe(ptr noundef nonnull %s.0, ptr noalias nofree noundef readonly align 8 captures(none) dereferenceable(32) %s.1) unnamed_addr #1 !guid !23 {
 start:
   %0 = getelementptr inbounds nuw i8, ptr %s.1, i64 24
   %1 = load ptr, ptr %0, align 8, !invariant.load !14, !nonnull !14
@@ -29,23 +104,20 @@ start:
 }
 ```
 
-O0 is identical except for the overflow check on `+ 1`. Even at O2 the call cannot be inlined:
-the target is only known at run time. The vtables are constant globals (`main.O2.ll`):
+O0 is the same three instructions (`%_2 = call i32 %1(ptr %s.0)`) plus the overflow check on `+ 1`.
+Even at O2 the call cannot be inlined: the target is only known at run time. The vtables are constant
+globals (`main.O2.ll`):
 
 ```llvm
-@vtable.1 = private unnamed_addr constant <{ [24 x i8], ptr }> <{ [24 x i8] c"\00...\04\00...\04\00...",
-            ptr @_RNvXCsaRkuaDgDleZ_4mainNtB2_6SquareNtB2_5Shape4area }>   ; size 4, align 4
-@vtable.2 = private unnamed_addr constant <{ [24 x i8], ptr }> <{ [24 x i8] c"\00...\08\00...\04\00...",
-            ptr @_RNvXs_CsaRkuaDgDleZ_4mainNtB4_4RectNtB4_5Shape4area }>   ; size 8, align 4
+@vtable.1 = private unnamed_addr constant <{ [24 x i8], ptr }> <{ [24 x i8] c"\00\00\00\00\00\00\00\00\04\00\00\00\00\00\00\00\04\00\00\00\00\00\00\00", ptr @_RNvXCsaRkuaDgDleZ_4mainNtB2_6SquareNtB2_5Shape4area }>, align 8, !guid !1
+@vtable.2 = private unnamed_addr constant <{ [24 x i8], ptr }> <{ [24 x i8] c"\00\00\00\00\00\00\00\00\08\00\00\00\00\00\00\00\04\00\00\00\00\00\00\00", ptr @_RNvXs_CsaRkuaDgDleZ_4mainNtB4_4RectNtB4_5Shape4area }>, align 8, !guid !2
 ```
 
-(The first 8 bytes are a null drop pointer: neither type needs drop.) `main` stores
-`@vtable.1`/`@vtable.2` next to the data pointer to build each `&dyn Shape`.
-`dereferenceable(32)` = 24 header bytes + one method slot.
+Header: null drop pointer (neither type needs drop), size (4 / 8), align (4), then `area`. The MIR
+`Unsize` coercion is just "store `@vtable.1` next to the data pointer". `dereferenceable(32)` = 24
+header bytes + one method slot.
 
 ## Build
 
-```sh
-make        # builds ./main, main.O0.ll (unoptimized), main.O2.ll (optimized)
-make run
-```
+    make        # ./main, main.mir, main.O0.ll, main.O2.ll
+    make run

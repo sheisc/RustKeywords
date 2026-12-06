@@ -1,0 +1,237 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn <impl at src/main.rs:11:1: 11:22>::area(_1: &Square) -> u32 {
+    debug self => _1;
+    let mut _0: u32;
+    let mut _2: u32;
+    let mut _3: u32;
+    let mut _4: (u32, bool);
+
+    bb0: {
+        _2 = copy ((*_1).0: u32);
+        _3 = copy ((*_1).0: u32);
+        _4 = MulWithOverflow(copy _2, copy _3);
+        assert(!move (_4.1: bool), "attempt to compute `{} * {}`, which would overflow", move _2, move _3) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        _0 = move (_4.0: u32);
+        return;
+    }
+}
+
+fn <impl at src/main.rs:14:1: 14:20>::area(_1: &Rect) -> u32 {
+    debug self => _1;
+    let mut _0: u32;
+    let mut _2: u32;
+    let mut _3: u32;
+    let mut _4: (u32, bool);
+
+    bb0: {
+        _2 = copy ((*_1).0: u32);
+        _3 = copy ((*_1).1: u32);
+        _4 = MulWithOverflow(copy _2, copy _3);
+        assert(!move (_4.1: bool), "attempt to compute `{} * {}`, which would overflow", move _2, move _3) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        _0 = move (_4.0: u32);
+        return;
+    }
+}
+
+fn describe(_1: &dyn Shape) -> u32 {
+    debug s => _1;
+    let mut _0: u32;
+    let mut _2: u32;
+    let mut _3: (u32, bool);
+
+    bb0: {
+        _2 = <dyn Shape as Shape>::area(copy _1) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _3 = AddWithOverflow(copy _2, const 1_u32);
+        assert(!move (_3.1: bool), "attempt to compute `{} + {}`, which would overflow", move _2, const 1_u32) -> [success: bb2, unwind continue];
+    }
+
+    bb2: {
+        _0 = move (_3.0: u32);
+        return;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let _1: [&dyn Shape; 2];
+    let mut _2: &dyn Shape;
+    let _3: &Square;
+    let _4: Square;
+    let mut _5: u32;
+    let mut _6: &dyn Shape;
+    let _7: &Rect;
+    let _8: Rect;
+    let mut _9: u32;
+    let mut _10: std::array::IntoIter<&dyn Shape, 2>;
+    let mut _12: std::option::Option<&dyn Shape>;
+    let mut _13: &mut std::array::IntoIter<&dyn Shape, 2>;
+    let mut _14: isize;
+    let _16: ();
+    let mut _17: std::fmt::Arguments<'_>;
+    let mut _19: &u32;
+    let _20: u32;
+    let _21: &dyn Shape;
+    let mut _23: core::fmt::rt::Argument<'_>;
+    let mut _24: &[u8; 16];
+    let _25: &[core::fmt::rt::Argument<'_>; 1];
+    let mut _26: &u32;
+    scope 1 {
+        debug shapes => _1;
+        let mut _11: std::array::IntoIter<&dyn Shape, 2>;
+        scope 2 {
+            debug iter => _11;
+            let _15: &dyn Shape;
+            scope 3 {
+                debug s => _15;
+                let _18: (&u32,);
+                scope 4 {
+                    debug args => _18;
+                    let _22: [core::fmt::rt::Argument<'_>; 1];
+                    scope 5 {
+                        debug args => _22;
+                    }
+                }
+            }
+        }
+    }
+
+    bb0: {
+        _5 = std::hint::black_box::<u32>(const 3_u32) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _4 = Square(move _5);
+        _3 = &_4;
+        _2 = copy _3 as &dyn Shape (PointerCoercion(Unsize, Implicit));
+        _9 = std::hint::black_box::<u32>(const 4_u32) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _8 = Rect(move _9, const 5_u32);
+        _7 = &_8;
+        _6 = copy _7 as &dyn Shape (PointerCoercion(Unsize, Implicit));
+        _1 = [move _2, move _6];
+        _10 = <[&dyn Shape; 2] as IntoIterator>::into_iter(copy _1) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _11 = move _10;
+        goto -> bb4;
+    }
+
+    bb4: {
+        _13 = &mut _11;
+        _12 = <std::array::IntoIter<&dyn Shape, 2> as Iterator>::next(copy _13) -> [return: bb5, unwind: bb14];
+    }
+
+    bb5: {
+        _14 = discriminant(_12);
+        switchInt(move _14) -> [0: bb8, 1: bb7, otherwise: bb6];
+    }
+
+    bb6: {
+        unreachable;
+    }
+
+    bb7: {
+        _15 = copy ((_12 as Some).0: &dyn Shape);
+        _21 = std::hint::black_box::<&dyn Shape>(copy _15) -> [return: bb9, unwind: bb14];
+    }
+
+    bb8: {
+        drop(_11) -> [return: bb13, unwind continue];
+    }
+
+    bb9: {
+        _20 = describe(copy _21) -> [return: bb10, unwind: bb14];
+    }
+
+    bb10: {
+        _19 = &_20;
+        _18 = (move _19,);
+        _26 = no_retag copy (_18.0: &u32);
+        _23 = core::fmt::rt::Argument::<'_>::new_display::<u32>(copy _26) -> [return: bb11, unwind: bb14];
+    }
+
+    bb11: {
+        _22 = [move _23];
+        _24 = const b"\x0bdescribe = \xc0\x01\n\x00";
+        _25 = &_22;
+        _17 = Arguments::<'_>::new::<16, 1>(move _24, copy _25) -> [return: bb12, unwind: bb14];
+    }
+
+    bb12: {
+        _16 = std::io::_print(move _17) -> [return: bb16, unwind: bb14];
+    }
+
+    bb13: {
+        return;
+    }
+
+    bb14 (cleanup): {
+        drop(_11) -> [return: bb15, unwind terminate(cleanup)];
+    }
+
+    bb15 (cleanup): {
+        resume;
+    }
+
+    bb16: {
+        goto -> bb4;
+    }
+}
+
+alloc1 (size: 16, align: 1) {
+    0b 64 65 73 63 72 69 62 65 20 3d 20 c0 01 0a 00 │ .describe = ....
+}
+
+const main::{constant#0}: usize = const 2_usize;
+
+fn Square(_1: u32) -> Square {
+    let mut _0: Square;
+
+    bb0: {
+        _0 = Square(move _1);
+        return;
+    }
+}
+
+// MIR FOR CTFE
+fn Square(_1: u32) -> Square {
+    let mut _0: Square;
+
+    bb0: {
+        _0 = Square(move _1);
+        return;
+    }
+}
+
+fn Rect(_1: u32, _2: u32) -> Rect {
+    let mut _0: Rect;
+
+    bb0: {
+        _0 = Rect(move _1, move _2);
+        return;
+    }
+}
+
+// MIR FOR CTFE
+fn Rect(_1: u32, _2: u32) -> Rect {
+    let mut _0: Rect;
+
+    bb0: {
+        _0 = Rect(move _1, move _2);
+        return;
+    }
+}
