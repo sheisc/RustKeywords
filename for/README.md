@@ -48,6 +48,34 @@ Common boilerplate (see [../README.md](../README.md#common-boilerplate)):
 - `std::hint::black_box(x)` - hides `100` so the sum is not precomputed.
 - `println!` - type-checked formatting macro.
 
+## In HIR
+
+HIR (High-level IR) is the program after name resolution and desugaring; type checking runs on it,
+but the inferred types live in side tables, so HIR still looks like untyped Rust. From `main.hir`:
+
+```
+    {
+        let _t =
+            match into_iter(range_inclusive_new(1, n)) {
+                mut iter =>
+                    loop {
+                        match next(&mut iter) {
+                            None {} => break,
+                            Some {  0: i } => { total += i; }
+                        }
+                    },
+            };
+        _t
+    };
+```
+
+There is no `for` in HIR. `for i in 1..=n { total += i; }` becomes: build the range (`1..=n` is itself
+lowered to `range_inclusive_new(1, n)`), call `IntoIterator::into_iter` on it, bind the result to
+`mut iter` via a one-arm `match`, then `loop` calling `Iterator::next(&mut iter)`; `None` breaks and
+`Some { 0: i }` binds the loop pattern and runs the body. `into_iter`/`next` are printed by their short
+names but are resolved lang items. The `let _t = ...; _t` block keeps temporaries' drop order right. MIR
+below shows exactly these `into_iter`/`next` calls and the `switchInt` on the `Option` discriminant.
+
 ## In MIR
 
 MIR is rustc's control-flow-graph IR; borrowck runs on it, so this is after borrow checking. The
