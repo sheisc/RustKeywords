@@ -1,38 +1,97 @@
 # `Self`
 
-`Self` (capital S) is a type alias available inside `impl` and `trait` blocks (and in type
-definitions) that names the implementing type. In `impl Point`, `Self` is `Point`; in a trait,
-`Self` is "whatever type implements this trait" (e.g. `fn new() -> Self`), with an implicit
-`?Sized` bound. It can also be used as a constructor: `Self { .. }`, `Self(..)`, `Self::Variant`.
-Not to be confused with `self`, the method receiver (see `../self`).
+`Self` (capital S) is a type alias available inside `impl` and `trait` blocks (and in struct/enum
+definitions) that names the implementing type. In `impl Point`, `Self` is `Point`; in a trait, `Self`
+is "whatever type implements this trait" (e.g. `fn new() -> Self`), with an implicit `?Sized` bound.
+It can also be used as a constructor: `Self { .. }`, `Self(..)`, `Self::Variant`. It is roughly the
+injected class name in C++ (`Point` inside `struct Point`), but also works generically in traits. Not to
+be confused with `self`, the method receiver (see `../self`).
 
-## Example
+## Syntax and semantics of the example
 
-`impl Point { fn swapped(x: i32, y: i32) -> Self { Self { x: y, y: x } } }` - an associated
-function (no receiver) that builds a `Point` via `Self`. `main` calls `Point::swapped(1, 2)`.
+```rust
+struct Point {
+    x: i32,
+    y: i32,
+}
+
+impl Point {
+    #[unsafe(no_mangle)]
+    #[inline(never)]
+    fn swapped(x: i32, y: i32) -> Self {   // -> Point
+        Self { x: y, y: x }                // Point { x: y, y: x }
+    }
+}
+
+fn main() {
+    let p = Point::swapped(black_box(1), black_box(2));  // path call, no receiver
+    println!("({}, {})", p.x, p.y);
+}
+```
+
+| Syntax | Meaning |
+|---|---|
+| `impl Point { fn swapped(...) }` | An *associated function* (no `self` parameter): like a C++ `static` member function. |
+| `-> Self` | Return type `Point`. |
+| `Self { x: y, y: x }` | Struct expression via the alias; `field: value`, so `x` gets parameter `y` and vice versa. Tail expression, returned by value. |
+| `Point::swapped(...)` | Called through the type's path (C++ `Point::swapped(...)`), not with method syntax. |
+| `p.x`, `p.y` | Field reads; `{}` placeholders are filled in order. |
+| `#[unsafe(no_mangle)]` on an associated fn | Symbol is just `swapped`. See [../README.md#common-boilerplate](../README.md#common-boilerplate). |
+| `#[inline(never)]`, `black_box`, `println!` | Shared boilerplate, see [../README.md#common-boilerplate](../README.md#common-boilerplate). |
+
+## In MIR
+
+MIR (Mid-level IR) is rustc's control-flow graph of each function after type checking and
+desugaring; borrow checking runs on it, so this code is already borrow-checked. `Self` was resolved
+long before MIR; it already says `Point`:
+
+```
+fn <impl at src/main.rs:10:1: 10:11>::swapped(_1: i32, _2: i32) -> Point {
+    debug x => _1;
+    debug y => _2;
+    let mut _0: Point;
+
+    bb0: {
+        _0 = Point { x: copy _2, y: copy _1 };
+        return;
+    }
+}
+```
+
+`_0` (the return place) is assigned the whole aggregate at once; `x` is filled from `_2` (`y`) and `y`
+from `_1` (`x`). In `main` it is an ordinary call, and printing borrows the fields as places `_1.0` /
+`_1.1`:
+
+```
+    bb2: {
+        _1 = Point::swapped(move _2, move _3) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _7 = &(_1.0: i32);
+        _8 = &(_1.1: i32);
+```
 
 ## In LLVM IR
 
-`Self` is purely compile-time: it is replaced by `Point` during name resolution, so the IR is
-identical to writing `-> Point` / `Point { .. }`. Neither "Self" nor "Point" appears in the
-IR - the 8-byte struct of two `i32`s is returned in registers as an anonymous `{ i32, i32 }`.
-O0 and O2 are the same apart from `noundef`:
+Neither "Self" nor "Point" appears in the IR. The 8-byte struct of two `i32`s is returned in registers
+as an anonymous `{ i32, i32 }`; the MIR aggregate `Point { .. }` becomes two `insertvalue`s. O0 and O2
+are the same apart from `noundef`. O2:
 
 ```llvm
 define dso_local { i32, i32 } @swapped(i32 noundef %x, i32 noundef %y) unnamed_addr #3 !guid !18 {
 start:
-  %0 = insertvalue { i32, i32 } poison, i32 %y, 0   ; Self.x = y
-  %1 = insertvalue { i32, i32 } %0, i32 %x, 1       ; Self.y = x
+  %0 = insertvalue { i32, i32 } poison, i32 %y, 0
+  %1 = insertvalue { i32, i32 } %0, i32 %x, 1
   ret { i32, i32 } %1
 }
 ```
 
-Note there is no `%self` parameter: an associated function without a receiver is a plain
-function; `Point::swapped(..)` in `main` is a direct `call { i32, i32 } @swapped(...)`.
+Field 0 (`x`) gets `%y`, field 1 (`y`) gets `%x`. There is no `%self` parameter: an associated function
+without a receiver is a plain function, and `main.O0.ll` calls it directly:
+`%0 = call { i32, i32 } @swapped(i32 %_2, i32 %_3)`.
 
 ## Build
 
-```sh
-make        # builds ./main, main.O0.ll (unoptimized), main.O2.ll (optimized)
-make run
-```
+    make        # ./main, main.mir, main.O0.ll, main.O2.ll
+    make run

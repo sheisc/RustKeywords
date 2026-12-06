@@ -1,0 +1,85 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn <impl at src/main.rs:10:1: 10:11>::swapped(_1: i32, _2: i32) -> Point {
+    debug x => _1;
+    debug y => _2;
+    let mut _0: Point;
+
+    bb0: {
+        _0 = Point { x: copy _2, y: copy _1 };
+        return;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let _1: Point;
+    let mut _2: i32;
+    let mut _3: i32;
+    let _4: ();
+    let mut _5: std::fmt::Arguments<'_>;
+    let mut _7: &i32;
+    let mut _8: &i32;
+    let mut _10: core::fmt::rt::Argument<'_>;
+    let mut _11: core::fmt::rt::Argument<'_>;
+    let mut _12: &[u8; 11];
+    let _13: &[core::fmt::rt::Argument<'_>; 2];
+    let mut _14: &i32;
+    let mut _15: &i32;
+    scope 1 {
+        debug p => _1;
+        let _6: (&i32, &i32);
+        scope 2 {
+            debug args => _6;
+            let _9: [core::fmt::rt::Argument<'_>; 2];
+            scope 3 {
+                debug args => _9;
+            }
+        }
+    }
+
+    bb0: {
+        _2 = std::hint::black_box::<i32>(const 1_i32) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _3 = std::hint::black_box::<i32>(const 2_i32) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _1 = Point::swapped(move _2, move _3) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _7 = &(_1.0: i32);
+        _8 = &(_1.1: i32);
+        _6 = (move _7, move _8);
+        _14 = no_retag copy (_6.0: &i32);
+        _10 = core::fmt::rt::Argument::<'_>::new_display::<i32>(copy _14) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _15 = no_retag copy (_6.1: &i32);
+        _11 = core::fmt::rt::Argument::<'_>::new_display::<i32>(copy _15) -> [return: bb5, unwind continue];
+    }
+
+    bb5: {
+        _9 = [move _10, move _11];
+        _12 = const b"\x01(\xc0\x02, \xc0\x02)\n\x00";
+        _13 = &_9;
+        _5 = Arguments::<'_>::new::<11, 2>(move _12, copy _13) -> [return: bb6, unwind continue];
+    }
+
+    bb6: {
+        _4 = std::io::_print(move _5) -> [return: bb7, unwind continue];
+    }
+
+    bb7: {
+        return;
+    }
+}
+
+alloc1 (size: 11, align: 1) {
+    01 28 c0 02 2c 20 c0 02 29 0a 00                │ .(.., ..)..
+}
