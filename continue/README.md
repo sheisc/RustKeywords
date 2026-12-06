@@ -1,61 +1,114 @@
 # `continue`
 
-`continue` abandons the rest of the current loop iteration and starts the next one: in a `for` loop it
-goes back to calling the iterator's `next()`, in a `while` loop it re-evaluates the condition, in a
-`loop` it jumps to the top of the body. `continue 'label` does the same for a labelled outer loop. It
-never carries a value, and like `break` it has type `!`.
+`continue` skips the rest of the current iteration of the innermost `loop`/`while`/`for` (or of a
+labelled one, `continue 'outer;`) and starts the next iteration: `loop` jumps back to the top, `while`
+re-evaluates its condition, `for` calls `next()` again. Like `break`, it has type `!` and carries no value.
 
-## Example
+## Syntax and semantics of the example
 
-`sum_odds(xs)` iterates `for &x in xs`; if `x` is even it `continue`s, skipping `s += x`. With
-`[1..=7]` it prints `sum_odds = 16` (1+3+5+7).
+```rust
+use std::hint::black_box;
+
+#[unsafe(no_mangle)]
+#[inline(never)]
+pub fn sum_odds(xs: &[u32]) -> u32 {
+    let mut s = 0;
+    for &x in xs {               // xs yields &u32; `&x` pattern copies the value out
+        if x % 2 == 0 {
+            continue; // even: skip the addition below
+        }
+        s += x;
+    }
+    s
+}
+
+fn main() {
+    let data = [1, 2, 3, 4, 5, 6, 7];
+    let r = sum_odds(black_box(&data));
+    println!("sum_odds = {r}");
+}
+```
+
+| Syntax | Meaning |
+|---|---|
+| `&[u32]` | shared borrow of a slice of `u32` (pointer + length) |
+| `for &x in xs` | iterate by reference; the reference pattern gives `x: u32` |
+| `x % 2 == 0` | `bool` condition (`%` binds tighter than `==`, as in C) |
+| `continue;` | jump to the next `next()` call; `s += x` is skipped |
+| `let data = [..];` / `&data` | stack array `[u32; 7]`, borrowed and coerced to `&[u32]` |
+| `s` | implicit tail-expression return |
+
+Common boilerplate (see [../README.md](../README.md#common-boilerplate)):
+- `#[unsafe(no_mangle)]` - keep the plain symbol name `sum_odds`.
+- `#[inline(never)]` - keep the function out-of-line.
+- `std::hint::black_box(x)` - hides the array from the optimizer.
+- `println!` - type-checked formatting macro.
+
+## In MIR
+
+MIR is rustc's control-flow-graph IR; borrowck runs on it, so this is after borrow checking:
+
+```
+    bb2: {
+        _6 = &mut _4;
+        _5 = <std::slice::Iter<'_, u32> as Iterator>::next(copy _6) -> [return: bb3, unwind continue];
+    }
+    ...
+    bb5: {
+        _13 = no_retag copy ((_5 as Some).0: &u32);
+        _8 = copy (*_13);
+        _11 = Eq(const 2_u32, const 0_u32);
+        assert(!move _11, "attempt to calculate the remainder of `{}` with a divisor of zero", copy _8) -> [success: bb7, unwind continue];
+    }
+    ...
+    bb7: {
+        _10 = Rem(copy _8, const 2_u32);
+        _9 = Eq(move _10, const 0_u32);
+        switchInt(move _9) -> [0: bb8, otherwise: bb2];
+    }
+
+    bb8: {
+        _12 = AddWithOverflow(copy _2, copy _8);
+        assert(!move (_12.1: bool), "attempt to compute `{} + {}`, which would overflow", copy _2, copy _8) -> [success: bb9, unwind continue];
+    }
+
+    bb9: {
+        _2 = move (_12.0: u32);
+        goto -> bb2;
+    }
+```
+
+- `continue` is the `otherwise` edge of the `switchInt` in `bb7`: straight back to `bb2`, the `next()`
+  call. The normal end of the body (`bb9`) also jumps to `bb2`, so both are the same "next iteration"
+  edge - `continue` just takes it early.
+- MIR is built before constant propagation, so even `x % 2` keeps a divide-by-zero `assert` on the
+  constant `2` (`Eq(const 2_u32, const 0_u32)`); it vanishes in LLVM.
 
 ## In LLVM IR
 
-**O0**: `continue` is a branch straight back to the loop header `bb2` (the block that calls `next()`).
-The header has three predecessors: entry, the normal end of the body (`bb9`), and the `continue` edge
-from `bb5`:
+**O0**: the trivially false zero check is already gone; `br` to `%bb2` is the `continue`:
 
 ```llvm
-bb2:                                   ; preds = %bb9, %bb5, %start
-; call <core::slice::iter::Iter<u32> as core::iter::traits::iterator::Iterator>::next
-  %2 = call align 4 ptr @_RNvXs2J_...Iterator4next...(ptr align 8 %iter)
-  ...
-bb5:
+bb5:                                              ; preds = %bb2
   %_13 = load ptr, ptr %_5, align 8
   %x = load i32, ptr %_13, align 4
   %_10 = urem i32 %x, 2
   %_9 = icmp eq i32 %_10, 0
-  br i1 %_9, label %bb2, label %bb8    ; even -> continue (back to header)
-bb8:
-  %7 = load i32, ptr %s, align 4
-  %_12.0 = add i32 %7, %x              ; s += x  (with u32 overflow check)
-  %_12.1 = icmp ult i32 %_12.0, %7
-  br i1 %_12.1, label %panic, label %bb9
-bb9:
-  store i32 %_12.0, ptr %s, align 4
-  br label %bb2
+  br i1 %_9, label %bb2, label %bb8
 ```
 
-**O2**: the `continue` branch is gone entirely. Skipping `s += x` is the same as adding 0, so LLVM
-if-converts it into a `select` (`x % 2` became `and x, 1`), and that branch-free body is then vectorised:
+**O2**: the `continue` branch disappears: LLVM turns "skip even" into "add 0 for even" with a `select`,
+which then lets it vectorize the loop (`and <4 x i32> ..., splat (i32 1)`). Scalar remainder loop:
 
 ```llvm
-bb5:
   %x = load i32, ptr %iter.sroa.0.03, align 4, !noundef !12
   %_5 = and i32 %x, 1
   %17 = icmp eq i32 %_5, 0
-  %18 = select i1 %17, i32 0, i32 %x          ; continue == "add nothing"
+  %18 = select i1 %17, i32 0, i32 %x
   %spec.select = add i32 %18, %s.sroa.0.04
-...
-vector.body:
-  %7 = and <4 x i32> %wide.load, splat (i32 1)
-  %9 = icmp eq <4 x i32> %7, zeroinitializer
-  %11 = select <4 x i1> %9, <4 x i32> zeroinitializer, <4 x i32> %wide.load
-  %13 = add <4 x i32> %11, %vec.phi
 ```
 
 ## Build
 
-    make        # builds ./main, main.O0.ll (unoptimized), main.O2.ll (optimized)
+    make        # ./main, main.mir, main.O0.ll, main.O2.ll
     make run
