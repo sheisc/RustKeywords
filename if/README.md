@@ -40,6 +40,28 @@ Common boilerplate (see [../README.md](../README.md#common-boilerplate)):
 - `std::hint::black_box(x)` - returns `x` but hides its value from the optimizer (no constant folding).
 - `println!` - a macro (the `!`); the format string is checked at compile time.
 
+## In HIR
+
+HIR (High-level IR) is the program after name resolution and desugaring; type checking runs on it,
+but the inferred types live in side tables, so HIR still looks like untyped Rust. From `main.hir`:
+
+```
+#[attr = NoMangle]
+#[attr = Inline(Never)]
+fn max_of(a: i32, b: i32)
+    ->
+        i32 {
+    if a > b { a } else { b }
+}
+```
+
+`if` is not desugared: HIR keeps `if cond { .. } else { .. }` as an expression whose value is the
+function's tail. What changed around it is the usual HIR noise: `#[no_mangle]`/`#[inline(never)]` are
+shown as `#[attr = NoMangle]`/`#[attr = Inline(Never)]`, the file starts with `extern crate std;` and the
+prelude import `use std::prelude::rust_2024::*;`, and `println!` in `main` is already expanded into
+`::std::io::_print(...)` with lowered `format_arguments`. The branching only becomes explicit in MIR
+below, where the `if` turns into a `switchInt` on the comparison result.
+
 ## In MIR
 
 MIR (Mid-level IR) is rustc's control-flow-graph form of a function, after type checking and desugaring;
